@@ -1,0 +1,14 @@
+/target
+/dist
+/subconverter
+subconverter.exe
+base/cache
+base/pref.ini
+base/pref.yml
+base/pref.toml
+.vscode
+.idea
+*.profraw
+*.profdata
+__pycache__/
+*.pyc

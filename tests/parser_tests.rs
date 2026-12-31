@@ -1,0 +1,415 @@
+//! Integration tests for URI, JSON, SSD, Clash, Surge, QuanX, and info parsers.
+
+use std::path::PathBuf;
+
+use subconverter_rs::model::{Proxy, ProxyType, RegexMatchConfig};
+use subconverter_rs::parser::clash::explode_clash;
+use subconverter_rs::parser::info::{
+    get_sub_info_from_header, get_sub_info_from_nodes, get_sub_info_from_ssd, sub_info_to_message,
+};
+use subconverter_rs::parser::ss_ssr::{
+    explode_ss, explode_ss_android, explode_ss_conf, explode_ssd, explode_ssr, explode_ssr_conf,
+    explode_sstap,
+};
+use subconverter_rs::parser::surge_quanx::explode_surge;
+use subconverter_rs::parser::trojan_misc::{
+    explode_anytls, explode_http_sub, explode_hysteria2, explode_netch, explode_netch_conf,
+};
+use subconverter_rs::parser::vmess::{
+    explode_kitsunebi, explode_quan, explode_shadowrocket, explode_std_vmess, explode_vmess,
+    explode_vmess_conf,
+};
+use subconverter_rs::parser::{explode, explode_conf, explode_conf_content, explode_sub};
+use subconverter_rs::utils::base64::base64_encode;
+use subconverter_rs::utils::TriBool;
+
+fn fixture_path(name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
+        .join(name)
+}
+
+fn read_fixture(name: &str) -> String {
+    std::fs::read_to_string(fixture_path(name)).expect("fixture should be readable")
+}
+
+#[test]
+fn uri_all_protocols_fixture_parses() {
+    let content = read_fixture("sub_all_protocols_uri.txt");
+    let mut nodes = Vec::new();
+    explode_sub(&content, &mut nodes);
+    assert_eq!(nodes.len(), 17);
+
+    let types: Vec<ProxyType> = nodes.iter().map(|n| n.proxy_type).collect();
+    assert!(types.contains(&ProxyType::Shadowsocks));
+    assert!(types.contains(&ProxyType::ShadowsocksR));
+    assert!(types.contains(&ProxyType::VMess));
+    assert!(types.contains(&ProxyType::Trojan));
+    assert!(types.contains(&ProxyType::SOCKS5));
+    assert!(types.contains(&ProxyType::HTTP));
+    assert!(types.contains(&ProxyType::Hysteria2));
+    assert!(types.contains(&ProxyType::AnyTLS));
+
+    // Second SSR line uses plain/origin with SS cipher -> upgraded to SS.
+    assert_eq!(nodes[3].proxy_type, ProxyType::ShadowsocksR);
+    assert_eq!(nodes[4].proxy_type, ProxyType::Shadowsocks);
+    assert_eq!(nodes[4].hostname, "ssr2.example.com");
+
+    // Base64 variant should parse identically.
+    let b64 = read_fixture("sub_all_protocols_b64.txt");
+    let mut b64_nodes = Vec::new();
+    explode_sub(&b64, &mut b64_nodes);
+    assert!(!b64_nodes.is_empty());
+}
+
+#[test]
+fn uri_ss_ssr_vmess_variants_and_regressions() {
+    let mut node = Proxy::default();
+
+    // SS plugin without ';' must yield empty plugin_option (no npos+1 wraparound).
+    explode_ss(
+        "ss://YWVzLTI1Ni1nY206cGFzcw@1.2.3.4:8388/?plugin=obfs-local#NoOpts",
+        &mut node,
+    );
+    assert_eq!(node.proxy_type, ProxyType::Shadowsocks);
+    assert_eq!((node.plugin.as_str(), node.plugin_option.as_str()), ("obfs-local", ""));
+
+    // SSR plain/origin with valid SS cipher upgrades to Shadowsocks.
+    let ssr_raw = format!(
+        "ssr.example.com:8388:origin:aes-256-gcm:plain:{}/?remarks={}&group={}",
+        base64_encode("pw123"), base64_encode("Upgraded"), base64_encode("Grp")
+    );
+    node = Proxy::default();
+    explode_ssr(&format!("ssr://{}", base64_encode(&ssr_raw)), &mut node);
+    assert_eq!((node.proxy_type, node.remark.as_str(), node.group.as_str()), (ProxyType::Shadowsocks, "Upgraded", "Grp"));
+
+    // VMess V2RayN v1 (host;path), v2, Shadowrocket, Std, Kitsunebi, Quan.
+    let v1_json = r#"{"v":"1","ps":"V1","add":"v1.test","port":"443","id":"11111111-2222-3333-4444-555555555555","aid":"0","net":"ws","type":"none","host":"cdn.test;/v1","tls":"tls"}"#;
+    node = Proxy::default();
+    explode_vmess(&format!("vmess://{}", base64_encode(v1_json)), &mut node);
+    assert_eq!((node.proxy_type, node.host.as_str(), node.path.as_str(), node.tls_secure), (ProxyType::VMess, "cdn.test", "/v1", true));
+
+    node = Proxy::default();
+    explode_shadowrocket(&format!("vmess://{}?remarks=SR&obfs=websocket&obfsParam=h.test&path=/ws&tls=1", base64_encode("auto:11111111-2222-3333-4444-555555555555@sr.test:443")), &mut node);
+    assert_eq!((node.remark.as_str(), node.transfer_protocol.as_str()), ("SR", "ws"));
+
+    node = Proxy::default();
+    explode_std_vmess("vmess://ws+tls:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-2@std.test:443/?host=h.test&path=/p#Std", &mut node);
+    assert_eq!((node.alter_id, node.remark.as_str()), (2, "Std"));
+
+    node = Proxy::default();
+    explode_kitsunebi("vmess1://aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee@k.test:443/kpath?network=ws&tls=true&ws.host=hk.test#Kit", &mut node);
+    assert_eq!((node.path.as_str(), node.host.as_str()), ("/kpath", "hk.test"));
+
+    node = Proxy::default();
+    explode_quan("Q1 = vmess, q.test, 443, aes-128-gcm, \"uuid1\", over-tls=true, obfs=ws, obfs-path=\"/q\", obfs-header=\"Host: qh.test[r][n]Edge: qe.test\"", &mut node);
+    assert_eq!((node.proxy_type, node.hostname.as_str(), node.path.as_str()), (ProxyType::VMess, "q.test", "/q"));
+
+    // Regression: explodeQuan short input must not panic or populate node.
+    node = Proxy::default();
+    explode_quan("only_one_field", &mut node);
+    assert_eq!(node.proxy_type, ProxyType::Unknown);
+    explode_quan("a = vmess, host_only", &mut node);
+    assert_eq!(node.proxy_type, ProxyType::Unknown);
+}
+
+#[test]
+fn uri_http_https_tg_netch_hy2_anytls_edge_cases() {
+    let mut node = Proxy::default();
+    assert!(explode(&format!("http://{}?remarks=PlainHTTP", base64_encode("u:p@h.test:8080")), &mut node));
+    assert_eq!((node.proxy_type, node.username.as_str(), node.password.as_str()), (ProxyType::HTTP, "u", "p"));
+    assert!(explode(&format!("https://{}?remarks=TlsHTTP", base64_encode("su:sp@hs.test:8443")), &mut node));
+    assert_eq!(node.proxy_type, ProxyType::HTTPS);
+
+    node = Proxy::default();
+    explode_http_sub("data:text/plain,not-a-url", &mut node);
+    assert_eq!(node.proxy_type, ProxyType::Unknown);
+
+    assert!(explode("tg://http?server=th.test&port=8080&user=tu&pass=tp&remarks=TGHTTP", &mut node));
+    assert_eq!(node.proxy_type, ProxyType::HTTP);
+    assert!(explode("https://t.me/socks?server=ts.test&port=1080&user=u&pass=p&remarks=TGSK", &mut node));
+    assert_eq!(node.proxy_type, ProxyType::SOCKS5);
+
+    let netch_json = r#"{"Type":"Snell","Remark":"NS","Hostname":"sn.test","Port":9000,"Password":"psk","OBFS":"http","Host":"bing.com","SnellVersion":3}"#;
+    node = Proxy::default();
+    explode_netch(&format!("Netch://{}", base64_encode(netch_json)), &mut node);
+    assert_eq!((node.proxy_type, node.snell_version), (ProxyType::Snell, 3));
+
+    // Hysteria2: must start with scheme, preserve alpn, and NOT leak port into ports.
+    node = Proxy::default();
+    explode_hysteria2("prefix hy2://pw@h.test:443#Bad", &mut node);
+    assert_eq!(node.proxy_type, ProxyType::Unknown);
+    node = Proxy::default();
+    explode_hysteria2("hy2://pw@h.test:443?alpn=h3%2Ch3-29&up=20&down=100&sni=s.test#HY2", &mut node);
+    assert_eq!((node.proxy_type, node.ports.as_str(), node.up_speed, node.down_speed), (ProxyType::Hysteria2, "", 20, 100));
+    assert_eq!(node.alpn, vec!["h3", "h3-29"]);
+
+    node = Proxy::default();
+    explode_anytls("anytls://apw@a.test:443?sni=a.test&udp=1&insecure=1#AT", &mut node);
+    assert_eq!((node.proxy_type, node.udp, node.allow_insecure), (ProxyType::AnyTLS, TriBool::True, TriBool::True));
+}
+
+#[test]
+fn json_configs_and_regressions() {
+    let mut nodes = Vec::new();
+    explode_conf_content(&read_fixture("sub_sip008.json"), &mut nodes);
+    assert_eq!((nodes.len(), nodes[1].plugin.as_str()), (2, "obfs-local"));
+
+    // Regression: empty remarks falls back to server:port (not ":port").
+    let mut no_remark = Vec::new();
+    explode_ss_conf(r#"{"version":1,"servers":[{"server":"srv.test","server_port":8388,"password":"pw","method":"aes-256-gcm"}]}"#, &mut no_remark);
+    assert_eq!(no_remark[0].remark, "srv.test:8388");
+
+    let mut ssr_nodes = Vec::new();
+    explode_ssr_conf(r#"{"configs":[{"server":"s1.test","server_port":8443,"password":"p","method":"aes-256-cfb","protocol":"auth_aes128_md5","protocolparam":"1:a","obfs":"tls1.2_ticket_auth","obfsparam":"b.com"}]}"#, &mut ssr_nodes);
+    assert_eq!(ssr_nodes[0].proxy_type, ProxyType::ShadowsocksR);
+    let mut libev = Vec::new();
+    explode_conf_content(r#"{"local_address":"127.0.0.1","local_port":1080,"server":"lev.test","server_port":8388,"password":"secret","method":"aes-256-gcm","protocol":"origin","obfs":"plain"}"#, &mut libev);
+    assert_eq!((libev[0].proxy_type, libev[0].password.as_str()), (ProxyType::Shadowsocks, "secret"));
+
+    let mut v2 = Vec::new();
+    explode_vmess_conf(r#"{"subItem":[{"id":"sub1","remarks":"MySub"}],"vmess":[{"configType":1,"subid":"sub1","address":"v.test","port":443,"id":"uuid","alterId":0,"network":"ws","security":"auto","streamSecurity":"tls","remarks":"VN"}]}"#, &mut v2);
+    assert_eq!(v2[0].group, "MySub");
+    let mut out_nodes = Vec::new();
+    explode_conf_content(r#"{"outbounds":[{"protocol":"vmess","settings":{"vnext":[{"address":"ob.test","port":443,"users":[{"id":"u","alterId":0,"security":"auto"}]}]},"streamSettings":{"network":"ws","security":"tls","wsSettings":{"path":"/ob","headers":{"Host":"ob.test"}}}}]}"#, &mut out_nodes);
+    assert_eq!(out_nodes[0].path, "/ob");
+
+    let mut android = Vec::new();
+    explode_ss_android(r#"[{"server":"a.test","server_port":8388,"password":"p","method":"aes-128-gcm","proxy_apps":{}}]"#, &mut android);
+    assert_eq!(android.len(), 1);
+    let mut sstap = Vec::new();
+    explode_sstap(r#"{"idInUse":1,"configs":[{"type":5,"server":"sk.test","server_port":1080},{"type":6,"server":"ss.test","server_port":8388,"method":"aes-256-gcm","protocol":"origin","obfs":"plain","password":"pw"}]}"#, &mut sstap);
+    assert_eq!((sstap.len(), sstap[0].proxy_type, sstap[1].proxy_type), (2, ProxyType::SOCKS5, ProxyType::Shadowsocks));
+    let mut netch = Vec::new();
+    explode_netch_conf(r#"{"ModeFileNameType":0,"Server":[{"Type":"SS","Hostname":"n.test","Port":8388,"Password":"pw","EncryptMethod":"aes-256-gcm"}]}"#, &mut netch);
+    assert_eq!(netch.len(), 1);
+}
+
+#[test]
+fn ssd_and_fresh_remarks_regression() {
+    let ssd = read_fixture("sub_ssd.txt");
+    let mut nodes = Vec::new();
+    explode_sub(&ssd, &mut nodes);
+    assert_eq!(nodes.len(), 2);
+    assert_eq!(nodes[0].remark, "HK SSD 01");
+    assert_eq!(nodes[1].plugin, "simple-obfs");
+
+    // Regression: second server without remarks must NOT inherit first server's remarks.
+    let json = r#"{"airport":"A","port":8388,"encryption":"aes-256-gcm","password":"p","servers":[{"server":"1.1.1.1","remarks":"First"},{"server":"2.2.2.2"}]}"#;
+    let mut fresh = Vec::new();
+    explode_ssd(&format!("ssd://{}", base64_encode(json)), &mut fresh);
+    assert_eq!(fresh.len(), 2);
+    assert_eq!(fresh[0].remark, "First");
+    assert_ne!(fresh[1].remark, "First");
+}
+
+#[test]
+fn clash_surge_quanx_and_bench_1000_nodes() {
+    // Clash fixture + no cross-node leak regression (Snell psk / plugin / path).
+    let clash = read_fixture("sub_clash.yaml");
+    let mut clash_nodes = Vec::new();
+    explode_sub(&clash, &mut clash_nodes);
+    assert_eq!(clash_nodes.len(), 13);
+    assert!(clash_nodes.iter().any(|n| n.proxy_type == ProxyType::WireGuard));
+    assert!(clash_nodes.iter().any(|n| n.proxy_type == ProxyType::Hysteria));
+    assert!(clash_nodes.iter().any(|n| n.proxy_type == ProxyType::Hysteria2));
+    assert!(clash_nodes.iter().any(|n| n.proxy_type == ProxyType::AnyTLS));
+    assert!(clash_nodes.iter().any(|n| n.proxy_type == ProxyType::Snell));
+    assert!(clash_nodes.iter().any(|n| n.proxy_type == ProxyType::HTTPS));
+
+    let leak_yaml = r#"proxies:
+  - {name: "VM", type: vmess, server: v.test, port: 443, uuid: 11111111-2222-3333-4444-555555555555, alterId: 0, cipher: auto, network: ws, ws-opts: {path: /leak, headers: {Host: leak.test}}}
+  - {name: "SS1", type: ss, server: s1.test, port: 8388, cipher: aes-256-gcm, password: pw, plugin: obfs, plugin-opts: {mode: tls, host: a.test}}
+  - {name: "SS2", type: ss, server: s2.test, port: 8388, cipher: aes-256-gcm, password: pw}
+  - {name: "SN", type: snell, server: sn.test, port: 443, psk: snpsk, version: 3}
+  - {name: "TJ", type: trojan, server: tj.test, port: 443, password: tjpw}
+"#;
+    let mut leak_nodes = Vec::new();
+    explode_clash(leak_yaml, &mut leak_nodes);
+    assert_eq!(leak_nodes.len(), 5);
+    assert_eq!(leak_nodes[2].plugin_option, "");
+    assert_eq!(leak_nodes[4].path, "");
+    assert_eq!(leak_nodes[4].host, "");
+    assert_eq!(leak_nodes[4].password, "tjpw");
+
+    // Surge fixture + 2-field WireGuard regression.
+    let surge = read_fixture("sub_surge.conf");
+    let mut surge_nodes = Vec::new();
+    explode_surge(&surge, &mut surge_nodes);
+    assert_eq!(surge_nodes.len(), 8);
+    let wg = surge_nodes
+        .iter()
+        .find(|n| n.proxy_type == ProxyType::WireGuard)
+        .expect("wireguard parsed from 2-field line");
+    assert_eq!(wg.hostname, "wg1.example.com");
+    assert_eq!(wg.port, 51820);
+    assert!(surge_nodes.iter().any(|n| n.proxy_type == ProxyType::AnyTLS));
+
+    // QuanX fixture + AnyTLS.
+    let mut qx_nodes = Vec::new();
+    explode_surge(&read_fixture("sub_quanx.txt"), &mut qx_nodes);
+    assert_eq!(qx_nodes.len(), 5);
+    let mut qx_any = Vec::new();
+    explode_surge(
+        "anytls=at.test:443, password=apw, over-tls=true, tls-host=at.test, tls-verification=false, tag=ATQX",
+        &mut qx_any,
+    );
+    assert_eq!(qx_any.len(), 1);
+    assert_eq!(qx_any[0].proxy_type, ProxyType::AnyTLS);
+    assert_eq!(qx_any[0].allow_insecure, TriBool::True);
+
+    // 1000-node benchmark fixture + explode_conf file loader.
+    let mut bench_nodes = Vec::new();
+    let count = explode_conf(
+        fixture_path("bench_1000_nodes.yaml").to_str().unwrap(),
+        &mut bench_nodes,
+    );
+    assert_eq!(count, 1000);
+}
+
+#[test]
+fn infoparser_header_nodes_and_post_2038_ssd() {
+    let hdr = "Content-Type: text/plain\r\nSubscription-UserInfo: upload=1024; download=2048; total=4096; expire=2208988800\r\n";
+    let parsed_hdr = get_sub_info_from_header(hdr);
+    assert!(parsed_hdr.contains("total=4096"));
+    let msg = sub_info_to_message(&parsed_hdr);
+    assert!(msg.contains("Stream Used:"));
+    assert_eq!(sub_info_to_message(""), "Not Available");
+
+    let stream_rule = vec![RegexMatchConfig {
+        match_pattern: r"^剩余：([0-9.]+GB)（([0-9.]+%)）$".into(),
+        replace: "left=$1&total=$2".into(),
+        script: String::new(),
+    }];
+    let used_rule = vec![RegexMatchConfig {
+        match_pattern: r"^已用：([0-9.]+GB)（([0-9.]+%)）$".into(),
+        replace: "used=$1&total=$2".into(),
+        script: String::new(),
+    }];
+    let zero_node = vec![Proxy {
+        remark: "剩余：1GB（0%）".into(),
+        ..Proxy::default()
+    }];
+    assert_eq!(
+        get_sub_info_from_nodes(&zero_node, &stream_rule, &[]),
+        "upload=0; download=0; total=0;"
+    );
+    let full_node = vec![Proxy {
+        remark: "已用：1GB（100%）".into(),
+        ..Proxy::default()
+    }];
+    let full_info = get_sub_info_from_nodes(&full_node, &used_rule, &[]);
+    assert!(full_info.contains("total=0;"));
+
+    // Post-2038 expiry in SSD must remain > i32::MAX without Y2038 truncation.
+    let ssd_2045 = r#"{"traffic_used":1.5,"traffic_total":10.0,"expiry":"2045-06-15 12:00:00","servers":[]}"#;
+    let info = get_sub_info_from_ssd(&format!("ssd://{}", base64_encode(ssd_2045)));
+    let expire_val: i64 = info
+        .split("expire=")
+        .nth(1)
+        .unwrap()
+        .trim_end_matches(';')
+        .parse()
+        .unwrap();
+    assert!(expire_val > i32::MAX as i64);
+}
+
+#[test]
+fn vless_and_snell_v4_v5_parsers_all_formats() {
+    use subconverter_rs::utils::base64::url_safe_base64_encode;
+    use subconverter_rs::utils::TriBool;
+
+    let mut node = Proxy::default();
+    // 1. URI: Reality + IPv6 + trailing slash + allowInsecure + whitespace.
+    assert!(explode(
+        "  vless://u-1@[2001:db8::1]:443/?type=tcp&security=reality&flow=xtls-rprx-vision&sni=s.test&fp=chrome&pbk=PBK&sid=01ab&allowInsecure=1#V%20Real  ",
+        &mut node
+    ));
+    assert_eq!(node.proxy_type, ProxyType::VLESS);
+    assert_eq!(node.hostname, "2001:db8::1");
+    assert_eq!(node.port, 443);
+    assert_eq!(node.user_id, "u-1");
+    assert_eq!(node.encrypt_method, "none");
+    assert_eq!(node.flow, "xtls-rprx-vision");
+    assert_eq!(node.server_name, "s.test");
+    assert_eq!(node.fingerprint, "chrome");
+    assert_eq!(node.public_key, "PBK");
+    assert_eq!(node.short_id, "01ab");
+    assert!(node.tls_secure && node.allow_insecure.is_true());
+    assert_eq!(node.remark, "V Real");
+
+    // 2. URI transports: ws, grpc, http, h2, kcp, quic, insecure alias, empty UUID.
+    assert!(explode("vless://@ws.test:443?type=ws&security=tls&path=%2Fws&host=h.test&insecure=0", &mut node));
+    assert_eq!(node.user_id, "00000000-0000-0000-0000-000000000000");
+    assert_eq!((node.path.as_str(), node.host.as_str(), node.server_name.as_str()), ("/ws", "h.test", "h.test"));
+    assert!(node.allow_insecure.is_false());
+
+    assert!(explode("vless://u@g.test:443?type=grpc&serviceName=mygrpc", &mut node));
+    assert_eq!((node.transfer_protocol.as_str(), node.path.as_str()), ("grpc", "mygrpc"));
+    assert!(explode("vless://u@h.test:80?type=http&path=%2Fh&host=hh.test", &mut node));
+    assert_eq!((node.transfer_protocol.as_str(), node.path.as_str(), node.host.as_str()), ("http", "/h", "hh.test"));
+    assert!(explode("vless://u@h2.test:443?type=h2&security=tls&path=%2F2&host=h2h.test", &mut node));
+    assert_eq!((node.transfer_protocol.as_str(), node.path.as_str(), node.host.as_str()), ("h2", "/2", "h2h.test"));
+    assert!(explode("vless://u@k.test:9000?type=kcp&headerType=srtp", &mut node));
+    assert_eq!((node.transfer_protocol.as_str(), node.fake_type.as_str()), ("kcp", "srtp"));
+    assert!(explode("vless://u@q.test:443?type=quic&headerType=utp&quicSecurity=aes-128-gcm&key=k1", &mut node));
+    assert_eq!((node.fake_type.as_str(), node.quic_secure.as_str(), node.quic_secret.as_str()), ("utp", "aes-128-gcm", "k1"));
+
+    // Invalid URIs must be rejected cleanly.
+    for bad in [
+        "vless://no-at-sign:443",
+        "vless://u@[2001:db8::1:443",
+        "vless://u@host:0",
+        "vless://u@host:70000",
+        "vless://u@host:abc",
+    ] {
+        assert!(!explode(bad, &mut node), "should reject {bad}");
+    }
+
+    // 3. Xray multi-outbound JSON (mixed vmess + vless + freedom, scalar & array tcpSettings, IPv6).
+    let xray = r#"{"outbounds":[
+        {"protocol":"freedom"},
+        {"protocol":"vmess","settings":{"vnext":[{"address":"[2001:db8::2]","port":443,"users":[{"id":"vm1","alterId":0,"security":"auto"}]}]},"streamSettings":{"network":"tcp","tcpSettings":{"header":{"type":"http","request":{"path":["/vm"],"headers":{"Host":["vm.h"]}}}}}},
+        {"protocol":"vless","settings":{"vnext":[{"address":"v1.test","port":443,"users":[{"id":"vl1","flow":"xtls-rprx-vision"}]}]},"streamSettings":{"network":"tcp","security":"reality","tcpSettings":{"header":{"type":"http","request":{"path":"/vl","headers":{"Host":"vl.h"}}}},"realitySettings":{"serverName":"sni.test","fingerprint":"chrome","publicKey":"pk1","shortId":"ab12"}}},
+        {"protocol":"vless","settings":{"vnext":[{"address":"v2.test","port":443,"users":[{"id":"vl2"}]}]},"streamSettings":{"network":"grpc","security":"xtls","grpcSettings":{"serviceName":"grpc1"},"xtlsSettings":{"serverName":"xsni","fingerprint":"firefox"}}}
+    ]}"#;
+    let mut mixed = Vec::new();
+    explode_conf_content(xray, &mut mixed);
+    assert_eq!(mixed.len(), 3);
+    assert_eq!((mixed[0].proxy_type, mixed[0].hostname.as_str(), mixed[0].path.as_str(), mixed[0].host.as_str()), (ProxyType::VMess, "2001:db8::2", "/vm", "vm.h"));
+    assert_eq!((mixed[1].proxy_type, mixed[1].flow.as_str(), mixed[1].public_key.as_str(), mixed[1].short_id.as_str(), mixed[1].path.as_str(), mixed[1].host.as_str()), (ProxyType::VLESS, "xtls-rprx-vision", "pk1", "ab12", "/vl", "vl.h"));
+    assert_eq!((mixed[2].proxy_type, mixed[2].path.as_str(), mixed[2].server_name.as_str(), mixed[2].fingerprint.as_str()), (ProxyType::VLESS, "grpc1", "xsni", "firefox"));
+
+    // 4. Clash YAML VLESS (all transports + Reality) and Snell v4/v5.
+    let clash = r#"
+proxies:
+  - {name: "VL-R", type: vless, server: r.test, port: 443, uuid: u-r, flow: xtls-rprx-vision, tls: true, servername: sni.r, client-fingerprint: chrome, reality-opts: {public-key: pk-r, short-id: "0123"}}
+  - {name: "VL-WS", type: vless, server: ws.test, port: 443, uuid: u-w, tls: true, network: ws, ws-opts: {path: /w, headers: {Host: h.w}}}
+  - {name: "VL-H2", type: vless, server: h2.test, port: 443, uuid: u-2, tls: true, network: h2, h2-opts: {path: /2, host: [h.2]}}
+  - {name: "VL-HTTP", type: vless, server: ht.test, port: 80, uuid: u-h, network: http, http-opts: {path: [/h], headers: {Host: [h.h]}}}
+  - {name: "SN4", type: snell, server: sn.test, port: 6160, psk: "12345", version: 4, reuse: true, obfs-opts: {mode: http, host: o.h, uri: /ping}}
+"#;
+    let mut cn = Vec::new();
+    explode_clash(clash, &mut cn);
+    assert_eq!(cn.len(), 5);
+    assert_eq!((cn[0].proxy_type, cn[0].public_key.as_str(), cn[0].short_id.as_str()), (ProxyType::VLESS, "pk-r", "0123"));
+    assert_eq!((cn[1].path.as_str(), cn[1].host.as_str()), ("/w", "h.w"));
+    assert_eq!((cn[2].path.as_str(), cn[2].host.as_str()), ("/2", "h.2"));
+    assert_eq!((cn[3].path.as_str(), cn[3].host.as_str()), ("/h", "h.h"));
+    assert_eq!((cn[4].snell_version, cn[4].snell_reuse, cn[4].obfs_uri.as_str()), (4, TriBool::True, "/ping"));
+
+    // 5. Base64 Surge 6 VLESS (quoted ws-headers) + Snell v4/v5 (PSK/URI with `=`).
+    let surge_txt = "VWS = vless, vws.test, 443, username=u-sw, tls=true, ws=true, ws-path=/sp, ws-headers=\"Host: quoted.host|X-A:1\", skip-cert-verify=true\nSN5 = snell, s5.test, 6160, psk=ab=cd=, obfs=http, obfs-host=h.s, obfs-uri=/p?k=v, version=5, reuse=false\n";
+    let mut b64_surge = Vec::new();
+    explode_sub(&url_safe_base64_encode(surge_txt), &mut b64_surge);
+    assert_eq!(b64_surge.len(), 2);
+    assert_eq!((b64_surge[0].proxy_type, b64_surge[0].host.as_str(), b64_surge[0].allow_insecure), (ProxyType::VLESS, "quoted.host", TriBool::True));
+    assert_eq!((b64_surge[1].password.as_str(), b64_surge[1].obfs_uri.as_str(), b64_surge[1].snell_version, b64_surge[1].snell_reuse), ("ab=cd=", "/p?k=v", 5, TriBool::False));
+
+    // 6. Netch Snell v4/v5 fields.
+    let netch_sn = r#"{"Type":"Snell","Hostname":"sn.test","Port":9000,"Password":"pk","OBFS":"http","Host":"o.h","OBFSUri":"/n","SnellVersion":4,"SnellReuse":true}"#;
+    explode_netch(&format!("Netch://{}", url_safe_base64_encode(netch_sn)), &mut node);
+    assert_eq!((node.snell_version, node.snell_reuse, node.obfs_uri.as_str()), (4, TriBool::True, "/n"));
+}
+

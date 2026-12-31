@@ -1,0 +1,17 @@
+ss://YWVzLTI1Ni1nY206cGFzczEyMzQ1Ng@ss1.example.com:8388#HK%20SS%2001
+ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpzZWNyZXQta2V5@ss2.example.com:8389/?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#JP%20SS%20Obfs
+ss://YWVzLTEyOC1nY206bGVnYWN5cGFzc0BzczMuZXhhbXBsZS5jb206ODM5MA==#SG%20SS%20Legacy
+ssr://c3NyMS5leGFtcGxlLmNvbTo4NDQzOmF1dGhfYWVzMTI4X21kNTphZXMtMjU2LWNmYjp0bHMxLjJfdGlja2V0X2F1dGg6YzNOeWNHRnpjdy8_b2Jmc3BhcmFtPVkyeHZkV1JtYkdGeVpTNWpiMjAmcHJvdG9wYXJhbT1NVEl6T21GaVl3JnJlbWFya3M9VkZjZ1UxTlNJREF4Jmdyb3VwPVZHVnpkRWR5YjNWdw
+ssr://c3NyMi5leGFtcGxlLmNvbTo4NDQ0Om9yaWdpbjphZXMtMjU2LWdjbTpwbGFpbjpjM055Y0RJLz9yZW1hcmtzPVZWTWdVMU5TSUZCc1lXbHUmZ3JvdXA9VUd4aGFXNUhjbkE
+vmess://eyJ2IjoiMiIsInBzIjoiVFcg5Y+w5rm+IDAwMSIsImFkZCI6InZtMS5leGFtcGxlLmNvbSIsInBvcnQiOiI4NDQzIiwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJhaWQiOiIwIiwibmV0IjoiaDIiLCJ0eXBlIjoibm9uZSIsImhvc3QiOiIiLCJwYXRoIjoiIiwidGxzIjoidGxzIn0=
+vmess://eyJ2IjoiMiIsInBzIjoiSlAg5pel5pysIFRva3lvIDAwMiIsImFkZCI6InZtMi5leGFtcGxlLmNvbSIsInBvcnQiOiI4MDgwIiwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDIiLCJhaWQiOiIwIiwibmV0IjoiaDIiLCJ0eXBlIjoibm9uZSIsImhvc3QiOiIiLCJwYXRoIjoiIiwidGxzIjoidGxzIn0=
+vmess://YXV0bzoxMTExMTExMS0yMjIyLTMzMzMtNDQ0NC01NTU1NTU1NTU1NTVAc3IuZXhhbXBsZS5jb206NDQz?remarks=UK%20VMess%20SR&obfsParam=cdn.example.com&path=/ray&obfs=websocket&tls=1
+vmess://ws+tls:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-0@std.example.com:443/?host=cdn.example.com&path=/std#DE%20VMess%20Std
+trojan://trojanpass@tj1.example.com:443?sni=tj.example.com&allowInsecure=1#HK%20Trojan%2001
+trojan://trojanws@tj2.example.com:443?sni=ws.example.com&type=ws&path=%2Ftjws#SG%20Trojan%20WS
+socks://dXNlcjE6cGFzczFAc2sxLmV4YW1wbGUuY29tOjEwODA#US%20SOCKS5%2001
+tg://socks?server=sk2.example.com&port=1081&user=tguser&pass=tgpass&remarks=KR%20TG%20Socks
+https://t.me/http?server=hp1.example.com&port=8080&user=huser&pass=hpass&remarks=AU%20TG%20HTTP
+hysteria2://hy2pass@hy2.example.com:443?sni=hy2.example.com&insecure=1&obfs=salamander&obfs-password=obfspw#JP%20Hysteria2
+hy2://hy2short@hy2b.example.com:8443?sni=hy2b.example.com&pinSHA256=AA:BB:CC#HK%20HY2%20Short
+anytls://anypass@any.example.com:443?sni=any.example.com&udp=1&insecure=1#US%20AnyTLS

@@ -1,0 +1,51 @@
+[package]
+name = "subconverter-rs"
+version = "0.9.0"
+edition = "2021"
+description = "100% Safe Rust port of subconverter proxy subscription converter backend"
+license = "GPL-3.0-or-later"
+readme = "README.md"
+repository = "https://github.com/lwiles692/subconverter"
+keywords = ["proxy", "clash", "surge", "subconverter", "vless"]
+categories = ["network-programming", "command-line-utilities"]
+
+[[bin]]
+name = "subconverter"
+path = "src/main.rs"
+
+[lib]
+name = "subconverter_rs"
+path = "src/lib.rs"
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+fancy-regex = "0.14"
+md-5 = "0.10"
+minijinja = "2"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "charset", "http2", "gzip", "deflate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "net", "fs", "sync", "time"] }
+toml = "0.8"
+tower-http = { version = "0.6", features = ["fs", "cors"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+yaml-rust2 = "0.10"
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"

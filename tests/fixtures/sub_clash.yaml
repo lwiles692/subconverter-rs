@@ -1,0 +1,126 @@
+proxies:
+  - name: "HK SS 01"
+    type: ss
+    server: ss1.example.com
+    port: 8388
+    cipher: aes-256-gcm
+    password: "pass123456"
+    udp: true
+  - name: "JP SS Obfs"
+    type: ss
+    server: ss2.example.com
+    port: 8389
+    cipher: chacha20-ietf-poly1305
+    password: "secret"
+    plugin: obfs
+    plugin-opts:
+      mode: tls
+      host: www.bing.com
+  - name: "TW SSR 01"
+    type: ssr
+    server: ssr1.example.com
+    port: 8443
+    cipher: aes-256-cfb
+    password: "ssrpassword"
+    protocol: auth_aes128_md5
+    protocol-param: "123:abc"
+    obfs: tls1.2_ticket_auth
+    obfs-param: cloudflare.com
+    udp: true
+  - name: "SG VMess WS"
+    type: vmess
+    server: vm1.example.com
+    port: 443
+    uuid: 11111111-2222-3333-4444-555555555555
+    alterId: 0
+    cipher: auto
+    tls: true
+    servername: vm1.example.com
+    skip-cert-verify: true
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: cdn.example.com
+    udp: true
+  - name: "US Trojan 01"
+    type: trojan
+    server: tj1.example.com
+    port: 443
+    password: "trojanpass"
+    sni: tj1.example.com
+    skip-cert-verify: false
+    udp: true
+  - name: "UK Snell v3"
+    type: snell
+    server: sn1.example.com
+    port: 12345
+    psk: "snellpsk"
+    version: 3
+    obfs-opts:
+      mode: http
+      host: bing.com
+  - name: "DE HTTP 01"
+    type: http
+    server: hp1.example.com
+    port: 8080
+    username: huser
+    password: "hpass"
+  - name: "FR HTTPS 01"
+    type: http
+    server: hp2.example.com
+    port: 8443
+    username: hsuser
+    password: "hspass"
+    tls: true
+    skip-cert-verify: true
+  - name: "KR SOCKS5 01"
+    type: socks5
+    server: sk1.example.com
+    port: 1080
+    username: suser
+    password: "spass"
+    udp: true
+  - name: "AU WireGuard 01"
+    type: wireguard
+    server: wg1.example.com
+    port: 51820
+    ip: 10.0.0.2
+    ipv6: fd00::2
+    public-key: "pubkeybase64=="
+    private-key: "privkeybase64=="
+    preshared-key: "pskbase64=="
+    mtu: 1420
+    udp: true
+  - name: "HK Hysteria 01"
+    type: hysteria
+    server: hy1.example.com
+    port: 443
+    ports: 20000-30000
+    up: 100
+    down: 200
+    auth-str: hyauth
+    sni: hy1.example.com
+    alpn:
+      - h3
+    skip-cert-verify: true
+  - name: "JP Hysteria2 01"
+    type: hysteria2
+    server: hy2.example.com
+    port: 443
+    password: "hy2password"
+    up: "50 Mbps"
+    down: "150 Mbps"
+    obfs: salamander
+    obfs-password: "obfspass"
+    sni: hy2.example.com
+    skip-cert-verify: true
+    fingerprint: "AA:BB:CC:DD"
+  - name: "US AnyTLS 01"
+    type: anytls
+    server: any1.example.com
+    port: 443
+    password: "anytlspass"
+    sni: any1.example.com
+    skip-cert-verify: true
+    udp: true

@@ -1,0 +1,7701 @@
+proxies:
+  - name: "到期:2030-01-01 HK-000 Hong Kong 港"
+    type: ss
+    server: n0.r0.example.net
+    port: 10000
+    cipher: aes-256-gcm
+    password: "sspw0"
+    udp: true
+  - name: "TW-000 Taiwan 台"
+    type: ssr
+    server: n1.r1.example.net
+    port: 10001
+    cipher: aes-256-cfb
+    password: "ssrpw1"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-000 Japan Tokyo 日"
+    type: vmess
+    server: n2.r2.example.net
+    port: 10002
+    uuid: 00000000-0000-4000-8000-000000000002
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p2", headers: {Host: "n2.r2.example.net"}}
+    udp: true
+  - name: "SG-000 Singapore 新"
+    type: trojan
+    server: n3.r3.example.net
+    port: 10003
+    password: "tjpw3"
+    sni: n3.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-000 United States Los Angeles 美"
+    type: snell
+    server: n4.r4.example.net
+    port: 10004
+    psk: "snell4"
+    version: 3
+  - name: "UK-000 United Kingdom London 英"
+    type: http
+    server: n5.r5.example.net
+    port: 10005
+    username: "hu5"
+    password: "hp5"
+  - name: "DE-000 Germany Frankfurt 德"
+    type: socks5
+    server: n6.r6.example.net
+    port: 10006
+    username: "su6"
+    password: "sp6"
+    udp: true
+  - name: "KR-000 Korea Seoul 韩"
+    type: wireguard
+    server: n7.r7.example.net
+    port: 10007
+    ip: 10.0.7.2
+    public-key: "pub000007=="
+    private-key: "priv000007=="
+    mtu: 1420
+    udp: true
+  - name: "FR-000 France Paris 法"
+    type: hysteria2
+    server: n8.r8.example.net
+    port: 10008
+    password: "hy2pw8"
+    sni: n8.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-000 Australia Sydney 澳"
+    type: anytls
+    server: n9.r9.example.net
+    port: 10009
+    password: "anypw9"
+    sni: n9.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-000 Canada Toronto 加"
+    type: ss
+    server: n10.r10.example.net
+    port: 10010
+    cipher: aes-128-gcm
+    password: "sspw10"
+    udp: true
+  - name: "NL-000 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n11.r11.example.net
+    port: 10011
+    cipher: aes-256-cfb
+    password: "ssrpw11"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-001 Hong Kong 港"
+    type: vmess
+    server: n12.r0.example.net
+    port: 10012
+    uuid: 00000000-0000-4000-8000-00000000000c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p12", headers: {Host: "n12.r0.example.net"}}
+    udp: true
+  - name: "TW-001 Taiwan 台"
+    type: trojan
+    server: n13.r1.example.net
+    port: 10013
+    password: "tjpw13"
+    sni: n13.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-001 Japan Tokyo 日"
+    type: snell
+    server: n14.r2.example.net
+    port: 10014
+    psk: "snell14"
+    version: 3
+  - name: "SG-001 Singapore 新"
+    type: http
+    server: n15.r3.example.net
+    port: 10015
+    username: "hu15"
+    password: "hp15"
+  - name: "US-001 United States Los Angeles 美"
+    type: socks5
+    server: n16.r4.example.net
+    port: 10016
+    username: "su16"
+    password: "sp16"
+    udp: true
+  - name: "UK-001 United Kingdom London 英"
+    type: wireguard
+    server: n17.r5.example.net
+    port: 10017
+    ip: 10.0.17.2
+    public-key: "pub000017=="
+    private-key: "priv000017=="
+    mtu: 1420
+    udp: true
+  - name: "DE-001 Germany Frankfurt 德"
+    type: hysteria2
+    server: n18.r6.example.net
+    port: 10018
+    password: "hy2pw18"
+    sni: n18.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-001 Korea Seoul 韩"
+    type: anytls
+    server: n19.r7.example.net
+    port: 10019
+    password: "anypw19"
+    sni: n19.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-001 France Paris 法"
+    type: ss
+    server: n20.r8.example.net
+    port: 10020
+    cipher: chacha20-ietf-poly1305
+    password: "sspw20"
+    udp: true
+  - name: "AU-001 Australia Sydney 澳"
+    type: ssr
+    server: n21.r9.example.net
+    port: 10021
+    cipher: aes-256-cfb
+    password: "ssrpw21"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-001 Canada Toronto 加"
+    type: vmess
+    server: n22.r10.example.net
+    port: 10022
+    uuid: 00000000-0000-4000-8000-000000000016
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p22", headers: {Host: "n22.r10.example.net"}}
+    udp: true
+  - name: "NL-001 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n23.r11.example.net
+    port: 10023
+    password: "tjpw23"
+    sni: n23.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-002 Hong Kong 港"
+    type: snell
+    server: n24.r0.example.net
+    port: 10024
+    psk: "snell24"
+    version: 3
+  - name: "TW-002 Taiwan 台"
+    type: http
+    server: n25.r1.example.net
+    port: 10025
+    username: "hu25"
+    password: "hp25"
+  - name: "JP-002 Japan Tokyo 日"
+    type: socks5
+    server: n26.r2.example.net
+    port: 10026
+    username: "su26"
+    password: "sp26"
+    udp: true
+  - name: "SG-002 Singapore 新"
+    type: wireguard
+    server: n27.r3.example.net
+    port: 10027
+    ip: 10.0.27.2
+    public-key: "pub000027=="
+    private-key: "priv000027=="
+    mtu: 1420
+    udp: true
+  - name: "US-002 United States Los Angeles 美"
+    type: hysteria2
+    server: n28.r4.example.net
+    port: 10028
+    password: "hy2pw28"
+    sni: n28.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-002 United Kingdom London 英"
+    type: anytls
+    server: n29.r5.example.net
+    port: 10029
+    password: "anypw29"
+    sni: n29.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-002 Germany Frankfurt 德"
+    type: ss
+    server: n30.r6.example.net
+    port: 10030
+    cipher: aes-256-gcm
+    password: "sspw30"
+    udp: true
+  - name: "KR-002 Korea Seoul 韩"
+    type: ssr
+    server: n31.r7.example.net
+    port: 10031
+    cipher: aes-256-cfb
+    password: "ssrpw31"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-002 France Paris 法"
+    type: vmess
+    server: n32.r8.example.net
+    port: 10032
+    uuid: 00000000-0000-4000-8000-000000000020
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p32", headers: {Host: "n32.r8.example.net"}}
+    udp: true
+  - name: "AU-002 Australia Sydney 澳"
+    type: trojan
+    server: n33.r9.example.net
+    port: 10033
+    password: "tjpw33"
+    sni: n33.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-002 Canada Toronto 加"
+    type: snell
+    server: n34.r10.example.net
+    port: 10034
+    psk: "snell34"
+    version: 3
+  - name: "NL-002 Netherlands Amsterdam 荷"
+    type: http
+    server: n35.r11.example.net
+    port: 10035
+    username: "hu35"
+    password: "hp35"
+  - name: "HK-003 Hong Kong 港"
+    type: socks5
+    server: n36.r0.example.net
+    port: 10036
+    username: "su36"
+    password: "sp36"
+    udp: true
+  - name: "TW-003 Taiwan 台"
+    type: wireguard
+    server: n37.r1.example.net
+    port: 10037
+    ip: 10.0.37.2
+    public-key: "pub000037=="
+    private-key: "priv000037=="
+    mtu: 1420
+    udp: true
+  - name: "JP-003 Japan Tokyo 日"
+    type: hysteria2
+    server: n38.r2.example.net
+    port: 10038
+    password: "hy2pw38"
+    sni: n38.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-003 Singapore 新"
+    type: anytls
+    server: n39.r3.example.net
+    port: 10039
+    password: "anypw39"
+    sni: n39.r3.example.net
+    skip-cert-verify: true
+  - name: "US-003 United States Los Angeles 美"
+    type: ss
+    server: n40.r4.example.net
+    port: 10040
+    cipher: aes-128-gcm
+    password: "sspw40"
+    udp: true
+  - name: "UK-003 United Kingdom London 英"
+    type: ssr
+    server: n41.r5.example.net
+    port: 10041
+    cipher: aes-256-cfb
+    password: "ssrpw41"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-003 Germany Frankfurt 德"
+    type: vmess
+    server: n42.r6.example.net
+    port: 10042
+    uuid: 00000000-0000-4000-8000-00000000002a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p42", headers: {Host: "n42.r6.example.net"}}
+    udp: true
+  - name: "KR-003 Korea Seoul 韩"
+    type: trojan
+    server: n43.r7.example.net
+    port: 10043
+    password: "tjpw43"
+    sni: n43.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-003 France Paris 法"
+    type: snell
+    server: n44.r8.example.net
+    port: 10044
+    psk: "snell44"
+    version: 3
+  - name: "AU-003 Australia Sydney 澳"
+    type: http
+    server: n45.r9.example.net
+    port: 10045
+    username: "hu45"
+    password: "hp45"
+  - name: "CA-003 Canada Toronto 加"
+    type: socks5
+    server: n46.r10.example.net
+    port: 10046
+    username: "su46"
+    password: "sp46"
+    udp: true
+  - name: "NL-003 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n47.r11.example.net
+    port: 10047
+    ip: 10.0.47.2
+    public-key: "pub000047=="
+    private-key: "priv000047=="
+    mtu: 1420
+    udp: true
+  - name: "HK-004 Hong Kong 港"
+    type: hysteria2
+    server: n48.r0.example.net
+    port: 10048
+    password: "hy2pw48"
+    sni: n48.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-004 Taiwan 台"
+    type: anytls
+    server: n49.r1.example.net
+    port: 10049
+    password: "anypw49"
+    sni: n49.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-004 Japan Tokyo 日"
+    type: ss
+    server: n50.r2.example.net
+    port: 10050
+    cipher: chacha20-ietf-poly1305
+    password: "sspw50"
+    udp: true
+  - name: "SG-004 Singapore 新"
+    type: ssr
+    server: n51.r3.example.net
+    port: 10051
+    cipher: aes-256-cfb
+    password: "ssrpw51"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-004 United States Los Angeles 美"
+    type: vmess
+    server: n52.r4.example.net
+    port: 10052
+    uuid: 00000000-0000-4000-8000-000000000034
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p52", headers: {Host: "n52.r4.example.net"}}
+    udp: true
+  - name: "🇭🇰 UK Node, 26=A"
+    type: trojan
+    server: n53.r5.example.net
+    port: 10053
+    password: "tjpw53"
+    sni: n53.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-004 Germany Frankfurt 德"
+    type: snell
+    server: n54.r6.example.net
+    port: 10054
+    psk: "snell54"
+    version: 3
+  - name: "KR-004 Korea Seoul 韩"
+    type: http
+    server: n55.r7.example.net
+    port: 10055
+    username: "hu55"
+    password: "hp55"
+  - name: "FR-004 France Paris 法"
+    type: socks5
+    server: n56.r8.example.net
+    port: 10056
+    username: "su56"
+    password: "sp56"
+    udp: true
+  - name: "AU-004 Australia Sydney 澳"
+    type: wireguard
+    server: n57.r9.example.net
+    port: 10057
+    ip: 10.0.57.2
+    public-key: "pub000057=="
+    private-key: "priv000057=="
+    mtu: 1420
+    udp: true
+  - name: "CA-004 Canada Toronto 加"
+    type: hysteria2
+    server: n58.r10.example.net
+    port: 10058
+    password: "hy2pw58"
+    sni: n58.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-004 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n59.r11.example.net
+    port: 10059
+    password: "anypw59"
+    sni: n59.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-005 Hong Kong 港"
+    type: ss
+    server: n60.r0.example.net
+    port: 10060
+    cipher: aes-256-gcm
+    password: "sspw60"
+    udp: true
+  - name: "TW-005 Taiwan 台"
+    type: ssr
+    server: n61.r1.example.net
+    port: 10061
+    cipher: aes-256-cfb
+    password: "ssrpw61"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-005 Japan Tokyo 日"
+    type: vmess
+    server: n62.r2.example.net
+    port: 10062
+    uuid: 00000000-0000-4000-8000-00000000003e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p62", headers: {Host: "n62.r2.example.net"}}
+    udp: true
+  - name: "SG-005 Singapore 新"
+    type: trojan
+    server: n63.r3.example.net
+    port: 10063
+    password: "tjpw63"
+    sni: n63.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-005 United States Los Angeles 美"
+    type: snell
+    server: n64.r4.example.net
+    port: 10064
+    psk: "snell64"
+    version: 3
+  - name: "UK-005 United Kingdom London 英"
+    type: http
+    server: n65.r5.example.net
+    port: 10065
+    username: "hu65"
+    password: "hp65"
+  - name: "DE-005 Germany Frankfurt 德"
+    type: socks5
+    server: n66.r6.example.net
+    port: 10066
+    username: "su66"
+    password: "sp66"
+    udp: true
+  - name: "KR-005 Korea Seoul 韩"
+    type: wireguard
+    server: n67.r7.example.net
+    port: 10067
+    ip: 10.0.67.2
+    public-key: "pub000067=="
+    private-key: "priv000067=="
+    mtu: 1420
+    udp: true
+  - name: "FR-005 France Paris 法"
+    type: hysteria2
+    server: n68.r8.example.net
+    port: 10068
+    password: "hy2pw68"
+    sni: n68.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-005 Australia Sydney 澳"
+    type: anytls
+    server: n69.r9.example.net
+    port: 10069
+    password: "anypw69"
+    sni: n69.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-005 Canada Toronto 加"
+    type: ss
+    server: n70.r10.example.net
+    port: 10070
+    cipher: aes-128-gcm
+    password: "sspw70"
+    udp: true
+  - name: "NL-005 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n71.r11.example.net
+    port: 10071
+    cipher: aes-256-cfb
+    password: "ssrpw71"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-006 Hong Kong 港"
+    type: vmess
+    server: n72.r0.example.net
+    port: 10072
+    uuid: 00000000-0000-4000-8000-000000000048
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p72", headers: {Host: "n72.r0.example.net"}}
+    udp: true
+  - name: "TW-006 Taiwan 台"
+    type: trojan
+    server: n73.r1.example.net
+    port: 10073
+    password: "tjpw73"
+    sni: n73.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-006 Japan Tokyo 日"
+    type: snell
+    server: n74.r2.example.net
+    port: 10074
+    psk: "snell74"
+    version: 3
+  - name: "SG-006 Singapore 新"
+    type: http
+    server: n75.r3.example.net
+    port: 10075
+    username: "hu75"
+    password: "hp75"
+  - name: "US-006 United States Los Angeles 美"
+    type: socks5
+    server: n76.r4.example.net
+    port: 10076
+    username: "su76"
+    password: "sp76"
+    udp: true
+  - name: "UK-006 United Kingdom London 英"
+    type: wireguard
+    server: n77.r5.example.net
+    port: 10077
+    ip: 10.0.77.2
+    public-key: "pub000077=="
+    private-key: "priv000077=="
+    mtu: 1420
+    udp: true
+  - name: "DE-006 Germany Frankfurt 德"
+    type: hysteria2
+    server: n78.r6.example.net
+    port: 10078
+    password: "hy2pw78"
+    sni: n78.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-006 Korea Seoul 韩"
+    type: anytls
+    server: n79.r7.example.net
+    port: 10079
+    password: "anypw79"
+    sni: n79.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-006 France Paris 法"
+    type: ss
+    server: n80.r8.example.net
+    port: 10080
+    cipher: chacha20-ietf-poly1305
+    password: "sspw80"
+    udp: true
+  - name: "AU-006 Australia Sydney 澳"
+    type: ssr
+    server: n81.r9.example.net
+    port: 10081
+    cipher: aes-256-cfb
+    password: "ssrpw81"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-006 Canada Toronto 加"
+    type: vmess
+    server: n82.r10.example.net
+    port: 10082
+    uuid: 00000000-0000-4000-8000-000000000052
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p82", headers: {Host: "n82.r10.example.net"}}
+    udp: true
+  - name: "NL-006 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n83.r11.example.net
+    port: 10083
+    password: "tjpw83"
+    sni: n83.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-007 Hong Kong 港"
+    type: snell
+    server: n84.r0.example.net
+    port: 10084
+    psk: "snell84"
+    version: 3
+  - name: "TW-007 Taiwan 台"
+    type: http
+    server: n85.r1.example.net
+    port: 10085
+    username: "hu85"
+    password: "hp85"
+  - name: "JP-007 Japan Tokyo 日"
+    type: socks5
+    server: n86.r2.example.net
+    port: 10086
+    username: "su86"
+    password: "sp86"
+    udp: true
+  - name: "SG-007 Singapore 新"
+    type: wireguard
+    server: n87.r3.example.net
+    port: 10087
+    ip: 10.0.87.2
+    public-key: "pub000087=="
+    private-key: "priv000087=="
+    mtu: 1420
+    udp: true
+  - name: "US-007 United States Los Angeles 美"
+    type: hysteria2
+    server: n88.r4.example.net
+    port: 10088
+    password: "hy2pw88"
+    sni: n88.r4.example.net
+    skip-cert-verify: true
+  - name: "剩余流量:50GB UK-007 United Kingdom London 英"
+    type: anytls
+    server: n89.r5.example.net
+    port: 10089
+    password: "anypw89"
+    sni: n89.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-007 Germany Frankfurt 德"
+    type: ss
+    server: n90.r6.example.net
+    port: 10090
+    cipher: aes-256-gcm
+    password: "sspw90"
+    udp: true
+  - name: "KR-007 Korea Seoul 韩"
+    type: ssr
+    server: n91.r7.example.net
+    port: 10091
+    cipher: aes-256-cfb
+    password: "ssrpw91"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-007 France Paris 法"
+    type: vmess
+    server: n92.r8.example.net
+    port: 10092
+    uuid: 00000000-0000-4000-8000-00000000005c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p92", headers: {Host: "n92.r8.example.net"}}
+    udp: true
+  - name: "AU-007 Australia Sydney 澳"
+    type: trojan
+    server: n93.r9.example.net
+    port: 10093
+    password: "tjpw93"
+    sni: n93.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-007 Canada Toronto 加"
+    type: snell
+    server: n94.r10.example.net
+    port: 10094
+    psk: "snell94"
+    version: 3
+  - name: "NL-007 Netherlands Amsterdam 荷"
+    type: http
+    server: n95.r11.example.net
+    port: 10095
+    username: "hu95"
+    password: "hp95"
+  - name: "HK-008 Hong Kong 港"
+    type: socks5
+    server: n96.r0.example.net
+    port: 10096
+    username: "su96"
+    password: "sp96"
+    udp: true
+  - name: "到期:2030-01-01 TW-008 Taiwan 台"
+    type: wireguard
+    server: n97.r1.example.net
+    port: 10097
+    ip: 10.0.97.2
+    public-key: "pub000097=="
+    private-key: "priv000097=="
+    mtu: 1420
+    udp: true
+  - name: "JP-008 Japan Tokyo 日"
+    type: hysteria2
+    server: n98.r2.example.net
+    port: 10098
+    password: "hy2pw98"
+    sni: n98.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-008 Singapore 新"
+    type: anytls
+    server: n99.r3.example.net
+    port: 10099
+    password: "anypw99"
+    sni: n99.r3.example.net
+    skip-cert-verify: true
+  - name: "US-008 United States Los Angeles 美"
+    type: ss
+    server: n100.r4.example.net
+    port: 10100
+    cipher: aes-128-gcm
+    password: "sspw100"
+    udp: true
+  - name: "UK-008 United Kingdom London 英"
+    type: ssr
+    server: n101.r5.example.net
+    port: 10101
+    cipher: aes-256-cfb
+    password: "ssrpw101"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-008 Germany Frankfurt 德"
+    type: vmess
+    server: n102.r6.example.net
+    port: 10102
+    uuid: 00000000-0000-4000-8000-000000000066
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p102", headers: {Host: "n102.r6.example.net"}}
+    udp: true
+  - name: "KR-008 Korea Seoul 韩"
+    type: trojan
+    server: n103.r7.example.net
+    port: 10103
+    password: "tjpw103"
+    sni: n103.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-008 France Paris 法"
+    type: snell
+    server: n104.r8.example.net
+    port: 10104
+    psk: "snell104"
+    version: 3
+  - name: "AU-008 Australia Sydney 澳"
+    type: http
+    server: n105.r9.example.net
+    port: 10105
+    username: "hu105"
+    password: "hp105"
+  - name: "🇭🇰 CA Node, 53=A"
+    type: socks5
+    server: n106.r10.example.net
+    port: 10106
+    username: "su106"
+    password: "sp106"
+    udp: true
+  - name: "NL-008 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n107.r11.example.net
+    port: 10107
+    ip: 10.0.107.2
+    public-key: "pub000107=="
+    private-key: "priv000107=="
+    mtu: 1420
+    udp: true
+  - name: "HK-009 Hong Kong 港"
+    type: hysteria2
+    server: n108.r0.example.net
+    port: 10108
+    password: "hy2pw108"
+    sni: n108.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-009 Taiwan 台"
+    type: anytls
+    server: n109.r1.example.net
+    port: 10109
+    password: "anypw109"
+    sni: n109.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-009 Japan Tokyo 日"
+    type: ss
+    server: n110.r2.example.net
+    port: 10110
+    cipher: chacha20-ietf-poly1305
+    password: "sspw110"
+    udp: true
+  - name: "SG-009 Singapore 新"
+    type: ssr
+    server: n111.r3.example.net
+    port: 10111
+    cipher: aes-256-cfb
+    password: "ssrpw111"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-009 United States Los Angeles 美"
+    type: vmess
+    server: n112.r4.example.net
+    port: 10112
+    uuid: 00000000-0000-4000-8000-000000000070
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p112", headers: {Host: "n112.r4.example.net"}}
+    udp: true
+  - name: "UK-009 United Kingdom London 英"
+    type: trojan
+    server: n113.r5.example.net
+    port: 10113
+    password: "tjpw113"
+    sni: n113.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-009 Germany Frankfurt 德"
+    type: snell
+    server: n114.r6.example.net
+    port: 10114
+    psk: "snell114"
+    version: 3
+  - name: "KR-009 Korea Seoul 韩"
+    type: http
+    server: n115.r7.example.net
+    port: 10115
+    username: "hu115"
+    password: "hp115"
+  - name: "FR-009 France Paris 法"
+    type: socks5
+    server: n116.r8.example.net
+    port: 10116
+    username: "su116"
+    password: "sp116"
+    udp: true
+  - name: "AU-009 Australia Sydney 澳"
+    type: wireguard
+    server: n117.r9.example.net
+    port: 10117
+    ip: 10.0.117.2
+    public-key: "pub000117=="
+    private-key: "priv000117=="
+    mtu: 1420
+    udp: true
+  - name: "CA-009 Canada Toronto 加"
+    type: hysteria2
+    server: n118.r10.example.net
+    port: 10118
+    password: "hy2pw118"
+    sni: n118.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-009 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n119.r11.example.net
+    port: 10119
+    password: "anypw119"
+    sni: n119.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-010 Hong Kong 港"
+    type: ss
+    server: n120.r0.example.net
+    port: 10120
+    cipher: aes-256-gcm
+    password: "sspw120"
+    udp: true
+  - name: "TW-010 Taiwan 台"
+    type: ssr
+    server: n121.r1.example.net
+    port: 10121
+    cipher: aes-256-cfb
+    password: "ssrpw121"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-010 Japan Tokyo 日"
+    type: vmess
+    server: n122.r2.example.net
+    port: 10122
+    uuid: 00000000-0000-4000-8000-00000000007a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p122", headers: {Host: "n122.r2.example.net"}}
+    udp: true
+  - name: "SG-010 Singapore 新"
+    type: trojan
+    server: n123.r3.example.net
+    port: 10123
+    password: "tjpw123"
+    sni: n123.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-010 United States Los Angeles 美"
+    type: snell
+    server: n124.r4.example.net
+    port: 10124
+    psk: "snell124"
+    version: 3
+  - name: "UK-010 United Kingdom London 英"
+    type: http
+    server: n125.r5.example.net
+    port: 10125
+    username: "hu125"
+    password: "hp125"
+  - name: "DE-010 Germany Frankfurt 德"
+    type: socks5
+    server: n126.r6.example.net
+    port: 10126
+    username: "su126"
+    password: "sp126"
+    udp: true
+  - name: "KR-010 Korea Seoul 韩"
+    type: wireguard
+    server: n127.r7.example.net
+    port: 10127
+    ip: 10.0.127.2
+    public-key: "pub000127=="
+    private-key: "priv000127=="
+    mtu: 1420
+    udp: true
+  - name: "FR-010 France Paris 法"
+    type: hysteria2
+    server: n128.r8.example.net
+    port: 10128
+    password: "hy2pw128"
+    sni: n128.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-010 Australia Sydney 澳"
+    type: anytls
+    server: n129.r9.example.net
+    port: 10129
+    password: "anypw129"
+    sni: n129.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-010 Canada Toronto 加"
+    type: ss
+    server: n130.r10.example.net
+    port: 10130
+    cipher: aes-128-gcm
+    password: "sspw130"
+    udp: true
+  - name: "NL-010 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n131.r11.example.net
+    port: 10131
+    cipher: aes-256-cfb
+    password: "ssrpw131"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-011 Hong Kong 港"
+    type: vmess
+    server: n132.r0.example.net
+    port: 10132
+    uuid: 00000000-0000-4000-8000-000000000084
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p132", headers: {Host: "n132.r0.example.net"}}
+    udp: true
+  - name: "TW-011 Taiwan 台"
+    type: trojan
+    server: n133.r1.example.net
+    port: 10133
+    password: "tjpw133"
+    sni: n133.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-011 Japan Tokyo 日"
+    type: snell
+    server: n134.r2.example.net
+    port: 10134
+    psk: "snell134"
+    version: 3
+  - name: "SG-011 Singapore 新"
+    type: http
+    server: n135.r3.example.net
+    port: 10135
+    username: "hu135"
+    password: "hp135"
+  - name: "US-011 United States Los Angeles 美"
+    type: socks5
+    server: n136.r4.example.net
+    port: 10136
+    username: "su136"
+    password: "sp136"
+    udp: true
+  - name: "UK-011 United Kingdom London 英"
+    type: wireguard
+    server: n137.r5.example.net
+    port: 10137
+    ip: 10.0.137.2
+    public-key: "pub000137=="
+    private-key: "priv000137=="
+    mtu: 1420
+    udp: true
+  - name: "DE-011 Germany Frankfurt 德"
+    type: hysteria2
+    server: n138.r6.example.net
+    port: 10138
+    password: "hy2pw138"
+    sni: n138.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-011 Korea Seoul 韩"
+    type: anytls
+    server: n139.r7.example.net
+    port: 10139
+    password: "anypw139"
+    sni: n139.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-011 France Paris 法"
+    type: ss
+    server: n140.r8.example.net
+    port: 10140
+    cipher: chacha20-ietf-poly1305
+    password: "sspw140"
+    udp: true
+  - name: "AU-011 Australia Sydney 澳"
+    type: ssr
+    server: n141.r9.example.net
+    port: 10141
+    cipher: aes-256-cfb
+    password: "ssrpw141"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-011 Canada Toronto 加"
+    type: vmess
+    server: n142.r10.example.net
+    port: 10142
+    uuid: 00000000-0000-4000-8000-00000000008e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p142", headers: {Host: "n142.r10.example.net"}}
+    udp: true
+  - name: "NL-011 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n143.r11.example.net
+    port: 10143
+    password: "tjpw143"
+    sni: n143.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-012 Hong Kong 港"
+    type: snell
+    server: n144.r0.example.net
+    port: 10144
+    psk: "snell144"
+    version: 3
+  - name: "TW-012 Taiwan 台"
+    type: http
+    server: n145.r1.example.net
+    port: 10145
+    username: "hu145"
+    password: "hp145"
+  - name: "JP-012 Japan Tokyo 日"
+    type: socks5
+    server: n146.r2.example.net
+    port: 10146
+    username: "su146"
+    password: "sp146"
+    udp: true
+  - name: "SG-012 Singapore 新"
+    type: wireguard
+    server: n147.r3.example.net
+    port: 10147
+    ip: 10.0.147.2
+    public-key: "pub000147=="
+    private-key: "priv000147=="
+    mtu: 1420
+    udp: true
+  - name: "US-012 United States Los Angeles 美"
+    type: hysteria2
+    server: n148.r4.example.net
+    port: 10148
+    password: "hy2pw148"
+    sni: n148.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-012 United Kingdom London 英"
+    type: anytls
+    server: n149.r5.example.net
+    port: 10149
+    password: "anypw149"
+    sni: n149.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-012 Germany Frankfurt 德"
+    type: ss
+    server: n150.r6.example.net
+    port: 10150
+    cipher: aes-256-gcm
+    password: "sspw150"
+    udp: true
+  - name: "KR-012 Korea Seoul 韩"
+    type: ssr
+    server: n151.r7.example.net
+    port: 10151
+    cipher: aes-256-cfb
+    password: "ssrpw151"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-012 France Paris 法"
+    type: vmess
+    server: n152.r8.example.net
+    port: 10152
+    uuid: 00000000-0000-4000-8000-000000000098
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p152", headers: {Host: "n152.r8.example.net"}}
+    udp: true
+  - name: "AU-012 Australia Sydney 澳"
+    type: trojan
+    server: n153.r9.example.net
+    port: 10153
+    password: "tjpw153"
+    sni: n153.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-012 Canada Toronto 加"
+    type: snell
+    server: n154.r10.example.net
+    port: 10154
+    psk: "snell154"
+    version: 3
+  - name: "NL-012 Netherlands Amsterdam 荷"
+    type: http
+    server: n155.r11.example.net
+    port: 10155
+    username: "hu155"
+    password: "hp155"
+  - name: "HK-013 Hong Kong 港"
+    type: socks5
+    server: n156.r0.example.net
+    port: 10156
+    username: "su156"
+    password: "sp156"
+    udp: true
+  - name: "TW-013 Taiwan 台"
+    type: wireguard
+    server: n157.r1.example.net
+    port: 10157
+    ip: 10.0.157.2
+    public-key: "pub000157=="
+    private-key: "priv000157=="
+    mtu: 1420
+    udp: true
+  - name: "JP-013 Japan Tokyo 日"
+    type: hysteria2
+    server: n158.r2.example.net
+    port: 10158
+    password: "hy2pw158"
+    sni: n158.r2.example.net
+    skip-cert-verify: true
+  - name: "🇭🇰 SG Node, 79=A"
+    type: anytls
+    server: n159.r3.example.net
+    port: 10159
+    password: "anypw159"
+    sni: n159.r3.example.net
+    skip-cert-verify: true
+  - name: "US-013 United States Los Angeles 美"
+    type: ss
+    server: n160.r4.example.net
+    port: 10160
+    cipher: aes-128-gcm
+    password: "sspw160"
+    udp: true
+  - name: "UK-013 United Kingdom London 英"
+    type: ssr
+    server: n161.r5.example.net
+    port: 10161
+    cipher: aes-256-cfb
+    password: "ssrpw161"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-013 Germany Frankfurt 德"
+    type: vmess
+    server: n162.r6.example.net
+    port: 10162
+    uuid: 00000000-0000-4000-8000-0000000000a2
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p162", headers: {Host: "n162.r6.example.net"}}
+    udp: true
+  - name: "KR-013 Korea Seoul 韩"
+    type: trojan
+    server: n163.r7.example.net
+    port: 10163
+    password: "tjpw163"
+    sni: n163.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-013 France Paris 法"
+    type: snell
+    server: n164.r8.example.net
+    port: 10164
+    psk: "snell164"
+    version: 3
+  - name: "AU-013 Australia Sydney 澳"
+    type: http
+    server: n165.r9.example.net
+    port: 10165
+    username: "hu165"
+    password: "hp165"
+  - name: "CA-013 Canada Toronto 加"
+    type: socks5
+    server: n166.r10.example.net
+    port: 10166
+    username: "su166"
+    password: "sp166"
+    udp: true
+  - name: "NL-013 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n167.r11.example.net
+    port: 10167
+    ip: 10.0.167.2
+    public-key: "pub000167=="
+    private-key: "priv000167=="
+    mtu: 1420
+    udp: true
+  - name: "HK-014 Hong Kong 港"
+    type: hysteria2
+    server: n168.r0.example.net
+    port: 10168
+    password: "hy2pw168"
+    sni: n168.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-014 Taiwan 台"
+    type: anytls
+    server: n169.r1.example.net
+    port: 10169
+    password: "anypw169"
+    sni: n169.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-014 Japan Tokyo 日"
+    type: ss
+    server: n170.r2.example.net
+    port: 10170
+    cipher: chacha20-ietf-poly1305
+    password: "sspw170"
+    udp: true
+  - name: "SG-014 Singapore 新"
+    type: ssr
+    server: n171.r3.example.net
+    port: 10171
+    cipher: aes-256-cfb
+    password: "ssrpw171"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-014 United States Los Angeles 美"
+    type: vmess
+    server: n172.r4.example.net
+    port: 10172
+    uuid: 00000000-0000-4000-8000-0000000000ac
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p172", headers: {Host: "n172.r4.example.net"}}
+    udp: true
+  - name: "UK-014 United Kingdom London 英"
+    type: trojan
+    server: n173.r5.example.net
+    port: 10173
+    password: "tjpw173"
+    sni: n173.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-014 Germany Frankfurt 德"
+    type: snell
+    server: n174.r6.example.net
+    port: 10174
+    psk: "snell174"
+    version: 3
+  - name: "KR-014 Korea Seoul 韩"
+    type: http
+    server: n175.r7.example.net
+    port: 10175
+    username: "hu175"
+    password: "hp175"
+  - name: "FR-014 France Paris 法"
+    type: socks5
+    server: n176.r8.example.net
+    port: 10176
+    username: "su176"
+    password: "sp176"
+    udp: true
+  - name: "AU-014 Australia Sydney 澳"
+    type: wireguard
+    server: n177.r9.example.net
+    port: 10177
+    ip: 10.0.177.2
+    public-key: "pub000177=="
+    private-key: "priv000177=="
+    mtu: 1420
+    udp: true
+  - name: "剩余流量:50GB CA-014 Canada Toronto 加"
+    type: hysteria2
+    server: n178.r10.example.net
+    port: 10178
+    password: "hy2pw178"
+    sni: n178.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-014 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n179.r11.example.net
+    port: 10179
+    password: "anypw179"
+    sni: n179.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-015 Hong Kong 港"
+    type: ss
+    server: n180.r0.example.net
+    port: 10180
+    cipher: aes-256-gcm
+    password: "sspw180"
+    udp: true
+  - name: "TW-015 Taiwan 台"
+    type: ssr
+    server: n181.r1.example.net
+    port: 10181
+    cipher: aes-256-cfb
+    password: "ssrpw181"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-015 Japan Tokyo 日"
+    type: vmess
+    server: n182.r2.example.net
+    port: 10182
+    uuid: 00000000-0000-4000-8000-0000000000b6
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p182", headers: {Host: "n182.r2.example.net"}}
+    udp: true
+  - name: "SG-015 Singapore 新"
+    type: trojan
+    server: n183.r3.example.net
+    port: 10183
+    password: "tjpw183"
+    sni: n183.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-015 United States Los Angeles 美"
+    type: snell
+    server: n184.r4.example.net
+    port: 10184
+    psk: "snell184"
+    version: 3
+  - name: "UK-015 United Kingdom London 英"
+    type: http
+    server: n185.r5.example.net
+    port: 10185
+    username: "hu185"
+    password: "hp185"
+  - name: "DE-015 Germany Frankfurt 德"
+    type: socks5
+    server: n186.r6.example.net
+    port: 10186
+    username: "su186"
+    password: "sp186"
+    udp: true
+  - name: "KR-015 Korea Seoul 韩"
+    type: wireguard
+    server: n187.r7.example.net
+    port: 10187
+    ip: 10.0.187.2
+    public-key: "pub000187=="
+    private-key: "priv000187=="
+    mtu: 1420
+    udp: true
+  - name: "FR-015 France Paris 法"
+    type: hysteria2
+    server: n188.r8.example.net
+    port: 10188
+    password: "hy2pw188"
+    sni: n188.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-015 Australia Sydney 澳"
+    type: anytls
+    server: n189.r9.example.net
+    port: 10189
+    password: "anypw189"
+    sni: n189.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-015 Canada Toronto 加"
+    type: ss
+    server: n190.r10.example.net
+    port: 10190
+    cipher: aes-128-gcm
+    password: "sspw190"
+    udp: true
+  - name: "NL-015 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n191.r11.example.net
+    port: 10191
+    cipher: aes-256-cfb
+    password: "ssrpw191"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-016 Hong Kong 港"
+    type: vmess
+    server: n192.r0.example.net
+    port: 10192
+    uuid: 00000000-0000-4000-8000-0000000000c0
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p192", headers: {Host: "n192.r0.example.net"}}
+    udp: true
+  - name: "TW-016 Taiwan 台"
+    type: trojan
+    server: n193.r1.example.net
+    port: 10193
+    password: "tjpw193"
+    sni: n193.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "到期:2030-01-01 JP-016 Japan Tokyo 日"
+    type: snell
+    server: n194.r2.example.net
+    port: 10194
+    psk: "snell194"
+    version: 3
+  - name: "SG-016 Singapore 新"
+    type: http
+    server: n195.r3.example.net
+    port: 10195
+    username: "hu195"
+    password: "hp195"
+  - name: "US-016 United States Los Angeles 美"
+    type: socks5
+    server: n196.r4.example.net
+    port: 10196
+    username: "su196"
+    password: "sp196"
+    udp: true
+  - name: "UK-016 United Kingdom London 英"
+    type: wireguard
+    server: n197.r5.example.net
+    port: 10197
+    ip: 10.0.197.2
+    public-key: "pub000197=="
+    private-key: "priv000197=="
+    mtu: 1420
+    udp: true
+  - name: "DE-016 Germany Frankfurt 德"
+    type: hysteria2
+    server: n198.r6.example.net
+    port: 10198
+    password: "hy2pw198"
+    sni: n198.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-016 Korea Seoul 韩"
+    type: anytls
+    server: n199.r7.example.net
+    port: 10199
+    password: "anypw199"
+    sni: n199.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-016 France Paris 法"
+    type: ss
+    server: n200.r8.example.net
+    port: 10200
+    cipher: chacha20-ietf-poly1305
+    password: "sspw200"
+    udp: true
+  - name: "AU-016 Australia Sydney 澳"
+    type: ssr
+    server: n201.r9.example.net
+    port: 10201
+    cipher: aes-256-cfb
+    password: "ssrpw201"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-016 Canada Toronto 加"
+    type: vmess
+    server: n202.r10.example.net
+    port: 10202
+    uuid: 00000000-0000-4000-8000-0000000000ca
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p202", headers: {Host: "n202.r10.example.net"}}
+    udp: true
+  - name: "NL-016 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n203.r11.example.net
+    port: 10203
+    password: "tjpw203"
+    sni: n203.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-017 Hong Kong 港"
+    type: snell
+    server: n204.r0.example.net
+    port: 10204
+    psk: "snell204"
+    version: 3
+  - name: "TW-017 Taiwan 台"
+    type: http
+    server: n205.r1.example.net
+    port: 10205
+    username: "hu205"
+    password: "hp205"
+  - name: "JP-017 Japan Tokyo 日"
+    type: socks5
+    server: n206.r2.example.net
+    port: 10206
+    username: "su206"
+    password: "sp206"
+    udp: true
+  - name: "SG-017 Singapore 新"
+    type: wireguard
+    server: n207.r3.example.net
+    port: 10207
+    ip: 10.0.207.2
+    public-key: "pub000207=="
+    private-key: "priv000207=="
+    mtu: 1420
+    udp: true
+  - name: "US-017 United States Los Angeles 美"
+    type: hysteria2
+    server: n208.r4.example.net
+    port: 10208
+    password: "hy2pw208"
+    sni: n208.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-017 United Kingdom London 英"
+    type: anytls
+    server: n209.r5.example.net
+    port: 10209
+    password: "anypw209"
+    sni: n209.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-017 Germany Frankfurt 德"
+    type: ss
+    server: n210.r6.example.net
+    port: 10210
+    cipher: aes-256-gcm
+    password: "sspw210"
+    udp: true
+  - name: "KR-017 Korea Seoul 韩"
+    type: ssr
+    server: n211.r7.example.net
+    port: 10211
+    cipher: aes-256-cfb
+    password: "ssrpw211"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "🇭🇰 FR Node, 106=A"
+    type: vmess
+    server: n212.r8.example.net
+    port: 10212
+    uuid: 00000000-0000-4000-8000-0000000000d4
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p212", headers: {Host: "n212.r8.example.net"}}
+    udp: true
+  - name: "AU-017 Australia Sydney 澳"
+    type: trojan
+    server: n213.r9.example.net
+    port: 10213
+    password: "tjpw213"
+    sni: n213.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-017 Canada Toronto 加"
+    type: snell
+    server: n214.r10.example.net
+    port: 10214
+    psk: "snell214"
+    version: 3
+  - name: "NL-017 Netherlands Amsterdam 荷"
+    type: http
+    server: n215.r11.example.net
+    port: 10215
+    username: "hu215"
+    password: "hp215"
+  - name: "HK-018 Hong Kong 港"
+    type: socks5
+    server: n216.r0.example.net
+    port: 10216
+    username: "su216"
+    password: "sp216"
+    udp: true
+  - name: "TW-018 Taiwan 台"
+    type: wireguard
+    server: n217.r1.example.net
+    port: 10217
+    ip: 10.0.217.2
+    public-key: "pub000217=="
+    private-key: "priv000217=="
+    mtu: 1420
+    udp: true
+  - name: "JP-018 Japan Tokyo 日"
+    type: hysteria2
+    server: n218.r2.example.net
+    port: 10218
+    password: "hy2pw218"
+    sni: n218.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-018 Singapore 新"
+    type: anytls
+    server: n219.r3.example.net
+    port: 10219
+    password: "anypw219"
+    sni: n219.r3.example.net
+    skip-cert-verify: true
+  - name: "US-018 United States Los Angeles 美"
+    type: ss
+    server: n220.r4.example.net
+    port: 10220
+    cipher: aes-128-gcm
+    password: "sspw220"
+    udp: true
+  - name: "UK-018 United Kingdom London 英"
+    type: ssr
+    server: n221.r5.example.net
+    port: 10221
+    cipher: aes-256-cfb
+    password: "ssrpw221"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-018 Germany Frankfurt 德"
+    type: vmess
+    server: n222.r6.example.net
+    port: 10222
+    uuid: 00000000-0000-4000-8000-0000000000de
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p222", headers: {Host: "n222.r6.example.net"}}
+    udp: true
+  - name: "KR-018 Korea Seoul 韩"
+    type: trojan
+    server: n223.r7.example.net
+    port: 10223
+    password: "tjpw223"
+    sni: n223.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-018 France Paris 法"
+    type: snell
+    server: n224.r8.example.net
+    port: 10224
+    psk: "snell224"
+    version: 3
+  - name: "AU-018 Australia Sydney 澳"
+    type: http
+    server: n225.r9.example.net
+    port: 10225
+    username: "hu225"
+    password: "hp225"
+  - name: "CA-018 Canada Toronto 加"
+    type: socks5
+    server: n226.r10.example.net
+    port: 10226
+    username: "su226"
+    password: "sp226"
+    udp: true
+  - name: "NL-018 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n227.r11.example.net
+    port: 10227
+    ip: 10.0.227.2
+    public-key: "pub000227=="
+    private-key: "priv000227=="
+    mtu: 1420
+    udp: true
+  - name: "HK-019 Hong Kong 港"
+    type: hysteria2
+    server: n228.r0.example.net
+    port: 10228
+    password: "hy2pw228"
+    sni: n228.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-019 Taiwan 台"
+    type: anytls
+    server: n229.r1.example.net
+    port: 10229
+    password: "anypw229"
+    sni: n229.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-019 Japan Tokyo 日"
+    type: ss
+    server: n230.r2.example.net
+    port: 10230
+    cipher: chacha20-ietf-poly1305
+    password: "sspw230"
+    udp: true
+  - name: "SG-019 Singapore 新"
+    type: ssr
+    server: n231.r3.example.net
+    port: 10231
+    cipher: aes-256-cfb
+    password: "ssrpw231"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-019 United States Los Angeles 美"
+    type: vmess
+    server: n232.r4.example.net
+    port: 10232
+    uuid: 00000000-0000-4000-8000-0000000000e8
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p232", headers: {Host: "n232.r4.example.net"}}
+    udp: true
+  - name: "UK-019 United Kingdom London 英"
+    type: trojan
+    server: n233.r5.example.net
+    port: 10233
+    password: "tjpw233"
+    sni: n233.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-019 Germany Frankfurt 德"
+    type: snell
+    server: n234.r6.example.net
+    port: 10234
+    psk: "snell234"
+    version: 3
+  - name: "KR-019 Korea Seoul 韩"
+    type: http
+    server: n235.r7.example.net
+    port: 10235
+    username: "hu235"
+    password: "hp235"
+  - name: "FR-019 France Paris 法"
+    type: socks5
+    server: n236.r8.example.net
+    port: 10236
+    username: "su236"
+    password: "sp236"
+    udp: true
+  - name: "AU-019 Australia Sydney 澳"
+    type: wireguard
+    server: n237.r9.example.net
+    port: 10237
+    ip: 10.0.237.2
+    public-key: "pub000237=="
+    private-key: "priv000237=="
+    mtu: 1420
+    udp: true
+  - name: "CA-019 Canada Toronto 加"
+    type: hysteria2
+    server: n238.r10.example.net
+    port: 10238
+    password: "hy2pw238"
+    sni: n238.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-019 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n239.r11.example.net
+    port: 10239
+    password: "anypw239"
+    sni: n239.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-020 Hong Kong 港"
+    type: ss
+    server: n240.r0.example.net
+    port: 10240
+    cipher: aes-256-gcm
+    password: "sspw240"
+    udp: true
+  - name: "TW-020 Taiwan 台"
+    type: ssr
+    server: n241.r1.example.net
+    port: 10241
+    cipher: aes-256-cfb
+    password: "ssrpw241"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-020 Japan Tokyo 日"
+    type: vmess
+    server: n242.r2.example.net
+    port: 10242
+    uuid: 00000000-0000-4000-8000-0000000000f2
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p242", headers: {Host: "n242.r2.example.net"}}
+    udp: true
+  - name: "SG-020 Singapore 新"
+    type: trojan
+    server: n243.r3.example.net
+    port: 10243
+    password: "tjpw243"
+    sni: n243.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-020 United States Los Angeles 美"
+    type: snell
+    server: n244.r4.example.net
+    port: 10244
+    psk: "snell244"
+    version: 3
+  - name: "UK-020 United Kingdom London 英"
+    type: http
+    server: n245.r5.example.net
+    port: 10245
+    username: "hu245"
+    password: "hp245"
+  - name: "DE-020 Germany Frankfurt 德"
+    type: socks5
+    server: n246.r6.example.net
+    port: 10246
+    username: "su246"
+    password: "sp246"
+    udp: true
+  - name: "KR-020 Korea Seoul 韩"
+    type: wireguard
+    server: n247.r7.example.net
+    port: 10247
+    ip: 10.0.247.2
+    public-key: "pub000247=="
+    private-key: "priv000247=="
+    mtu: 1420
+    udp: true
+  - name: "FR-020 France Paris 法"
+    type: hysteria2
+    server: n248.r8.example.net
+    port: 10248
+    password: "hy2pw248"
+    sni: n248.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-020 Australia Sydney 澳"
+    type: anytls
+    server: n249.r9.example.net
+    port: 10249
+    password: "anypw249"
+    sni: n249.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-020 Canada Toronto 加"
+    type: ss
+    server: n250.r10.example.net
+    port: 10250
+    cipher: aes-128-gcm
+    password: "sspw250"
+    udp: true
+  - name: "NL-020 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n251.r11.example.net
+    port: 10251
+    cipher: aes-256-cfb
+    password: "ssrpw251"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-021 Hong Kong 港"
+    type: vmess
+    server: n252.r0.example.net
+    port: 10252
+    uuid: 00000000-0000-4000-8000-0000000000fc
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p252", headers: {Host: "n252.r0.example.net"}}
+    udp: true
+  - name: "TW-021 Taiwan 台"
+    type: trojan
+    server: n253.r1.example.net
+    port: 10253
+    password: "tjpw253"
+    sni: n253.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-021 Japan Tokyo 日"
+    type: snell
+    server: n254.r2.example.net
+    port: 10254
+    psk: "snell254"
+    version: 3
+  - name: "SG-021 Singapore 新"
+    type: http
+    server: n255.r3.example.net
+    port: 10255
+    username: "hu255"
+    password: "hp255"
+  - name: "US-021 United States Los Angeles 美"
+    type: socks5
+    server: n256.r4.example.net
+    port: 10256
+    username: "su256"
+    password: "sp256"
+    udp: true
+  - name: "UK-021 United Kingdom London 英"
+    type: wireguard
+    server: n257.r5.example.net
+    port: 10257
+    ip: 10.1.7.2
+    public-key: "pub000257=="
+    private-key: "priv000257=="
+    mtu: 1420
+    udp: true
+  - name: "DE-021 Germany Frankfurt 德"
+    type: hysteria2
+    server: n258.r6.example.net
+    port: 10258
+    password: "hy2pw258"
+    sni: n258.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-021 Korea Seoul 韩"
+    type: anytls
+    server: n259.r7.example.net
+    port: 10259
+    password: "anypw259"
+    sni: n259.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-021 France Paris 法"
+    type: ss
+    server: n260.r8.example.net
+    port: 10260
+    cipher: chacha20-ietf-poly1305
+    password: "sspw260"
+    udp: true
+  - name: "AU-021 Australia Sydney 澳"
+    type: ssr
+    server: n261.r9.example.net
+    port: 10261
+    cipher: aes-256-cfb
+    password: "ssrpw261"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-021 Canada Toronto 加"
+    type: vmess
+    server: n262.r10.example.net
+    port: 10262
+    uuid: 00000000-0000-4000-8000-000000000106
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p262", headers: {Host: "n262.r10.example.net"}}
+    udp: true
+  - name: "NL-021 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n263.r11.example.net
+    port: 10263
+    password: "tjpw263"
+    sni: n263.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-022 Hong Kong 港"
+    type: snell
+    server: n264.r0.example.net
+    port: 10264
+    psk: "snell264"
+    version: 3
+  - name: "🇭🇰 TW Node, 132=A"
+    type: http
+    server: n265.r1.example.net
+    port: 10265
+    username: "hu265"
+    password: "hp265"
+  - name: "JP-022 Japan Tokyo 日"
+    type: socks5
+    server: n266.r2.example.net
+    port: 10266
+    username: "su266"
+    password: "sp266"
+    udp: true
+  - name: "剩余流量:50GB SG-022 Singapore 新"
+    type: wireguard
+    server: n267.r3.example.net
+    port: 10267
+    ip: 10.1.17.2
+    public-key: "pub000267=="
+    private-key: "priv000267=="
+    mtu: 1420
+    udp: true
+  - name: "US-022 United States Los Angeles 美"
+    type: hysteria2
+    server: n268.r4.example.net
+    port: 10268
+    password: "hy2pw268"
+    sni: n268.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-022 United Kingdom London 英"
+    type: anytls
+    server: n269.r5.example.net
+    port: 10269
+    password: "anypw269"
+    sni: n269.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-022 Germany Frankfurt 德"
+    type: ss
+    server: n270.r6.example.net
+    port: 10270
+    cipher: aes-256-gcm
+    password: "sspw270"
+    udp: true
+  - name: "KR-022 Korea Seoul 韩"
+    type: ssr
+    server: n271.r7.example.net
+    port: 10271
+    cipher: aes-256-cfb
+    password: "ssrpw271"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-022 France Paris 法"
+    type: vmess
+    server: n272.r8.example.net
+    port: 10272
+    uuid: 00000000-0000-4000-8000-000000000110
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p272", headers: {Host: "n272.r8.example.net"}}
+    udp: true
+  - name: "AU-022 Australia Sydney 澳"
+    type: trojan
+    server: n273.r9.example.net
+    port: 10273
+    password: "tjpw273"
+    sni: n273.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-022 Canada Toronto 加"
+    type: snell
+    server: n274.r10.example.net
+    port: 10274
+    psk: "snell274"
+    version: 3
+  - name: "NL-022 Netherlands Amsterdam 荷"
+    type: http
+    server: n275.r11.example.net
+    port: 10275
+    username: "hu275"
+    password: "hp275"
+  - name: "HK-023 Hong Kong 港"
+    type: socks5
+    server: n276.r0.example.net
+    port: 10276
+    username: "su276"
+    password: "sp276"
+    udp: true
+  - name: "TW-023 Taiwan 台"
+    type: wireguard
+    server: n277.r1.example.net
+    port: 10277
+    ip: 10.1.27.2
+    public-key: "pub000277=="
+    private-key: "priv000277=="
+    mtu: 1420
+    udp: true
+  - name: "JP-023 Japan Tokyo 日"
+    type: hysteria2
+    server: n278.r2.example.net
+    port: 10278
+    password: "hy2pw278"
+    sni: n278.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-023 Singapore 新"
+    type: anytls
+    server: n279.r3.example.net
+    port: 10279
+    password: "anypw279"
+    sni: n279.r3.example.net
+    skip-cert-verify: true
+  - name: "US-023 United States Los Angeles 美"
+    type: ss
+    server: n280.r4.example.net
+    port: 10280
+    cipher: aes-128-gcm
+    password: "sspw280"
+    udp: true
+  - name: "UK-023 United Kingdom London 英"
+    type: ssr
+    server: n281.r5.example.net
+    port: 10281
+    cipher: aes-256-cfb
+    password: "ssrpw281"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-023 Germany Frankfurt 德"
+    type: vmess
+    server: n282.r6.example.net
+    port: 10282
+    uuid: 00000000-0000-4000-8000-00000000011a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p282", headers: {Host: "n282.r6.example.net"}}
+    udp: true
+  - name: "KR-023 Korea Seoul 韩"
+    type: trojan
+    server: n283.r7.example.net
+    port: 10283
+    password: "tjpw283"
+    sni: n283.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-023 France Paris 法"
+    type: snell
+    server: n284.r8.example.net
+    port: 10284
+    psk: "snell284"
+    version: 3
+  - name: "AU-023 Australia Sydney 澳"
+    type: http
+    server: n285.r9.example.net
+    port: 10285
+    username: "hu285"
+    password: "hp285"
+  - name: "CA-023 Canada Toronto 加"
+    type: socks5
+    server: n286.r10.example.net
+    port: 10286
+    username: "su286"
+    password: "sp286"
+    udp: true
+  - name: "NL-023 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n287.r11.example.net
+    port: 10287
+    ip: 10.1.37.2
+    public-key: "pub000287=="
+    private-key: "priv000287=="
+    mtu: 1420
+    udp: true
+  - name: "HK-024 Hong Kong 港"
+    type: hysteria2
+    server: n288.r0.example.net
+    port: 10288
+    password: "hy2pw288"
+    sni: n288.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-024 Taiwan 台"
+    type: anytls
+    server: n289.r1.example.net
+    port: 10289
+    password: "anypw289"
+    sni: n289.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-024 Japan Tokyo 日"
+    type: ss
+    server: n290.r2.example.net
+    port: 10290
+    cipher: chacha20-ietf-poly1305
+    password: "sspw290"
+    udp: true
+  - name: "到期:2030-01-01 SG-024 Singapore 新"
+    type: ssr
+    server: n291.r3.example.net
+    port: 10291
+    cipher: aes-256-cfb
+    password: "ssrpw291"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-024 United States Los Angeles 美"
+    type: vmess
+    server: n292.r4.example.net
+    port: 10292
+    uuid: 00000000-0000-4000-8000-000000000124
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p292", headers: {Host: "n292.r4.example.net"}}
+    udp: true
+  - name: "UK-024 United Kingdom London 英"
+    type: trojan
+    server: n293.r5.example.net
+    port: 10293
+    password: "tjpw293"
+    sni: n293.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-024 Germany Frankfurt 德"
+    type: snell
+    server: n294.r6.example.net
+    port: 10294
+    psk: "snell294"
+    version: 3
+  - name: "KR-024 Korea Seoul 韩"
+    type: http
+    server: n295.r7.example.net
+    port: 10295
+    username: "hu295"
+    password: "hp295"
+  - name: "FR-024 France Paris 法"
+    type: socks5
+    server: n296.r8.example.net
+    port: 10296
+    username: "su296"
+    password: "sp296"
+    udp: true
+  - name: "AU-024 Australia Sydney 澳"
+    type: wireguard
+    server: n297.r9.example.net
+    port: 10297
+    ip: 10.1.47.2
+    public-key: "pub000297=="
+    private-key: "priv000297=="
+    mtu: 1420
+    udp: true
+  - name: "CA-024 Canada Toronto 加"
+    type: hysteria2
+    server: n298.r10.example.net
+    port: 10298
+    password: "hy2pw298"
+    sni: n298.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-024 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n299.r11.example.net
+    port: 10299
+    password: "anypw299"
+    sni: n299.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-025 Hong Kong 港"
+    type: ss
+    server: n300.r0.example.net
+    port: 10300
+    cipher: aes-256-gcm
+    password: "sspw300"
+    udp: true
+  - name: "TW-025 Taiwan 台"
+    type: ssr
+    server: n301.r1.example.net
+    port: 10301
+    cipher: aes-256-cfb
+    password: "ssrpw301"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-025 Japan Tokyo 日"
+    type: vmess
+    server: n302.r2.example.net
+    port: 10302
+    uuid: 00000000-0000-4000-8000-00000000012e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p302", headers: {Host: "n302.r2.example.net"}}
+    udp: true
+  - name: "SG-025 Singapore 新"
+    type: trojan
+    server: n303.r3.example.net
+    port: 10303
+    password: "tjpw303"
+    sni: n303.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-025 United States Los Angeles 美"
+    type: snell
+    server: n304.r4.example.net
+    port: 10304
+    psk: "snell304"
+    version: 3
+  - name: "UK-025 United Kingdom London 英"
+    type: http
+    server: n305.r5.example.net
+    port: 10305
+    username: "hu305"
+    password: "hp305"
+  - name: "DE-025 Germany Frankfurt 德"
+    type: socks5
+    server: n306.r6.example.net
+    port: 10306
+    username: "su306"
+    password: "sp306"
+    udp: true
+  - name: "KR-025 Korea Seoul 韩"
+    type: wireguard
+    server: n307.r7.example.net
+    port: 10307
+    ip: 10.1.57.2
+    public-key: "pub000307=="
+    private-key: "priv000307=="
+    mtu: 1420
+    udp: true
+  - name: "FR-025 France Paris 法"
+    type: hysteria2
+    server: n308.r8.example.net
+    port: 10308
+    password: "hy2pw308"
+    sni: n308.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-025 Australia Sydney 澳"
+    type: anytls
+    server: n309.r9.example.net
+    port: 10309
+    password: "anypw309"
+    sni: n309.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-025 Canada Toronto 加"
+    type: ss
+    server: n310.r10.example.net
+    port: 10310
+    cipher: aes-128-gcm
+    password: "sspw310"
+    udp: true
+  - name: "NL-025 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n311.r11.example.net
+    port: 10311
+    cipher: aes-256-cfb
+    password: "ssrpw311"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-026 Hong Kong 港"
+    type: vmess
+    server: n312.r0.example.net
+    port: 10312
+    uuid: 00000000-0000-4000-8000-000000000138
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p312", headers: {Host: "n312.r0.example.net"}}
+    udp: true
+  - name: "TW-026 Taiwan 台"
+    type: trojan
+    server: n313.r1.example.net
+    port: 10313
+    password: "tjpw313"
+    sni: n313.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-026 Japan Tokyo 日"
+    type: snell
+    server: n314.r2.example.net
+    port: 10314
+    psk: "snell314"
+    version: 3
+  - name: "SG-026 Singapore 新"
+    type: http
+    server: n315.r3.example.net
+    port: 10315
+    username: "hu315"
+    password: "hp315"
+  - name: "US-026 United States Los Angeles 美"
+    type: socks5
+    server: n316.r4.example.net
+    port: 10316
+    username: "su316"
+    password: "sp316"
+    udp: true
+  - name: "UK-026 United Kingdom London 英"
+    type: wireguard
+    server: n317.r5.example.net
+    port: 10317
+    ip: 10.1.67.2
+    public-key: "pub000317=="
+    private-key: "priv000317=="
+    mtu: 1420
+    udp: true
+  - name: "🇭🇰 DE Node, 159=A"
+    type: hysteria2
+    server: n318.r6.example.net
+    port: 10318
+    password: "hy2pw318"
+    sni: n318.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-026 Korea Seoul 韩"
+    type: anytls
+    server: n319.r7.example.net
+    port: 10319
+    password: "anypw319"
+    sni: n319.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-026 France Paris 法"
+    type: ss
+    server: n320.r8.example.net
+    port: 10320
+    cipher: chacha20-ietf-poly1305
+    password: "sspw320"
+    udp: true
+  - name: "AU-026 Australia Sydney 澳"
+    type: ssr
+    server: n321.r9.example.net
+    port: 10321
+    cipher: aes-256-cfb
+    password: "ssrpw321"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-026 Canada Toronto 加"
+    type: vmess
+    server: n322.r10.example.net
+    port: 10322
+    uuid: 00000000-0000-4000-8000-000000000142
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p322", headers: {Host: "n322.r10.example.net"}}
+    udp: true
+  - name: "NL-026 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n323.r11.example.net
+    port: 10323
+    password: "tjpw323"
+    sni: n323.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-027 Hong Kong 港"
+    type: snell
+    server: n324.r0.example.net
+    port: 10324
+    psk: "snell324"
+    version: 3
+  - name: "TW-027 Taiwan 台"
+    type: http
+    server: n325.r1.example.net
+    port: 10325
+    username: "hu325"
+    password: "hp325"
+  - name: "JP-027 Japan Tokyo 日"
+    type: socks5
+    server: n326.r2.example.net
+    port: 10326
+    username: "su326"
+    password: "sp326"
+    udp: true
+  - name: "SG-027 Singapore 新"
+    type: wireguard
+    server: n327.r3.example.net
+    port: 10327
+    ip: 10.1.77.2
+    public-key: "pub000327=="
+    private-key: "priv000327=="
+    mtu: 1420
+    udp: true
+  - name: "US-027 United States Los Angeles 美"
+    type: hysteria2
+    server: n328.r4.example.net
+    port: 10328
+    password: "hy2pw328"
+    sni: n328.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-027 United Kingdom London 英"
+    type: anytls
+    server: n329.r5.example.net
+    port: 10329
+    password: "anypw329"
+    sni: n329.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-027 Germany Frankfurt 德"
+    type: ss
+    server: n330.r6.example.net
+    port: 10330
+    cipher: aes-256-gcm
+    password: "sspw330"
+    udp: true
+  - name: "KR-027 Korea Seoul 韩"
+    type: ssr
+    server: n331.r7.example.net
+    port: 10331
+    cipher: aes-256-cfb
+    password: "ssrpw331"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-027 France Paris 法"
+    type: vmess
+    server: n332.r8.example.net
+    port: 10332
+    uuid: 00000000-0000-4000-8000-00000000014c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p332", headers: {Host: "n332.r8.example.net"}}
+    udp: true
+  - name: "AU-027 Australia Sydney 澳"
+    type: trojan
+    server: n333.r9.example.net
+    port: 10333
+    password: "tjpw333"
+    sni: n333.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-027 Canada Toronto 加"
+    type: snell
+    server: n334.r10.example.net
+    port: 10334
+    psk: "snell334"
+    version: 3
+  - name: "NL-027 Netherlands Amsterdam 荷"
+    type: http
+    server: n335.r11.example.net
+    port: 10335
+    username: "hu335"
+    password: "hp335"
+  - name: "HK-028 Hong Kong 港"
+    type: socks5
+    server: n336.r0.example.net
+    port: 10336
+    username: "su336"
+    password: "sp336"
+    udp: true
+  - name: "TW-028 Taiwan 台"
+    type: wireguard
+    server: n337.r1.example.net
+    port: 10337
+    ip: 10.1.87.2
+    public-key: "pub000337=="
+    private-key: "priv000337=="
+    mtu: 1420
+    udp: true
+  - name: "JP-028 Japan Tokyo 日"
+    type: hysteria2
+    server: n338.r2.example.net
+    port: 10338
+    password: "hy2pw338"
+    sni: n338.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-028 Singapore 新"
+    type: anytls
+    server: n339.r3.example.net
+    port: 10339
+    password: "anypw339"
+    sni: n339.r3.example.net
+    skip-cert-verify: true
+  - name: "US-028 United States Los Angeles 美"
+    type: ss
+    server: n340.r4.example.net
+    port: 10340
+    cipher: aes-128-gcm
+    password: "sspw340"
+    udp: true
+  - name: "UK-028 United Kingdom London 英"
+    type: ssr
+    server: n341.r5.example.net
+    port: 10341
+    cipher: aes-256-cfb
+    password: "ssrpw341"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-028 Germany Frankfurt 德"
+    type: vmess
+    server: n342.r6.example.net
+    port: 10342
+    uuid: 00000000-0000-4000-8000-000000000156
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p342", headers: {Host: "n342.r6.example.net"}}
+    udp: true
+  - name: "KR-028 Korea Seoul 韩"
+    type: trojan
+    server: n343.r7.example.net
+    port: 10343
+    password: "tjpw343"
+    sni: n343.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-028 France Paris 法"
+    type: snell
+    server: n344.r8.example.net
+    port: 10344
+    psk: "snell344"
+    version: 3
+  - name: "AU-028 Australia Sydney 澳"
+    type: http
+    server: n345.r9.example.net
+    port: 10345
+    username: "hu345"
+    password: "hp345"
+  - name: "CA-028 Canada Toronto 加"
+    type: socks5
+    server: n346.r10.example.net
+    port: 10346
+    username: "su346"
+    password: "sp346"
+    udp: true
+  - name: "NL-028 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n347.r11.example.net
+    port: 10347
+    ip: 10.1.97.2
+    public-key: "pub000347=="
+    private-key: "priv000347=="
+    mtu: 1420
+    udp: true
+  - name: "HK-029 Hong Kong 港"
+    type: hysteria2
+    server: n348.r0.example.net
+    port: 10348
+    password: "hy2pw348"
+    sni: n348.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-029 Taiwan 台"
+    type: anytls
+    server: n349.r1.example.net
+    port: 10349
+    password: "anypw349"
+    sni: n349.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-029 Japan Tokyo 日"
+    type: ss
+    server: n350.r2.example.net
+    port: 10350
+    cipher: chacha20-ietf-poly1305
+    password: "sspw350"
+    udp: true
+  - name: "SG-029 Singapore 新"
+    type: ssr
+    server: n351.r3.example.net
+    port: 10351
+    cipher: aes-256-cfb
+    password: "ssrpw351"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-029 United States Los Angeles 美"
+    type: vmess
+    server: n352.r4.example.net
+    port: 10352
+    uuid: 00000000-0000-4000-8000-000000000160
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p352", headers: {Host: "n352.r4.example.net"}}
+    udp: true
+  - name: "UK-029 United Kingdom London 英"
+    type: trojan
+    server: n353.r5.example.net
+    port: 10353
+    password: "tjpw353"
+    sni: n353.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-029 Germany Frankfurt 德"
+    type: snell
+    server: n354.r6.example.net
+    port: 10354
+    psk: "snell354"
+    version: 3
+  - name: "KR-029 Korea Seoul 韩"
+    type: http
+    server: n355.r7.example.net
+    port: 10355
+    username: "hu355"
+    password: "hp355"
+  - name: "剩余流量:50GB FR-029 France Paris 法"
+    type: socks5
+    server: n356.r8.example.net
+    port: 10356
+    username: "su356"
+    password: "sp356"
+    udp: true
+  - name: "AU-029 Australia Sydney 澳"
+    type: wireguard
+    server: n357.r9.example.net
+    port: 10357
+    ip: 10.1.107.2
+    public-key: "pub000357=="
+    private-key: "priv000357=="
+    mtu: 1420
+    udp: true
+  - name: "CA-029 Canada Toronto 加"
+    type: hysteria2
+    server: n358.r10.example.net
+    port: 10358
+    password: "hy2pw358"
+    sni: n358.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-029 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n359.r11.example.net
+    port: 10359
+    password: "anypw359"
+    sni: n359.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-030 Hong Kong 港"
+    type: ss
+    server: n360.r0.example.net
+    port: 10360
+    cipher: aes-256-gcm
+    password: "sspw360"
+    udp: true
+  - name: "TW-030 Taiwan 台"
+    type: ssr
+    server: n361.r1.example.net
+    port: 10361
+    cipher: aes-256-cfb
+    password: "ssrpw361"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-030 Japan Tokyo 日"
+    type: vmess
+    server: n362.r2.example.net
+    port: 10362
+    uuid: 00000000-0000-4000-8000-00000000016a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p362", headers: {Host: "n362.r2.example.net"}}
+    udp: true
+  - name: "SG-030 Singapore 新"
+    type: trojan
+    server: n363.r3.example.net
+    port: 10363
+    password: "tjpw363"
+    sni: n363.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-030 United States Los Angeles 美"
+    type: snell
+    server: n364.r4.example.net
+    port: 10364
+    psk: "snell364"
+    version: 3
+  - name: "UK-030 United Kingdom London 英"
+    type: http
+    server: n365.r5.example.net
+    port: 10365
+    username: "hu365"
+    password: "hp365"
+  - name: "DE-030 Germany Frankfurt 德"
+    type: socks5
+    server: n366.r6.example.net
+    port: 10366
+    username: "su366"
+    password: "sp366"
+    udp: true
+  - name: "KR-030 Korea Seoul 韩"
+    type: wireguard
+    server: n367.r7.example.net
+    port: 10367
+    ip: 10.1.117.2
+    public-key: "pub000367=="
+    private-key: "priv000367=="
+    mtu: 1420
+    udp: true
+  - name: "FR-030 France Paris 法"
+    type: hysteria2
+    server: n368.r8.example.net
+    port: 10368
+    password: "hy2pw368"
+    sni: n368.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-030 Australia Sydney 澳"
+    type: anytls
+    server: n369.r9.example.net
+    port: 10369
+    password: "anypw369"
+    sni: n369.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-030 Canada Toronto 加"
+    type: ss
+    server: n370.r10.example.net
+    port: 10370
+    cipher: aes-128-gcm
+    password: "sspw370"
+    udp: true
+  - name: "🇭🇰 NL Node, 185=A"
+    type: ssr
+    server: n371.r11.example.net
+    port: 10371
+    cipher: aes-256-cfb
+    password: "ssrpw371"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-031 Hong Kong 港"
+    type: vmess
+    server: n372.r0.example.net
+    port: 10372
+    uuid: 00000000-0000-4000-8000-000000000174
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p372", headers: {Host: "n372.r0.example.net"}}
+    udp: true
+  - name: "TW-031 Taiwan 台"
+    type: trojan
+    server: n373.r1.example.net
+    port: 10373
+    password: "tjpw373"
+    sni: n373.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-031 Japan Tokyo 日"
+    type: snell
+    server: n374.r2.example.net
+    port: 10374
+    psk: "snell374"
+    version: 3
+  - name: "SG-031 Singapore 新"
+    type: http
+    server: n375.r3.example.net
+    port: 10375
+    username: "hu375"
+    password: "hp375"
+  - name: "US-031 United States Los Angeles 美"
+    type: socks5
+    server: n376.r4.example.net
+    port: 10376
+    username: "su376"
+    password: "sp376"
+    udp: true
+  - name: "UK-031 United Kingdom London 英"
+    type: wireguard
+    server: n377.r5.example.net
+    port: 10377
+    ip: 10.1.127.2
+    public-key: "pub000377=="
+    private-key: "priv000377=="
+    mtu: 1420
+    udp: true
+  - name: "DE-031 Germany Frankfurt 德"
+    type: hysteria2
+    server: n378.r6.example.net
+    port: 10378
+    password: "hy2pw378"
+    sni: n378.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-031 Korea Seoul 韩"
+    type: anytls
+    server: n379.r7.example.net
+    port: 10379
+    password: "anypw379"
+    sni: n379.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-031 France Paris 法"
+    type: ss
+    server: n380.r8.example.net
+    port: 10380
+    cipher: chacha20-ietf-poly1305
+    password: "sspw380"
+    udp: true
+  - name: "AU-031 Australia Sydney 澳"
+    type: ssr
+    server: n381.r9.example.net
+    port: 10381
+    cipher: aes-256-cfb
+    password: "ssrpw381"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-031 Canada Toronto 加"
+    type: vmess
+    server: n382.r10.example.net
+    port: 10382
+    uuid: 00000000-0000-4000-8000-00000000017e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p382", headers: {Host: "n382.r10.example.net"}}
+    udp: true
+  - name: "NL-031 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n383.r11.example.net
+    port: 10383
+    password: "tjpw383"
+    sni: n383.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-032 Hong Kong 港"
+    type: snell
+    server: n384.r0.example.net
+    port: 10384
+    psk: "snell384"
+    version: 3
+  - name: "TW-032 Taiwan 台"
+    type: http
+    server: n385.r1.example.net
+    port: 10385
+    username: "hu385"
+    password: "hp385"
+  - name: "JP-032 Japan Tokyo 日"
+    type: socks5
+    server: n386.r2.example.net
+    port: 10386
+    username: "su386"
+    password: "sp386"
+    udp: true
+  - name: "SG-032 Singapore 新"
+    type: wireguard
+    server: n387.r3.example.net
+    port: 10387
+    ip: 10.1.137.2
+    public-key: "pub000387=="
+    private-key: "priv000387=="
+    mtu: 1420
+    udp: true
+  - name: "到期:2030-01-01 US-032 United States Los Angeles 美"
+    type: hysteria2
+    server: n388.r4.example.net
+    port: 10388
+    password: "hy2pw388"
+    sni: n388.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-032 United Kingdom London 英"
+    type: anytls
+    server: n389.r5.example.net
+    port: 10389
+    password: "anypw389"
+    sni: n389.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-032 Germany Frankfurt 德"
+    type: ss
+    server: n390.r6.example.net
+    port: 10390
+    cipher: aes-256-gcm
+    password: "sspw390"
+    udp: true
+  - name: "KR-032 Korea Seoul 韩"
+    type: ssr
+    server: n391.r7.example.net
+    port: 10391
+    cipher: aes-256-cfb
+    password: "ssrpw391"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-032 France Paris 法"
+    type: vmess
+    server: n392.r8.example.net
+    port: 10392
+    uuid: 00000000-0000-4000-8000-000000000188
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p392", headers: {Host: "n392.r8.example.net"}}
+    udp: true
+  - name: "AU-032 Australia Sydney 澳"
+    type: trojan
+    server: n393.r9.example.net
+    port: 10393
+    password: "tjpw393"
+    sni: n393.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-032 Canada Toronto 加"
+    type: snell
+    server: n394.r10.example.net
+    port: 10394
+    psk: "snell394"
+    version: 3
+  - name: "NL-032 Netherlands Amsterdam 荷"
+    type: http
+    server: n395.r11.example.net
+    port: 10395
+    username: "hu395"
+    password: "hp395"
+  - name: "HK-033 Hong Kong 港"
+    type: socks5
+    server: n396.r0.example.net
+    port: 10396
+    username: "su396"
+    password: "sp396"
+    udp: true
+  - name: "TW-033 Taiwan 台"
+    type: wireguard
+    server: n397.r1.example.net
+    port: 10397
+    ip: 10.1.147.2
+    public-key: "pub000397=="
+    private-key: "priv000397=="
+    mtu: 1420
+    udp: true
+  - name: "JP-033 Japan Tokyo 日"
+    type: hysteria2
+    server: n398.r2.example.net
+    port: 10398
+    password: "hy2pw398"
+    sni: n398.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-033 Singapore 新"
+    type: anytls
+    server: n399.r3.example.net
+    port: 10399
+    password: "anypw399"
+    sni: n399.r3.example.net
+    skip-cert-verify: true
+  - name: "US-033 United States Los Angeles 美"
+    type: ss
+    server: n400.r4.example.net
+    port: 10400
+    cipher: aes-128-gcm
+    password: "sspw400"
+    udp: true
+  - name: "UK-033 United Kingdom London 英"
+    type: ssr
+    server: n401.r5.example.net
+    port: 10401
+    cipher: aes-256-cfb
+    password: "ssrpw401"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-033 Germany Frankfurt 德"
+    type: vmess
+    server: n402.r6.example.net
+    port: 10402
+    uuid: 00000000-0000-4000-8000-000000000192
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p402", headers: {Host: "n402.r6.example.net"}}
+    udp: true
+  - name: "KR-033 Korea Seoul 韩"
+    type: trojan
+    server: n403.r7.example.net
+    port: 10403
+    password: "tjpw403"
+    sni: n403.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-033 France Paris 法"
+    type: snell
+    server: n404.r8.example.net
+    port: 10404
+    psk: "snell404"
+    version: 3
+  - name: "AU-033 Australia Sydney 澳"
+    type: http
+    server: n405.r9.example.net
+    port: 10405
+    username: "hu405"
+    password: "hp405"
+  - name: "CA-033 Canada Toronto 加"
+    type: socks5
+    server: n406.r10.example.net
+    port: 10406
+    username: "su406"
+    password: "sp406"
+    udp: true
+  - name: "NL-033 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n407.r11.example.net
+    port: 10407
+    ip: 10.1.157.2
+    public-key: "pub000407=="
+    private-key: "priv000407=="
+    mtu: 1420
+    udp: true
+  - name: "HK-034 Hong Kong 港"
+    type: hysteria2
+    server: n408.r0.example.net
+    port: 10408
+    password: "hy2pw408"
+    sni: n408.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-034 Taiwan 台"
+    type: anytls
+    server: n409.r1.example.net
+    port: 10409
+    password: "anypw409"
+    sni: n409.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-034 Japan Tokyo 日"
+    type: ss
+    server: n410.r2.example.net
+    port: 10410
+    cipher: chacha20-ietf-poly1305
+    password: "sspw410"
+    udp: true
+  - name: "SG-034 Singapore 新"
+    type: ssr
+    server: n411.r3.example.net
+    port: 10411
+    cipher: aes-256-cfb
+    password: "ssrpw411"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-034 United States Los Angeles 美"
+    type: vmess
+    server: n412.r4.example.net
+    port: 10412
+    uuid: 00000000-0000-4000-8000-00000000019c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p412", headers: {Host: "n412.r4.example.net"}}
+    udp: true
+  - name: "UK-034 United Kingdom London 英"
+    type: trojan
+    server: n413.r5.example.net
+    port: 10413
+    password: "tjpw413"
+    sni: n413.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-034 Germany Frankfurt 德"
+    type: snell
+    server: n414.r6.example.net
+    port: 10414
+    psk: "snell414"
+    version: 3
+  - name: "KR-034 Korea Seoul 韩"
+    type: http
+    server: n415.r7.example.net
+    port: 10415
+    username: "hu415"
+    password: "hp415"
+  - name: "FR-034 France Paris 法"
+    type: socks5
+    server: n416.r8.example.net
+    port: 10416
+    username: "su416"
+    password: "sp416"
+    udp: true
+  - name: "AU-034 Australia Sydney 澳"
+    type: wireguard
+    server: n417.r9.example.net
+    port: 10417
+    ip: 10.1.167.2
+    public-key: "pub000417=="
+    private-key: "priv000417=="
+    mtu: 1420
+    udp: true
+  - name: "CA-034 Canada Toronto 加"
+    type: hysteria2
+    server: n418.r10.example.net
+    port: 10418
+    password: "hy2pw418"
+    sni: n418.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-034 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n419.r11.example.net
+    port: 10419
+    password: "anypw419"
+    sni: n419.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-035 Hong Kong 港"
+    type: ss
+    server: n420.r0.example.net
+    port: 10420
+    cipher: aes-256-gcm
+    password: "sspw420"
+    udp: true
+  - name: "TW-035 Taiwan 台"
+    type: ssr
+    server: n421.r1.example.net
+    port: 10421
+    cipher: aes-256-cfb
+    password: "ssrpw421"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-035 Japan Tokyo 日"
+    type: vmess
+    server: n422.r2.example.net
+    port: 10422
+    uuid: 00000000-0000-4000-8000-0000000001a6
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p422", headers: {Host: "n422.r2.example.net"}}
+    udp: true
+  - name: "SG-035 Singapore 新"
+    type: trojan
+    server: n423.r3.example.net
+    port: 10423
+    password: "tjpw423"
+    sni: n423.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "🇭🇰 US Node, 212=A"
+    type: snell
+    server: n424.r4.example.net
+    port: 10424
+    psk: "snell424"
+    version: 3
+  - name: "UK-035 United Kingdom London 英"
+    type: http
+    server: n425.r5.example.net
+    port: 10425
+    username: "hu425"
+    password: "hp425"
+  - name: "DE-035 Germany Frankfurt 德"
+    type: socks5
+    server: n426.r6.example.net
+    port: 10426
+    username: "su426"
+    password: "sp426"
+    udp: true
+  - name: "KR-035 Korea Seoul 韩"
+    type: wireguard
+    server: n427.r7.example.net
+    port: 10427
+    ip: 10.1.177.2
+    public-key: "pub000427=="
+    private-key: "priv000427=="
+    mtu: 1420
+    udp: true
+  - name: "FR-035 France Paris 法"
+    type: hysteria2
+    server: n428.r8.example.net
+    port: 10428
+    password: "hy2pw428"
+    sni: n428.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-035 Australia Sydney 澳"
+    type: anytls
+    server: n429.r9.example.net
+    port: 10429
+    password: "anypw429"
+    sni: n429.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-035 Canada Toronto 加"
+    type: ss
+    server: n430.r10.example.net
+    port: 10430
+    cipher: aes-128-gcm
+    password: "sspw430"
+    udp: true
+  - name: "NL-035 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n431.r11.example.net
+    port: 10431
+    cipher: aes-256-cfb
+    password: "ssrpw431"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-036 Hong Kong 港"
+    type: vmess
+    server: n432.r0.example.net
+    port: 10432
+    uuid: 00000000-0000-4000-8000-0000000001b0
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p432", headers: {Host: "n432.r0.example.net"}}
+    udp: true
+  - name: "TW-036 Taiwan 台"
+    type: trojan
+    server: n433.r1.example.net
+    port: 10433
+    password: "tjpw433"
+    sni: n433.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-036 Japan Tokyo 日"
+    type: snell
+    server: n434.r2.example.net
+    port: 10434
+    psk: "snell434"
+    version: 3
+  - name: "SG-036 Singapore 新"
+    type: http
+    server: n435.r3.example.net
+    port: 10435
+    username: "hu435"
+    password: "hp435"
+  - name: "US-036 United States Los Angeles 美"
+    type: socks5
+    server: n436.r4.example.net
+    port: 10436
+    username: "su436"
+    password: "sp436"
+    udp: true
+  - name: "UK-036 United Kingdom London 英"
+    type: wireguard
+    server: n437.r5.example.net
+    port: 10437
+    ip: 10.1.187.2
+    public-key: "pub000437=="
+    private-key: "priv000437=="
+    mtu: 1420
+    udp: true
+  - name: "DE-036 Germany Frankfurt 德"
+    type: hysteria2
+    server: n438.r6.example.net
+    port: 10438
+    password: "hy2pw438"
+    sni: n438.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-036 Korea Seoul 韩"
+    type: anytls
+    server: n439.r7.example.net
+    port: 10439
+    password: "anypw439"
+    sni: n439.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-036 France Paris 法"
+    type: ss
+    server: n440.r8.example.net
+    port: 10440
+    cipher: chacha20-ietf-poly1305
+    password: "sspw440"
+    udp: true
+  - name: "AU-036 Australia Sydney 澳"
+    type: ssr
+    server: n441.r9.example.net
+    port: 10441
+    cipher: aes-256-cfb
+    password: "ssrpw441"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-036 Canada Toronto 加"
+    type: vmess
+    server: n442.r10.example.net
+    port: 10442
+    uuid: 00000000-0000-4000-8000-0000000001ba
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p442", headers: {Host: "n442.r10.example.net"}}
+    udp: true
+  - name: "NL-036 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n443.r11.example.net
+    port: 10443
+    password: "tjpw443"
+    sni: n443.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-037 Hong Kong 港"
+    type: snell
+    server: n444.r0.example.net
+    port: 10444
+    psk: "snell444"
+    version: 3
+  - name: "剩余流量:50GB TW-037 Taiwan 台"
+    type: http
+    server: n445.r1.example.net
+    port: 10445
+    username: "hu445"
+    password: "hp445"
+  - name: "JP-037 Japan Tokyo 日"
+    type: socks5
+    server: n446.r2.example.net
+    port: 10446
+    username: "su446"
+    password: "sp446"
+    udp: true
+  - name: "SG-037 Singapore 新"
+    type: wireguard
+    server: n447.r3.example.net
+    port: 10447
+    ip: 10.1.197.2
+    public-key: "pub000447=="
+    private-key: "priv000447=="
+    mtu: 1420
+    udp: true
+  - name: "US-037 United States Los Angeles 美"
+    type: hysteria2
+    server: n448.r4.example.net
+    port: 10448
+    password: "hy2pw448"
+    sni: n448.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-037 United Kingdom London 英"
+    type: anytls
+    server: n449.r5.example.net
+    port: 10449
+    password: "anypw449"
+    sni: n449.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-037 Germany Frankfurt 德"
+    type: ss
+    server: n450.r6.example.net
+    port: 10450
+    cipher: aes-256-gcm
+    password: "sspw450"
+    udp: true
+  - name: "KR-037 Korea Seoul 韩"
+    type: ssr
+    server: n451.r7.example.net
+    port: 10451
+    cipher: aes-256-cfb
+    password: "ssrpw451"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-037 France Paris 法"
+    type: vmess
+    server: n452.r8.example.net
+    port: 10452
+    uuid: 00000000-0000-4000-8000-0000000001c4
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p452", headers: {Host: "n452.r8.example.net"}}
+    udp: true
+  - name: "AU-037 Australia Sydney 澳"
+    type: trojan
+    server: n453.r9.example.net
+    port: 10453
+    password: "tjpw453"
+    sni: n453.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-037 Canada Toronto 加"
+    type: snell
+    server: n454.r10.example.net
+    port: 10454
+    psk: "snell454"
+    version: 3
+  - name: "NL-037 Netherlands Amsterdam 荷"
+    type: http
+    server: n455.r11.example.net
+    port: 10455
+    username: "hu455"
+    password: "hp455"
+  - name: "HK-038 Hong Kong 港"
+    type: socks5
+    server: n456.r0.example.net
+    port: 10456
+    username: "su456"
+    password: "sp456"
+    udp: true
+  - name: "TW-038 Taiwan 台"
+    type: wireguard
+    server: n457.r1.example.net
+    port: 10457
+    ip: 10.1.207.2
+    public-key: "pub000457=="
+    private-key: "priv000457=="
+    mtu: 1420
+    udp: true
+  - name: "JP-038 Japan Tokyo 日"
+    type: hysteria2
+    server: n458.r2.example.net
+    port: 10458
+    password: "hy2pw458"
+    sni: n458.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-038 Singapore 新"
+    type: anytls
+    server: n459.r3.example.net
+    port: 10459
+    password: "anypw459"
+    sni: n459.r3.example.net
+    skip-cert-verify: true
+  - name: "US-038 United States Los Angeles 美"
+    type: ss
+    server: n460.r4.example.net
+    port: 10460
+    cipher: aes-128-gcm
+    password: "sspw460"
+    udp: true
+  - name: "UK-038 United Kingdom London 英"
+    type: ssr
+    server: n461.r5.example.net
+    port: 10461
+    cipher: aes-256-cfb
+    password: "ssrpw461"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-038 Germany Frankfurt 德"
+    type: vmess
+    server: n462.r6.example.net
+    port: 10462
+    uuid: 00000000-0000-4000-8000-0000000001ce
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p462", headers: {Host: "n462.r6.example.net"}}
+    udp: true
+  - name: "KR-038 Korea Seoul 韩"
+    type: trojan
+    server: n463.r7.example.net
+    port: 10463
+    password: "tjpw463"
+    sni: n463.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-038 France Paris 法"
+    type: snell
+    server: n464.r8.example.net
+    port: 10464
+    psk: "snell464"
+    version: 3
+  - name: "AU-038 Australia Sydney 澳"
+    type: http
+    server: n465.r9.example.net
+    port: 10465
+    username: "hu465"
+    password: "hp465"
+  - name: "CA-038 Canada Toronto 加"
+    type: socks5
+    server: n466.r10.example.net
+    port: 10466
+    username: "su466"
+    password: "sp466"
+    udp: true
+  - name: "NL-038 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n467.r11.example.net
+    port: 10467
+    ip: 10.1.217.2
+    public-key: "pub000467=="
+    private-key: "priv000467=="
+    mtu: 1420
+    udp: true
+  - name: "HK-039 Hong Kong 港"
+    type: hysteria2
+    server: n468.r0.example.net
+    port: 10468
+    password: "hy2pw468"
+    sni: n468.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-039 Taiwan 台"
+    type: anytls
+    server: n469.r1.example.net
+    port: 10469
+    password: "anypw469"
+    sni: n469.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-039 Japan Tokyo 日"
+    type: ss
+    server: n470.r2.example.net
+    port: 10470
+    cipher: chacha20-ietf-poly1305
+    password: "sspw470"
+    udp: true
+  - name: "SG-039 Singapore 新"
+    type: ssr
+    server: n471.r3.example.net
+    port: 10471
+    cipher: aes-256-cfb
+    password: "ssrpw471"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-039 United States Los Angeles 美"
+    type: vmess
+    server: n472.r4.example.net
+    port: 10472
+    uuid: 00000000-0000-4000-8000-0000000001d8
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p472", headers: {Host: "n472.r4.example.net"}}
+    udp: true
+  - name: "UK-039 United Kingdom London 英"
+    type: trojan
+    server: n473.r5.example.net
+    port: 10473
+    password: "tjpw473"
+    sni: n473.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-039 Germany Frankfurt 德"
+    type: snell
+    server: n474.r6.example.net
+    port: 10474
+    psk: "snell474"
+    version: 3
+  - name: "KR-039 Korea Seoul 韩"
+    type: http
+    server: n475.r7.example.net
+    port: 10475
+    username: "hu475"
+    password: "hp475"
+  - name: "FR-039 France Paris 法"
+    type: socks5
+    server: n476.r8.example.net
+    port: 10476
+    username: "su476"
+    password: "sp476"
+    udp: true
+  - name: "🇭🇰 AU Node, 238=A"
+    type: wireguard
+    server: n477.r9.example.net
+    port: 10477
+    ip: 10.1.227.2
+    public-key: "pub000477=="
+    private-key: "priv000477=="
+    mtu: 1420
+    udp: true
+  - name: "CA-039 Canada Toronto 加"
+    type: hysteria2
+    server: n478.r10.example.net
+    port: 10478
+    password: "hy2pw478"
+    sni: n478.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-039 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n479.r11.example.net
+    port: 10479
+    password: "anypw479"
+    sni: n479.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-040 Hong Kong 港"
+    type: ss
+    server: n480.r0.example.net
+    port: 10480
+    cipher: aes-256-gcm
+    password: "sspw480"
+    udp: true
+  - name: "TW-040 Taiwan 台"
+    type: ssr
+    server: n481.r1.example.net
+    port: 10481
+    cipher: aes-256-cfb
+    password: "ssrpw481"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-040 Japan Tokyo 日"
+    type: vmess
+    server: n482.r2.example.net
+    port: 10482
+    uuid: 00000000-0000-4000-8000-0000000001e2
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p482", headers: {Host: "n482.r2.example.net"}}
+    udp: true
+  - name: "SG-040 Singapore 新"
+    type: trojan
+    server: n483.r3.example.net
+    port: 10483
+    password: "tjpw483"
+    sni: n483.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-040 United States Los Angeles 美"
+    type: snell
+    server: n484.r4.example.net
+    port: 10484
+    psk: "snell484"
+    version: 3
+  - name: "到期:2030-01-01 UK-040 United Kingdom London 英"
+    type: http
+    server: n485.r5.example.net
+    port: 10485
+    username: "hu485"
+    password: "hp485"
+  - name: "DE-040 Germany Frankfurt 德"
+    type: socks5
+    server: n486.r6.example.net
+    port: 10486
+    username: "su486"
+    password: "sp486"
+    udp: true
+  - name: "KR-040 Korea Seoul 韩"
+    type: wireguard
+    server: n487.r7.example.net
+    port: 10487
+    ip: 10.1.237.2
+    public-key: "pub000487=="
+    private-key: "priv000487=="
+    mtu: 1420
+    udp: true
+  - name: "FR-040 France Paris 法"
+    type: hysteria2
+    server: n488.r8.example.net
+    port: 10488
+    password: "hy2pw488"
+    sni: n488.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-040 Australia Sydney 澳"
+    type: anytls
+    server: n489.r9.example.net
+    port: 10489
+    password: "anypw489"
+    sni: n489.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-040 Canada Toronto 加"
+    type: ss
+    server: n490.r10.example.net
+    port: 10490
+    cipher: aes-128-gcm
+    password: "sspw490"
+    udp: true
+  - name: "NL-040 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n491.r11.example.net
+    port: 10491
+    cipher: aes-256-cfb
+    password: "ssrpw491"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-041 Hong Kong 港"
+    type: vmess
+    server: n492.r0.example.net
+    port: 10492
+    uuid: 00000000-0000-4000-8000-0000000001ec
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p492", headers: {Host: "n492.r0.example.net"}}
+    udp: true
+  - name: "TW-041 Taiwan 台"
+    type: trojan
+    server: n493.r1.example.net
+    port: 10493
+    password: "tjpw493"
+    sni: n493.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-041 Japan Tokyo 日"
+    type: snell
+    server: n494.r2.example.net
+    port: 10494
+    psk: "snell494"
+    version: 3
+  - name: "SG-041 Singapore 新"
+    type: http
+    server: n495.r3.example.net
+    port: 10495
+    username: "hu495"
+    password: "hp495"
+  - name: "US-041 United States Los Angeles 美"
+    type: socks5
+    server: n496.r4.example.net
+    port: 10496
+    username: "su496"
+    password: "sp496"
+    udp: true
+  - name: "UK-041 United Kingdom London 英"
+    type: wireguard
+    server: n497.r5.example.net
+    port: 10497
+    ip: 10.1.247.2
+    public-key: "pub000497=="
+    private-key: "priv000497=="
+    mtu: 1420
+    udp: true
+  - name: "DE-041 Germany Frankfurt 德"
+    type: hysteria2
+    server: n498.r6.example.net
+    port: 10498
+    password: "hy2pw498"
+    sni: n498.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-041 Korea Seoul 韩"
+    type: anytls
+    server: n499.r7.example.net
+    port: 10499
+    password: "anypw499"
+    sni: n499.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-041 France Paris 法"
+    type: ss
+    server: n500.r8.example.net
+    port: 10500
+    cipher: chacha20-ietf-poly1305
+    password: "sspw500"
+    udp: true
+  - name: "AU-041 Australia Sydney 澳"
+    type: ssr
+    server: n501.r9.example.net
+    port: 10501
+    cipher: aes-256-cfb
+    password: "ssrpw501"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-041 Canada Toronto 加"
+    type: vmess
+    server: n502.r10.example.net
+    port: 10502
+    uuid: 00000000-0000-4000-8000-0000000001f6
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p502", headers: {Host: "n502.r10.example.net"}}
+    udp: true
+  - name: "NL-041 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n503.r11.example.net
+    port: 10503
+    password: "tjpw503"
+    sni: n503.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-042 Hong Kong 港"
+    type: snell
+    server: n504.r0.example.net
+    port: 10504
+    psk: "snell504"
+    version: 3
+  - name: "TW-042 Taiwan 台"
+    type: http
+    server: n505.r1.example.net
+    port: 10505
+    username: "hu505"
+    password: "hp505"
+  - name: "JP-042 Japan Tokyo 日"
+    type: socks5
+    server: n506.r2.example.net
+    port: 10506
+    username: "su506"
+    password: "sp506"
+    udp: true
+  - name: "SG-042 Singapore 新"
+    type: wireguard
+    server: n507.r3.example.net
+    port: 10507
+    ip: 10.2.7.2
+    public-key: "pub000507=="
+    private-key: "priv000507=="
+    mtu: 1420
+    udp: true
+  - name: "US-042 United States Los Angeles 美"
+    type: hysteria2
+    server: n508.r4.example.net
+    port: 10508
+    password: "hy2pw508"
+    sni: n508.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-042 United Kingdom London 英"
+    type: anytls
+    server: n509.r5.example.net
+    port: 10509
+    password: "anypw509"
+    sni: n509.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-042 Germany Frankfurt 德"
+    type: ss
+    server: n510.r6.example.net
+    port: 10510
+    cipher: aes-256-gcm
+    password: "sspw510"
+    udp: true
+  - name: "KR-042 Korea Seoul 韩"
+    type: ssr
+    server: n511.r7.example.net
+    port: 10511
+    cipher: aes-256-cfb
+    password: "ssrpw511"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-042 France Paris 法"
+    type: vmess
+    server: n512.r8.example.net
+    port: 10512
+    uuid: 00000000-0000-4000-8000-000000000200
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p512", headers: {Host: "n512.r8.example.net"}}
+    udp: true
+  - name: "AU-042 Australia Sydney 澳"
+    type: trojan
+    server: n513.r9.example.net
+    port: 10513
+    password: "tjpw513"
+    sni: n513.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-042 Canada Toronto 加"
+    type: snell
+    server: n514.r10.example.net
+    port: 10514
+    psk: "snell514"
+    version: 3
+  - name: "NL-042 Netherlands Amsterdam 荷"
+    type: http
+    server: n515.r11.example.net
+    port: 10515
+    username: "hu515"
+    password: "hp515"
+  - name: "HK-043 Hong Kong 港"
+    type: socks5
+    server: n516.r0.example.net
+    port: 10516
+    username: "su516"
+    password: "sp516"
+    udp: true
+  - name: "TW-043 Taiwan 台"
+    type: wireguard
+    server: n517.r1.example.net
+    port: 10517
+    ip: 10.2.17.2
+    public-key: "pub000517=="
+    private-key: "priv000517=="
+    mtu: 1420
+    udp: true
+  - name: "JP-043 Japan Tokyo 日"
+    type: hysteria2
+    server: n518.r2.example.net
+    port: 10518
+    password: "hy2pw518"
+    sni: n518.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-043 Singapore 新"
+    type: anytls
+    server: n519.r3.example.net
+    port: 10519
+    password: "anypw519"
+    sni: n519.r3.example.net
+    skip-cert-verify: true
+  - name: "US-043 United States Los Angeles 美"
+    type: ss
+    server: n520.r4.example.net
+    port: 10520
+    cipher: aes-128-gcm
+    password: "sspw520"
+    udp: true
+  - name: "UK-043 United Kingdom London 英"
+    type: ssr
+    server: n521.r5.example.net
+    port: 10521
+    cipher: aes-256-cfb
+    password: "ssrpw521"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-043 Germany Frankfurt 德"
+    type: vmess
+    server: n522.r6.example.net
+    port: 10522
+    uuid: 00000000-0000-4000-8000-00000000020a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p522", headers: {Host: "n522.r6.example.net"}}
+    udp: true
+  - name: "KR-043 Korea Seoul 韩"
+    type: trojan
+    server: n523.r7.example.net
+    port: 10523
+    password: "tjpw523"
+    sni: n523.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-043 France Paris 法"
+    type: snell
+    server: n524.r8.example.net
+    port: 10524
+    psk: "snell524"
+    version: 3
+  - name: "AU-043 Australia Sydney 澳"
+    type: http
+    server: n525.r9.example.net
+    port: 10525
+    username: "hu525"
+    password: "hp525"
+  - name: "CA-043 Canada Toronto 加"
+    type: socks5
+    server: n526.r10.example.net
+    port: 10526
+    username: "su526"
+    password: "sp526"
+    udp: true
+  - name: "NL-043 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n527.r11.example.net
+    port: 10527
+    ip: 10.2.27.2
+    public-key: "pub000527=="
+    private-key: "priv000527=="
+    mtu: 1420
+    udp: true
+  - name: "HK-044 Hong Kong 港"
+    type: hysteria2
+    server: n528.r0.example.net
+    port: 10528
+    password: "hy2pw528"
+    sni: n528.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-044 Taiwan 台"
+    type: anytls
+    server: n529.r1.example.net
+    port: 10529
+    password: "anypw529"
+    sni: n529.r1.example.net
+    skip-cert-verify: true
+  - name: "🇭🇰 JP Node, 265=A"
+    type: ss
+    server: n530.r2.example.net
+    port: 10530
+    cipher: chacha20-ietf-poly1305
+    password: "sspw530"
+    udp: true
+  - name: "SG-044 Singapore 新"
+    type: ssr
+    server: n531.r3.example.net
+    port: 10531
+    cipher: aes-256-cfb
+    password: "ssrpw531"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-044 United States Los Angeles 美"
+    type: vmess
+    server: n532.r4.example.net
+    port: 10532
+    uuid: 00000000-0000-4000-8000-000000000214
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p532", headers: {Host: "n532.r4.example.net"}}
+    udp: true
+  - name: "UK-044 United Kingdom London 英"
+    type: trojan
+    server: n533.r5.example.net
+    port: 10533
+    password: "tjpw533"
+    sni: n533.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "剩余流量:50GB DE-044 Germany Frankfurt 德"
+    type: snell
+    server: n534.r6.example.net
+    port: 10534
+    psk: "snell534"
+    version: 3
+  - name: "KR-044 Korea Seoul 韩"
+    type: http
+    server: n535.r7.example.net
+    port: 10535
+    username: "hu535"
+    password: "hp535"
+  - name: "FR-044 France Paris 法"
+    type: socks5
+    server: n536.r8.example.net
+    port: 10536
+    username: "su536"
+    password: "sp536"
+    udp: true
+  - name: "AU-044 Australia Sydney 澳"
+    type: wireguard
+    server: n537.r9.example.net
+    port: 10537
+    ip: 10.2.37.2
+    public-key: "pub000537=="
+    private-key: "priv000537=="
+    mtu: 1420
+    udp: true
+  - name: "CA-044 Canada Toronto 加"
+    type: hysteria2
+    server: n538.r10.example.net
+    port: 10538
+    password: "hy2pw538"
+    sni: n538.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-044 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n539.r11.example.net
+    port: 10539
+    password: "anypw539"
+    sni: n539.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-045 Hong Kong 港"
+    type: ss
+    server: n540.r0.example.net
+    port: 10540
+    cipher: aes-256-gcm
+    password: "sspw540"
+    udp: true
+  - name: "TW-045 Taiwan 台"
+    type: ssr
+    server: n541.r1.example.net
+    port: 10541
+    cipher: aes-256-cfb
+    password: "ssrpw541"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-045 Japan Tokyo 日"
+    type: vmess
+    server: n542.r2.example.net
+    port: 10542
+    uuid: 00000000-0000-4000-8000-00000000021e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p542", headers: {Host: "n542.r2.example.net"}}
+    udp: true
+  - name: "SG-045 Singapore 新"
+    type: trojan
+    server: n543.r3.example.net
+    port: 10543
+    password: "tjpw543"
+    sni: n543.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-045 United States Los Angeles 美"
+    type: snell
+    server: n544.r4.example.net
+    port: 10544
+    psk: "snell544"
+    version: 3
+  - name: "UK-045 United Kingdom London 英"
+    type: http
+    server: n545.r5.example.net
+    port: 10545
+    username: "hu545"
+    password: "hp545"
+  - name: "DE-045 Germany Frankfurt 德"
+    type: socks5
+    server: n546.r6.example.net
+    port: 10546
+    username: "su546"
+    password: "sp546"
+    udp: true
+  - name: "KR-045 Korea Seoul 韩"
+    type: wireguard
+    server: n547.r7.example.net
+    port: 10547
+    ip: 10.2.47.2
+    public-key: "pub000547=="
+    private-key: "priv000547=="
+    mtu: 1420
+    udp: true
+  - name: "FR-045 France Paris 法"
+    type: hysteria2
+    server: n548.r8.example.net
+    port: 10548
+    password: "hy2pw548"
+    sni: n548.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-045 Australia Sydney 澳"
+    type: anytls
+    server: n549.r9.example.net
+    port: 10549
+    password: "anypw549"
+    sni: n549.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-045 Canada Toronto 加"
+    type: ss
+    server: n550.r10.example.net
+    port: 10550
+    cipher: aes-128-gcm
+    password: "sspw550"
+    udp: true
+  - name: "NL-045 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n551.r11.example.net
+    port: 10551
+    cipher: aes-256-cfb
+    password: "ssrpw551"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-046 Hong Kong 港"
+    type: vmess
+    server: n552.r0.example.net
+    port: 10552
+    uuid: 00000000-0000-4000-8000-000000000228
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p552", headers: {Host: "n552.r0.example.net"}}
+    udp: true
+  - name: "TW-046 Taiwan 台"
+    type: trojan
+    server: n553.r1.example.net
+    port: 10553
+    password: "tjpw553"
+    sni: n553.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-046 Japan Tokyo 日"
+    type: snell
+    server: n554.r2.example.net
+    port: 10554
+    psk: "snell554"
+    version: 3
+  - name: "SG-046 Singapore 新"
+    type: http
+    server: n555.r3.example.net
+    port: 10555
+    username: "hu555"
+    password: "hp555"
+  - name: "US-046 United States Los Angeles 美"
+    type: socks5
+    server: n556.r4.example.net
+    port: 10556
+    username: "su556"
+    password: "sp556"
+    udp: true
+  - name: "UK-046 United Kingdom London 英"
+    type: wireguard
+    server: n557.r5.example.net
+    port: 10557
+    ip: 10.2.57.2
+    public-key: "pub000557=="
+    private-key: "priv000557=="
+    mtu: 1420
+    udp: true
+  - name: "DE-046 Germany Frankfurt 德"
+    type: hysteria2
+    server: n558.r6.example.net
+    port: 10558
+    password: "hy2pw558"
+    sni: n558.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-046 Korea Seoul 韩"
+    type: anytls
+    server: n559.r7.example.net
+    port: 10559
+    password: "anypw559"
+    sni: n559.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-046 France Paris 法"
+    type: ss
+    server: n560.r8.example.net
+    port: 10560
+    cipher: chacha20-ietf-poly1305
+    password: "sspw560"
+    udp: true
+  - name: "AU-046 Australia Sydney 澳"
+    type: ssr
+    server: n561.r9.example.net
+    port: 10561
+    cipher: aes-256-cfb
+    password: "ssrpw561"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-046 Canada Toronto 加"
+    type: vmess
+    server: n562.r10.example.net
+    port: 10562
+    uuid: 00000000-0000-4000-8000-000000000232
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p562", headers: {Host: "n562.r10.example.net"}}
+    udp: true
+  - name: "NL-046 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n563.r11.example.net
+    port: 10563
+    password: "tjpw563"
+    sni: n563.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-047 Hong Kong 港"
+    type: snell
+    server: n564.r0.example.net
+    port: 10564
+    psk: "snell564"
+    version: 3
+  - name: "TW-047 Taiwan 台"
+    type: http
+    server: n565.r1.example.net
+    port: 10565
+    username: "hu565"
+    password: "hp565"
+  - name: "JP-047 Japan Tokyo 日"
+    type: socks5
+    server: n566.r2.example.net
+    port: 10566
+    username: "su566"
+    password: "sp566"
+    udp: true
+  - name: "SG-047 Singapore 新"
+    type: wireguard
+    server: n567.r3.example.net
+    port: 10567
+    ip: 10.2.67.2
+    public-key: "pub000567=="
+    private-key: "priv000567=="
+    mtu: 1420
+    udp: true
+  - name: "US-047 United States Los Angeles 美"
+    type: hysteria2
+    server: n568.r4.example.net
+    port: 10568
+    password: "hy2pw568"
+    sni: n568.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-047 United Kingdom London 英"
+    type: anytls
+    server: n569.r5.example.net
+    port: 10569
+    password: "anypw569"
+    sni: n569.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-047 Germany Frankfurt 德"
+    type: ss
+    server: n570.r6.example.net
+    port: 10570
+    cipher: aes-256-gcm
+    password: "sspw570"
+    udp: true
+  - name: "KR-047 Korea Seoul 韩"
+    type: ssr
+    server: n571.r7.example.net
+    port: 10571
+    cipher: aes-256-cfb
+    password: "ssrpw571"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-047 France Paris 法"
+    type: vmess
+    server: n572.r8.example.net
+    port: 10572
+    uuid: 00000000-0000-4000-8000-00000000023c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p572", headers: {Host: "n572.r8.example.net"}}
+    udp: true
+  - name: "AU-047 Australia Sydney 澳"
+    type: trojan
+    server: n573.r9.example.net
+    port: 10573
+    password: "tjpw573"
+    sni: n573.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-047 Canada Toronto 加"
+    type: snell
+    server: n574.r10.example.net
+    port: 10574
+    psk: "snell574"
+    version: 3
+  - name: "NL-047 Netherlands Amsterdam 荷"
+    type: http
+    server: n575.r11.example.net
+    port: 10575
+    username: "hu575"
+    password: "hp575"
+  - name: "HK-048 Hong Kong 港"
+    type: socks5
+    server: n576.r0.example.net
+    port: 10576
+    username: "su576"
+    password: "sp576"
+    udp: true
+  - name: "TW-048 Taiwan 台"
+    type: wireguard
+    server: n577.r1.example.net
+    port: 10577
+    ip: 10.2.77.2
+    public-key: "pub000577=="
+    private-key: "priv000577=="
+    mtu: 1420
+    udp: true
+  - name: "JP-048 Japan Tokyo 日"
+    type: hysteria2
+    server: n578.r2.example.net
+    port: 10578
+    password: "hy2pw578"
+    sni: n578.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-048 Singapore 新"
+    type: anytls
+    server: n579.r3.example.net
+    port: 10579
+    password: "anypw579"
+    sni: n579.r3.example.net
+    skip-cert-verify: true
+  - name: "US-048 United States Los Angeles 美"
+    type: ss
+    server: n580.r4.example.net
+    port: 10580
+    cipher: aes-128-gcm
+    password: "sspw580"
+    udp: true
+  - name: "UK-048 United Kingdom London 英"
+    type: ssr
+    server: n581.r5.example.net
+    port: 10581
+    cipher: aes-256-cfb
+    password: "ssrpw581"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "到期:2030-01-01 DE-048 Germany Frankfurt 德"
+    type: vmess
+    server: n582.r6.example.net
+    port: 10582
+    uuid: 00000000-0000-4000-8000-000000000246
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p582", headers: {Host: "n582.r6.example.net"}}
+    udp: true
+  - name: "🇭🇰 KR Node, 291=A"
+    type: trojan
+    server: n583.r7.example.net
+    port: 10583
+    password: "tjpw583"
+    sni: n583.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-048 France Paris 法"
+    type: snell
+    server: n584.r8.example.net
+    port: 10584
+    psk: "snell584"
+    version: 3
+  - name: "AU-048 Australia Sydney 澳"
+    type: http
+    server: n585.r9.example.net
+    port: 10585
+    username: "hu585"
+    password: "hp585"
+  - name: "CA-048 Canada Toronto 加"
+    type: socks5
+    server: n586.r10.example.net
+    port: 10586
+    username: "su586"
+    password: "sp586"
+    udp: true
+  - name: "NL-048 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n587.r11.example.net
+    port: 10587
+    ip: 10.2.87.2
+    public-key: "pub000587=="
+    private-key: "priv000587=="
+    mtu: 1420
+    udp: true
+  - name: "HK-049 Hong Kong 港"
+    type: hysteria2
+    server: n588.r0.example.net
+    port: 10588
+    password: "hy2pw588"
+    sni: n588.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-049 Taiwan 台"
+    type: anytls
+    server: n589.r1.example.net
+    port: 10589
+    password: "anypw589"
+    sni: n589.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-049 Japan Tokyo 日"
+    type: ss
+    server: n590.r2.example.net
+    port: 10590
+    cipher: chacha20-ietf-poly1305
+    password: "sspw590"
+    udp: true
+  - name: "SG-049 Singapore 新"
+    type: ssr
+    server: n591.r3.example.net
+    port: 10591
+    cipher: aes-256-cfb
+    password: "ssrpw591"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-049 United States Los Angeles 美"
+    type: vmess
+    server: n592.r4.example.net
+    port: 10592
+    uuid: 00000000-0000-4000-8000-000000000250
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p592", headers: {Host: "n592.r4.example.net"}}
+    udp: true
+  - name: "UK-049 United Kingdom London 英"
+    type: trojan
+    server: n593.r5.example.net
+    port: 10593
+    password: "tjpw593"
+    sni: n593.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-049 Germany Frankfurt 德"
+    type: snell
+    server: n594.r6.example.net
+    port: 10594
+    psk: "snell594"
+    version: 3
+  - name: "KR-049 Korea Seoul 韩"
+    type: http
+    server: n595.r7.example.net
+    port: 10595
+    username: "hu595"
+    password: "hp595"
+  - name: "FR-049 France Paris 法"
+    type: socks5
+    server: n596.r8.example.net
+    port: 10596
+    username: "su596"
+    password: "sp596"
+    udp: true
+  - name: "AU-049 Australia Sydney 澳"
+    type: wireguard
+    server: n597.r9.example.net
+    port: 10597
+    ip: 10.2.97.2
+    public-key: "pub000597=="
+    private-key: "priv000597=="
+    mtu: 1420
+    udp: true
+  - name: "CA-049 Canada Toronto 加"
+    type: hysteria2
+    server: n598.r10.example.net
+    port: 10598
+    password: "hy2pw598"
+    sni: n598.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-049 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n599.r11.example.net
+    port: 10599
+    password: "anypw599"
+    sni: n599.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-050 Hong Kong 港"
+    type: ss
+    server: n600.r0.example.net
+    port: 10600
+    cipher: aes-256-gcm
+    password: "sspw600"
+    udp: true
+  - name: "TW-050 Taiwan 台"
+    type: ssr
+    server: n601.r1.example.net
+    port: 10601
+    cipher: aes-256-cfb
+    password: "ssrpw601"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-050 Japan Tokyo 日"
+    type: vmess
+    server: n602.r2.example.net
+    port: 10602
+    uuid: 00000000-0000-4000-8000-00000000025a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p602", headers: {Host: "n602.r2.example.net"}}
+    udp: true
+  - name: "SG-050 Singapore 新"
+    type: trojan
+    server: n603.r3.example.net
+    port: 10603
+    password: "tjpw603"
+    sni: n603.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-050 United States Los Angeles 美"
+    type: snell
+    server: n604.r4.example.net
+    port: 10604
+    psk: "snell604"
+    version: 3
+  - name: "UK-050 United Kingdom London 英"
+    type: http
+    server: n605.r5.example.net
+    port: 10605
+    username: "hu605"
+    password: "hp605"
+  - name: "DE-050 Germany Frankfurt 德"
+    type: socks5
+    server: n606.r6.example.net
+    port: 10606
+    username: "su606"
+    password: "sp606"
+    udp: true
+  - name: "KR-050 Korea Seoul 韩"
+    type: wireguard
+    server: n607.r7.example.net
+    port: 10607
+    ip: 10.2.107.2
+    public-key: "pub000607=="
+    private-key: "priv000607=="
+    mtu: 1420
+    udp: true
+  - name: "FR-050 France Paris 法"
+    type: hysteria2
+    server: n608.r8.example.net
+    port: 10608
+    password: "hy2pw608"
+    sni: n608.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-050 Australia Sydney 澳"
+    type: anytls
+    server: n609.r9.example.net
+    port: 10609
+    password: "anypw609"
+    sni: n609.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-050 Canada Toronto 加"
+    type: ss
+    server: n610.r10.example.net
+    port: 10610
+    cipher: aes-128-gcm
+    password: "sspw610"
+    udp: true
+  - name: "NL-050 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n611.r11.example.net
+    port: 10611
+    cipher: aes-256-cfb
+    password: "ssrpw611"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-051 Hong Kong 港"
+    type: vmess
+    server: n612.r0.example.net
+    port: 10612
+    uuid: 00000000-0000-4000-8000-000000000264
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p612", headers: {Host: "n612.r0.example.net"}}
+    udp: true
+  - name: "TW-051 Taiwan 台"
+    type: trojan
+    server: n613.r1.example.net
+    port: 10613
+    password: "tjpw613"
+    sni: n613.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-051 Japan Tokyo 日"
+    type: snell
+    server: n614.r2.example.net
+    port: 10614
+    psk: "snell614"
+    version: 3
+  - name: "SG-051 Singapore 新"
+    type: http
+    server: n615.r3.example.net
+    port: 10615
+    username: "hu615"
+    password: "hp615"
+  - name: "US-051 United States Los Angeles 美"
+    type: socks5
+    server: n616.r4.example.net
+    port: 10616
+    username: "su616"
+    password: "sp616"
+    udp: true
+  - name: "UK-051 United Kingdom London 英"
+    type: wireguard
+    server: n617.r5.example.net
+    port: 10617
+    ip: 10.2.117.2
+    public-key: "pub000617=="
+    private-key: "priv000617=="
+    mtu: 1420
+    udp: true
+  - name: "DE-051 Germany Frankfurt 德"
+    type: hysteria2
+    server: n618.r6.example.net
+    port: 10618
+    password: "hy2pw618"
+    sni: n618.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-051 Korea Seoul 韩"
+    type: anytls
+    server: n619.r7.example.net
+    port: 10619
+    password: "anypw619"
+    sni: n619.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-051 France Paris 法"
+    type: ss
+    server: n620.r8.example.net
+    port: 10620
+    cipher: chacha20-ietf-poly1305
+    password: "sspw620"
+    udp: true
+  - name: "AU-051 Australia Sydney 澳"
+    type: ssr
+    server: n621.r9.example.net
+    port: 10621
+    cipher: aes-256-cfb
+    password: "ssrpw621"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-051 Canada Toronto 加"
+    type: vmess
+    server: n622.r10.example.net
+    port: 10622
+    uuid: 00000000-0000-4000-8000-00000000026e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p622", headers: {Host: "n622.r10.example.net"}}
+    udp: true
+  - name: "剩余流量:50GB NL-051 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n623.r11.example.net
+    port: 10623
+    password: "tjpw623"
+    sni: n623.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-052 Hong Kong 港"
+    type: snell
+    server: n624.r0.example.net
+    port: 10624
+    psk: "snell624"
+    version: 3
+  - name: "TW-052 Taiwan 台"
+    type: http
+    server: n625.r1.example.net
+    port: 10625
+    username: "hu625"
+    password: "hp625"
+  - name: "JP-052 Japan Tokyo 日"
+    type: socks5
+    server: n626.r2.example.net
+    port: 10626
+    username: "su626"
+    password: "sp626"
+    udp: true
+  - name: "SG-052 Singapore 新"
+    type: wireguard
+    server: n627.r3.example.net
+    port: 10627
+    ip: 10.2.127.2
+    public-key: "pub000627=="
+    private-key: "priv000627=="
+    mtu: 1420
+    udp: true
+  - name: "US-052 United States Los Angeles 美"
+    type: hysteria2
+    server: n628.r4.example.net
+    port: 10628
+    password: "hy2pw628"
+    sni: n628.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-052 United Kingdom London 英"
+    type: anytls
+    server: n629.r5.example.net
+    port: 10629
+    password: "anypw629"
+    sni: n629.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-052 Germany Frankfurt 德"
+    type: ss
+    server: n630.r6.example.net
+    port: 10630
+    cipher: aes-256-gcm
+    password: "sspw630"
+    udp: true
+  - name: "KR-052 Korea Seoul 韩"
+    type: ssr
+    server: n631.r7.example.net
+    port: 10631
+    cipher: aes-256-cfb
+    password: "ssrpw631"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-052 France Paris 法"
+    type: vmess
+    server: n632.r8.example.net
+    port: 10632
+    uuid: 00000000-0000-4000-8000-000000000278
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p632", headers: {Host: "n632.r8.example.net"}}
+    udp: true
+  - name: "AU-052 Australia Sydney 澳"
+    type: trojan
+    server: n633.r9.example.net
+    port: 10633
+    password: "tjpw633"
+    sni: n633.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-052 Canada Toronto 加"
+    type: snell
+    server: n634.r10.example.net
+    port: 10634
+    psk: "snell634"
+    version: 3
+  - name: "NL-052 Netherlands Amsterdam 荷"
+    type: http
+    server: n635.r11.example.net
+    port: 10635
+    username: "hu635"
+    password: "hp635"
+  - name: "🇭🇰 HK Node, 318=A"
+    type: socks5
+    server: n636.r0.example.net
+    port: 10636
+    username: "su636"
+    password: "sp636"
+    udp: true
+  - name: "TW-053 Taiwan 台"
+    type: wireguard
+    server: n637.r1.example.net
+    port: 10637
+    ip: 10.2.137.2
+    public-key: "pub000637=="
+    private-key: "priv000637=="
+    mtu: 1420
+    udp: true
+  - name: "JP-053 Japan Tokyo 日"
+    type: hysteria2
+    server: n638.r2.example.net
+    port: 10638
+    password: "hy2pw638"
+    sni: n638.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-053 Singapore 新"
+    type: anytls
+    server: n639.r3.example.net
+    port: 10639
+    password: "anypw639"
+    sni: n639.r3.example.net
+    skip-cert-verify: true
+  - name: "US-053 United States Los Angeles 美"
+    type: ss
+    server: n640.r4.example.net
+    port: 10640
+    cipher: aes-128-gcm
+    password: "sspw640"
+    udp: true
+  - name: "UK-053 United Kingdom London 英"
+    type: ssr
+    server: n641.r5.example.net
+    port: 10641
+    cipher: aes-256-cfb
+    password: "ssrpw641"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-053 Germany Frankfurt 德"
+    type: vmess
+    server: n642.r6.example.net
+    port: 10642
+    uuid: 00000000-0000-4000-8000-000000000282
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p642", headers: {Host: "n642.r6.example.net"}}
+    udp: true
+  - name: "KR-053 Korea Seoul 韩"
+    type: trojan
+    server: n643.r7.example.net
+    port: 10643
+    password: "tjpw643"
+    sni: n643.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-053 France Paris 法"
+    type: snell
+    server: n644.r8.example.net
+    port: 10644
+    psk: "snell644"
+    version: 3
+  - name: "AU-053 Australia Sydney 澳"
+    type: http
+    server: n645.r9.example.net
+    port: 10645
+    username: "hu645"
+    password: "hp645"
+  - name: "CA-053 Canada Toronto 加"
+    type: socks5
+    server: n646.r10.example.net
+    port: 10646
+    username: "su646"
+    password: "sp646"
+    udp: true
+  - name: "NL-053 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n647.r11.example.net
+    port: 10647
+    ip: 10.2.147.2
+    public-key: "pub000647=="
+    private-key: "priv000647=="
+    mtu: 1420
+    udp: true
+  - name: "HK-054 Hong Kong 港"
+    type: hysteria2
+    server: n648.r0.example.net
+    port: 10648
+    password: "hy2pw648"
+    sni: n648.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-054 Taiwan 台"
+    type: anytls
+    server: n649.r1.example.net
+    port: 10649
+    password: "anypw649"
+    sni: n649.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-054 Japan Tokyo 日"
+    type: ss
+    server: n650.r2.example.net
+    port: 10650
+    cipher: chacha20-ietf-poly1305
+    password: "sspw650"
+    udp: true
+  - name: "SG-054 Singapore 新"
+    type: ssr
+    server: n651.r3.example.net
+    port: 10651
+    cipher: aes-256-cfb
+    password: "ssrpw651"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-054 United States Los Angeles 美"
+    type: vmess
+    server: n652.r4.example.net
+    port: 10652
+    uuid: 00000000-0000-4000-8000-00000000028c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p652", headers: {Host: "n652.r4.example.net"}}
+    udp: true
+  - name: "UK-054 United Kingdom London 英"
+    type: trojan
+    server: n653.r5.example.net
+    port: 10653
+    password: "tjpw653"
+    sni: n653.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-054 Germany Frankfurt 德"
+    type: snell
+    server: n654.r6.example.net
+    port: 10654
+    psk: "snell654"
+    version: 3
+  - name: "KR-054 Korea Seoul 韩"
+    type: http
+    server: n655.r7.example.net
+    port: 10655
+    username: "hu655"
+    password: "hp655"
+  - name: "FR-054 France Paris 法"
+    type: socks5
+    server: n656.r8.example.net
+    port: 10656
+    username: "su656"
+    password: "sp656"
+    udp: true
+  - name: "AU-054 Australia Sydney 澳"
+    type: wireguard
+    server: n657.r9.example.net
+    port: 10657
+    ip: 10.2.157.2
+    public-key: "pub000657=="
+    private-key: "priv000657=="
+    mtu: 1420
+    udp: true
+  - name: "CA-054 Canada Toronto 加"
+    type: hysteria2
+    server: n658.r10.example.net
+    port: 10658
+    password: "hy2pw658"
+    sni: n658.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-054 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n659.r11.example.net
+    port: 10659
+    password: "anypw659"
+    sni: n659.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-055 Hong Kong 港"
+    type: ss
+    server: n660.r0.example.net
+    port: 10660
+    cipher: aes-256-gcm
+    password: "sspw660"
+    udp: true
+  - name: "TW-055 Taiwan 台"
+    type: ssr
+    server: n661.r1.example.net
+    port: 10661
+    cipher: aes-256-cfb
+    password: "ssrpw661"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-055 Japan Tokyo 日"
+    type: vmess
+    server: n662.r2.example.net
+    port: 10662
+    uuid: 00000000-0000-4000-8000-000000000296
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p662", headers: {Host: "n662.r2.example.net"}}
+    udp: true
+  - name: "SG-055 Singapore 新"
+    type: trojan
+    server: n663.r3.example.net
+    port: 10663
+    password: "tjpw663"
+    sni: n663.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-055 United States Los Angeles 美"
+    type: snell
+    server: n664.r4.example.net
+    port: 10664
+    psk: "snell664"
+    version: 3
+  - name: "UK-055 United Kingdom London 英"
+    type: http
+    server: n665.r5.example.net
+    port: 10665
+    username: "hu665"
+    password: "hp665"
+  - name: "DE-055 Germany Frankfurt 德"
+    type: socks5
+    server: n666.r6.example.net
+    port: 10666
+    username: "su666"
+    password: "sp666"
+    udp: true
+  - name: "KR-055 Korea Seoul 韩"
+    type: wireguard
+    server: n667.r7.example.net
+    port: 10667
+    ip: 10.2.167.2
+    public-key: "pub000667=="
+    private-key: "priv000667=="
+    mtu: 1420
+    udp: true
+  - name: "FR-055 France Paris 法"
+    type: hysteria2
+    server: n668.r8.example.net
+    port: 10668
+    password: "hy2pw668"
+    sni: n668.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-055 Australia Sydney 澳"
+    type: anytls
+    server: n669.r9.example.net
+    port: 10669
+    password: "anypw669"
+    sni: n669.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-055 Canada Toronto 加"
+    type: ss
+    server: n670.r10.example.net
+    port: 10670
+    cipher: aes-128-gcm
+    password: "sspw670"
+    udp: true
+  - name: "NL-055 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n671.r11.example.net
+    port: 10671
+    cipher: aes-256-cfb
+    password: "ssrpw671"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-056 Hong Kong 港"
+    type: vmess
+    server: n672.r0.example.net
+    port: 10672
+    uuid: 00000000-0000-4000-8000-0000000002a0
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p672", headers: {Host: "n672.r0.example.net"}}
+    udp: true
+  - name: "TW-056 Taiwan 台"
+    type: trojan
+    server: n673.r1.example.net
+    port: 10673
+    password: "tjpw673"
+    sni: n673.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-056 Japan Tokyo 日"
+    type: snell
+    server: n674.r2.example.net
+    port: 10674
+    psk: "snell674"
+    version: 3
+  - name: "SG-056 Singapore 新"
+    type: http
+    server: n675.r3.example.net
+    port: 10675
+    username: "hu675"
+    password: "hp675"
+  - name: "US-056 United States Los Angeles 美"
+    type: socks5
+    server: n676.r4.example.net
+    port: 10676
+    username: "su676"
+    password: "sp676"
+    udp: true
+  - name: "UK-056 United Kingdom London 英"
+    type: wireguard
+    server: n677.r5.example.net
+    port: 10677
+    ip: 10.2.177.2
+    public-key: "pub000677=="
+    private-key: "priv000677=="
+    mtu: 1420
+    udp: true
+  - name: "DE-056 Germany Frankfurt 德"
+    type: hysteria2
+    server: n678.r6.example.net
+    port: 10678
+    password: "hy2pw678"
+    sni: n678.r6.example.net
+    skip-cert-verify: true
+  - name: "到期:2030-01-01 KR-056 Korea Seoul 韩"
+    type: anytls
+    server: n679.r7.example.net
+    port: 10679
+    password: "anypw679"
+    sni: n679.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-056 France Paris 法"
+    type: ss
+    server: n680.r8.example.net
+    port: 10680
+    cipher: chacha20-ietf-poly1305
+    password: "sspw680"
+    udp: true
+  - name: "AU-056 Australia Sydney 澳"
+    type: ssr
+    server: n681.r9.example.net
+    port: 10681
+    cipher: aes-256-cfb
+    password: "ssrpw681"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-056 Canada Toronto 加"
+    type: vmess
+    server: n682.r10.example.net
+    port: 10682
+    uuid: 00000000-0000-4000-8000-0000000002aa
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p682", headers: {Host: "n682.r10.example.net"}}
+    udp: true
+  - name: "NL-056 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n683.r11.example.net
+    port: 10683
+    password: "tjpw683"
+    sni: n683.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-057 Hong Kong 港"
+    type: snell
+    server: n684.r0.example.net
+    port: 10684
+    psk: "snell684"
+    version: 3
+  - name: "TW-057 Taiwan 台"
+    type: http
+    server: n685.r1.example.net
+    port: 10685
+    username: "hu685"
+    password: "hp685"
+  - name: "JP-057 Japan Tokyo 日"
+    type: socks5
+    server: n686.r2.example.net
+    port: 10686
+    username: "su686"
+    password: "sp686"
+    udp: true
+  - name: "SG-057 Singapore 新"
+    type: wireguard
+    server: n687.r3.example.net
+    port: 10687
+    ip: 10.2.187.2
+    public-key: "pub000687=="
+    private-key: "priv000687=="
+    mtu: 1420
+    udp: true
+  - name: "US-057 United States Los Angeles 美"
+    type: hysteria2
+    server: n688.r4.example.net
+    port: 10688
+    password: "hy2pw688"
+    sni: n688.r4.example.net
+    skip-cert-verify: true
+  - name: "🇭🇰 UK Node, 344=A"
+    type: anytls
+    server: n689.r5.example.net
+    port: 10689
+    password: "anypw689"
+    sni: n689.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-057 Germany Frankfurt 德"
+    type: ss
+    server: n690.r6.example.net
+    port: 10690
+    cipher: aes-256-gcm
+    password: "sspw690"
+    udp: true
+  - name: "KR-057 Korea Seoul 韩"
+    type: ssr
+    server: n691.r7.example.net
+    port: 10691
+    cipher: aes-256-cfb
+    password: "ssrpw691"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-057 France Paris 法"
+    type: vmess
+    server: n692.r8.example.net
+    port: 10692
+    uuid: 00000000-0000-4000-8000-0000000002b4
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p692", headers: {Host: "n692.r8.example.net"}}
+    udp: true
+  - name: "AU-057 Australia Sydney 澳"
+    type: trojan
+    server: n693.r9.example.net
+    port: 10693
+    password: "tjpw693"
+    sni: n693.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-057 Canada Toronto 加"
+    type: snell
+    server: n694.r10.example.net
+    port: 10694
+    psk: "snell694"
+    version: 3
+  - name: "NL-057 Netherlands Amsterdam 荷"
+    type: http
+    server: n695.r11.example.net
+    port: 10695
+    username: "hu695"
+    password: "hp695"
+  - name: "HK-058 Hong Kong 港"
+    type: socks5
+    server: n696.r0.example.net
+    port: 10696
+    username: "su696"
+    password: "sp696"
+    udp: true
+  - name: "TW-058 Taiwan 台"
+    type: wireguard
+    server: n697.r1.example.net
+    port: 10697
+    ip: 10.2.197.2
+    public-key: "pub000697=="
+    private-key: "priv000697=="
+    mtu: 1420
+    udp: true
+  - name: "JP-058 Japan Tokyo 日"
+    type: hysteria2
+    server: n698.r2.example.net
+    port: 10698
+    password: "hy2pw698"
+    sni: n698.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-058 Singapore 新"
+    type: anytls
+    server: n699.r3.example.net
+    port: 10699
+    password: "anypw699"
+    sni: n699.r3.example.net
+    skip-cert-verify: true
+  - name: "US-058 United States Los Angeles 美"
+    type: ss
+    server: n700.r4.example.net
+    port: 10700
+    cipher: aes-128-gcm
+    password: "sspw700"
+    udp: true
+  - name: "UK-058 United Kingdom London 英"
+    type: ssr
+    server: n701.r5.example.net
+    port: 10701
+    cipher: aes-256-cfb
+    password: "ssrpw701"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-058 Germany Frankfurt 德"
+    type: vmess
+    server: n702.r6.example.net
+    port: 10702
+    uuid: 00000000-0000-4000-8000-0000000002be
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p702", headers: {Host: "n702.r6.example.net"}}
+    udp: true
+  - name: "KR-058 Korea Seoul 韩"
+    type: trojan
+    server: n703.r7.example.net
+    port: 10703
+    password: "tjpw703"
+    sni: n703.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-058 France Paris 法"
+    type: snell
+    server: n704.r8.example.net
+    port: 10704
+    psk: "snell704"
+    version: 3
+  - name: "AU-058 Australia Sydney 澳"
+    type: http
+    server: n705.r9.example.net
+    port: 10705
+    username: "hu705"
+    password: "hp705"
+  - name: "CA-058 Canada Toronto 加"
+    type: socks5
+    server: n706.r10.example.net
+    port: 10706
+    username: "su706"
+    password: "sp706"
+    udp: true
+  - name: "NL-058 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n707.r11.example.net
+    port: 10707
+    ip: 10.2.207.2
+    public-key: "pub000707=="
+    private-key: "priv000707=="
+    mtu: 1420
+    udp: true
+  - name: "HK-059 Hong Kong 港"
+    type: hysteria2
+    server: n708.r0.example.net
+    port: 10708
+    password: "hy2pw708"
+    sni: n708.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-059 Taiwan 台"
+    type: anytls
+    server: n709.r1.example.net
+    port: 10709
+    password: "anypw709"
+    sni: n709.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-059 Japan Tokyo 日"
+    type: ss
+    server: n710.r2.example.net
+    port: 10710
+    cipher: chacha20-ietf-poly1305
+    password: "sspw710"
+    udp: true
+  - name: "SG-059 Singapore 新"
+    type: ssr
+    server: n711.r3.example.net
+    port: 10711
+    cipher: aes-256-cfb
+    password: "ssrpw711"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "剩余流量:50GB US-059 United States Los Angeles 美"
+    type: vmess
+    server: n712.r4.example.net
+    port: 10712
+    uuid: 00000000-0000-4000-8000-0000000002c8
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p712", headers: {Host: "n712.r4.example.net"}}
+    udp: true
+  - name: "UK-059 United Kingdom London 英"
+    type: trojan
+    server: n713.r5.example.net
+    port: 10713
+    password: "tjpw713"
+    sni: n713.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-059 Germany Frankfurt 德"
+    type: snell
+    server: n714.r6.example.net
+    port: 10714
+    psk: "snell714"
+    version: 3
+  - name: "KR-059 Korea Seoul 韩"
+    type: http
+    server: n715.r7.example.net
+    port: 10715
+    username: "hu715"
+    password: "hp715"
+  - name: "FR-059 France Paris 法"
+    type: socks5
+    server: n716.r8.example.net
+    port: 10716
+    username: "su716"
+    password: "sp716"
+    udp: true
+  - name: "AU-059 Australia Sydney 澳"
+    type: wireguard
+    server: n717.r9.example.net
+    port: 10717
+    ip: 10.2.217.2
+    public-key: "pub000717=="
+    private-key: "priv000717=="
+    mtu: 1420
+    udp: true
+  - name: "CA-059 Canada Toronto 加"
+    type: hysteria2
+    server: n718.r10.example.net
+    port: 10718
+    password: "hy2pw718"
+    sni: n718.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-059 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n719.r11.example.net
+    port: 10719
+    password: "anypw719"
+    sni: n719.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-060 Hong Kong 港"
+    type: ss
+    server: n720.r0.example.net
+    port: 10720
+    cipher: aes-256-gcm
+    password: "sspw720"
+    udp: true
+  - name: "TW-060 Taiwan 台"
+    type: ssr
+    server: n721.r1.example.net
+    port: 10721
+    cipher: aes-256-cfb
+    password: "ssrpw721"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-060 Japan Tokyo 日"
+    type: vmess
+    server: n722.r2.example.net
+    port: 10722
+    uuid: 00000000-0000-4000-8000-0000000002d2
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p722", headers: {Host: "n722.r2.example.net"}}
+    udp: true
+  - name: "SG-060 Singapore 新"
+    type: trojan
+    server: n723.r3.example.net
+    port: 10723
+    password: "tjpw723"
+    sni: n723.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-060 United States Los Angeles 美"
+    type: snell
+    server: n724.r4.example.net
+    port: 10724
+    psk: "snell724"
+    version: 3
+  - name: "UK-060 United Kingdom London 英"
+    type: http
+    server: n725.r5.example.net
+    port: 10725
+    username: "hu725"
+    password: "hp725"
+  - name: "DE-060 Germany Frankfurt 德"
+    type: socks5
+    server: n726.r6.example.net
+    port: 10726
+    username: "su726"
+    password: "sp726"
+    udp: true
+  - name: "KR-060 Korea Seoul 韩"
+    type: wireguard
+    server: n727.r7.example.net
+    port: 10727
+    ip: 10.2.227.2
+    public-key: "pub000727=="
+    private-key: "priv000727=="
+    mtu: 1420
+    udp: true
+  - name: "FR-060 France Paris 法"
+    type: hysteria2
+    server: n728.r8.example.net
+    port: 10728
+    password: "hy2pw728"
+    sni: n728.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-060 Australia Sydney 澳"
+    type: anytls
+    server: n729.r9.example.net
+    port: 10729
+    password: "anypw729"
+    sni: n729.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-060 Canada Toronto 加"
+    type: ss
+    server: n730.r10.example.net
+    port: 10730
+    cipher: aes-128-gcm
+    password: "sspw730"
+    udp: true
+  - name: "NL-060 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n731.r11.example.net
+    port: 10731
+    cipher: aes-256-cfb
+    password: "ssrpw731"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-061 Hong Kong 港"
+    type: vmess
+    server: n732.r0.example.net
+    port: 10732
+    uuid: 00000000-0000-4000-8000-0000000002dc
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p732", headers: {Host: "n732.r0.example.net"}}
+    udp: true
+  - name: "TW-061 Taiwan 台"
+    type: trojan
+    server: n733.r1.example.net
+    port: 10733
+    password: "tjpw733"
+    sni: n733.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-061 Japan Tokyo 日"
+    type: snell
+    server: n734.r2.example.net
+    port: 10734
+    psk: "snell734"
+    version: 3
+  - name: "SG-061 Singapore 新"
+    type: http
+    server: n735.r3.example.net
+    port: 10735
+    username: "hu735"
+    password: "hp735"
+  - name: "US-061 United States Los Angeles 美"
+    type: socks5
+    server: n736.r4.example.net
+    port: 10736
+    username: "su736"
+    password: "sp736"
+    udp: true
+  - name: "UK-061 United Kingdom London 英"
+    type: wireguard
+    server: n737.r5.example.net
+    port: 10737
+    ip: 10.2.237.2
+    public-key: "pub000737=="
+    private-key: "priv000737=="
+    mtu: 1420
+    udp: true
+  - name: "DE-061 Germany Frankfurt 德"
+    type: hysteria2
+    server: n738.r6.example.net
+    port: 10738
+    password: "hy2pw738"
+    sni: n738.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-061 Korea Seoul 韩"
+    type: anytls
+    server: n739.r7.example.net
+    port: 10739
+    password: "anypw739"
+    sni: n739.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-061 France Paris 法"
+    type: ss
+    server: n740.r8.example.net
+    port: 10740
+    cipher: chacha20-ietf-poly1305
+    password: "sspw740"
+    udp: true
+  - name: "AU-061 Australia Sydney 澳"
+    type: ssr
+    server: n741.r9.example.net
+    port: 10741
+    cipher: aes-256-cfb
+    password: "ssrpw741"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "🇭🇰 CA Node, 371=A"
+    type: vmess
+    server: n742.r10.example.net
+    port: 10742
+    uuid: 00000000-0000-4000-8000-0000000002e6
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p742", headers: {Host: "n742.r10.example.net"}}
+    udp: true
+  - name: "NL-061 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n743.r11.example.net
+    port: 10743
+    password: "tjpw743"
+    sni: n743.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-062 Hong Kong 港"
+    type: snell
+    server: n744.r0.example.net
+    port: 10744
+    psk: "snell744"
+    version: 3
+  - name: "TW-062 Taiwan 台"
+    type: http
+    server: n745.r1.example.net
+    port: 10745
+    username: "hu745"
+    password: "hp745"
+  - name: "JP-062 Japan Tokyo 日"
+    type: socks5
+    server: n746.r2.example.net
+    port: 10746
+    username: "su746"
+    password: "sp746"
+    udp: true
+  - name: "SG-062 Singapore 新"
+    type: wireguard
+    server: n747.r3.example.net
+    port: 10747
+    ip: 10.2.247.2
+    public-key: "pub000747=="
+    private-key: "priv000747=="
+    mtu: 1420
+    udp: true
+  - name: "US-062 United States Los Angeles 美"
+    type: hysteria2
+    server: n748.r4.example.net
+    port: 10748
+    password: "hy2pw748"
+    sni: n748.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-062 United Kingdom London 英"
+    type: anytls
+    server: n749.r5.example.net
+    port: 10749
+    password: "anypw749"
+    sni: n749.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-062 Germany Frankfurt 德"
+    type: ss
+    server: n750.r6.example.net
+    port: 10750
+    cipher: aes-256-gcm
+    password: "sspw750"
+    udp: true
+  - name: "KR-062 Korea Seoul 韩"
+    type: ssr
+    server: n751.r7.example.net
+    port: 10751
+    cipher: aes-256-cfb
+    password: "ssrpw751"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-062 France Paris 法"
+    type: vmess
+    server: n752.r8.example.net
+    port: 10752
+    uuid: 00000000-0000-4000-8000-0000000002f0
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p752", headers: {Host: "n752.r8.example.net"}}
+    udp: true
+  - name: "AU-062 Australia Sydney 澳"
+    type: trojan
+    server: n753.r9.example.net
+    port: 10753
+    password: "tjpw753"
+    sni: n753.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-062 Canada Toronto 加"
+    type: snell
+    server: n754.r10.example.net
+    port: 10754
+    psk: "snell754"
+    version: 3
+  - name: "NL-062 Netherlands Amsterdam 荷"
+    type: http
+    server: n755.r11.example.net
+    port: 10755
+    username: "hu755"
+    password: "hp755"
+  - name: "HK-063 Hong Kong 港"
+    type: socks5
+    server: n756.r0.example.net
+    port: 10756
+    username: "su756"
+    password: "sp756"
+    udp: true
+  - name: "TW-063 Taiwan 台"
+    type: wireguard
+    server: n757.r1.example.net
+    port: 10757
+    ip: 10.3.7.2
+    public-key: "pub000757=="
+    private-key: "priv000757=="
+    mtu: 1420
+    udp: true
+  - name: "JP-063 Japan Tokyo 日"
+    type: hysteria2
+    server: n758.r2.example.net
+    port: 10758
+    password: "hy2pw758"
+    sni: n758.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-063 Singapore 新"
+    type: anytls
+    server: n759.r3.example.net
+    port: 10759
+    password: "anypw759"
+    sni: n759.r3.example.net
+    skip-cert-verify: true
+  - name: "US-063 United States Los Angeles 美"
+    type: ss
+    server: n760.r4.example.net
+    port: 10760
+    cipher: aes-128-gcm
+    password: "sspw760"
+    udp: true
+  - name: "UK-063 United Kingdom London 英"
+    type: ssr
+    server: n761.r5.example.net
+    port: 10761
+    cipher: aes-256-cfb
+    password: "ssrpw761"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-063 Germany Frankfurt 德"
+    type: vmess
+    server: n762.r6.example.net
+    port: 10762
+    uuid: 00000000-0000-4000-8000-0000000002fa
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p762", headers: {Host: "n762.r6.example.net"}}
+    udp: true
+  - name: "KR-063 Korea Seoul 韩"
+    type: trojan
+    server: n763.r7.example.net
+    port: 10763
+    password: "tjpw763"
+    sni: n763.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-063 France Paris 法"
+    type: snell
+    server: n764.r8.example.net
+    port: 10764
+    psk: "snell764"
+    version: 3
+  - name: "AU-063 Australia Sydney 澳"
+    type: http
+    server: n765.r9.example.net
+    port: 10765
+    username: "hu765"
+    password: "hp765"
+  - name: "CA-063 Canada Toronto 加"
+    type: socks5
+    server: n766.r10.example.net
+    port: 10766
+    username: "su766"
+    password: "sp766"
+    udp: true
+  - name: "NL-063 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n767.r11.example.net
+    port: 10767
+    ip: 10.3.17.2
+    public-key: "pub000767=="
+    private-key: "priv000767=="
+    mtu: 1420
+    udp: true
+  - name: "HK-064 Hong Kong 港"
+    type: hysteria2
+    server: n768.r0.example.net
+    port: 10768
+    password: "hy2pw768"
+    sni: n768.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-064 Taiwan 台"
+    type: anytls
+    server: n769.r1.example.net
+    port: 10769
+    password: "anypw769"
+    sni: n769.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-064 Japan Tokyo 日"
+    type: ss
+    server: n770.r2.example.net
+    port: 10770
+    cipher: chacha20-ietf-poly1305
+    password: "sspw770"
+    udp: true
+  - name: "SG-064 Singapore 新"
+    type: ssr
+    server: n771.r3.example.net
+    port: 10771
+    cipher: aes-256-cfb
+    password: "ssrpw771"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-064 United States Los Angeles 美"
+    type: vmess
+    server: n772.r4.example.net
+    port: 10772
+    uuid: 00000000-0000-4000-8000-000000000304
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p772", headers: {Host: "n772.r4.example.net"}}
+    udp: true
+  - name: "UK-064 United Kingdom London 英"
+    type: trojan
+    server: n773.r5.example.net
+    port: 10773
+    password: "tjpw773"
+    sni: n773.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-064 Germany Frankfurt 德"
+    type: snell
+    server: n774.r6.example.net
+    port: 10774
+    psk: "snell774"
+    version: 3
+  - name: "KR-064 Korea Seoul 韩"
+    type: http
+    server: n775.r7.example.net
+    port: 10775
+    username: "hu775"
+    password: "hp775"
+  - name: "到期:2030-01-01 FR-064 France Paris 法"
+    type: socks5
+    server: n776.r8.example.net
+    port: 10776
+    username: "su776"
+    password: "sp776"
+    udp: true
+  - name: "AU-064 Australia Sydney 澳"
+    type: wireguard
+    server: n777.r9.example.net
+    port: 10777
+    ip: 10.3.27.2
+    public-key: "pub000777=="
+    private-key: "priv000777=="
+    mtu: 1420
+    udp: true
+  - name: "CA-064 Canada Toronto 加"
+    type: hysteria2
+    server: n778.r10.example.net
+    port: 10778
+    password: "hy2pw778"
+    sni: n778.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-064 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n779.r11.example.net
+    port: 10779
+    password: "anypw779"
+    sni: n779.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-065 Hong Kong 港"
+    type: ss
+    server: n780.r0.example.net
+    port: 10780
+    cipher: aes-256-gcm
+    password: "sspw780"
+    udp: true
+  - name: "TW-065 Taiwan 台"
+    type: ssr
+    server: n781.r1.example.net
+    port: 10781
+    cipher: aes-256-cfb
+    password: "ssrpw781"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-065 Japan Tokyo 日"
+    type: vmess
+    server: n782.r2.example.net
+    port: 10782
+    uuid: 00000000-0000-4000-8000-00000000030e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p782", headers: {Host: "n782.r2.example.net"}}
+    udp: true
+  - name: "SG-065 Singapore 新"
+    type: trojan
+    server: n783.r3.example.net
+    port: 10783
+    password: "tjpw783"
+    sni: n783.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-065 United States Los Angeles 美"
+    type: snell
+    server: n784.r4.example.net
+    port: 10784
+    psk: "snell784"
+    version: 3
+  - name: "UK-065 United Kingdom London 英"
+    type: http
+    server: n785.r5.example.net
+    port: 10785
+    username: "hu785"
+    password: "hp785"
+  - name: "DE-065 Germany Frankfurt 德"
+    type: socks5
+    server: n786.r6.example.net
+    port: 10786
+    username: "su786"
+    password: "sp786"
+    udp: true
+  - name: "KR-065 Korea Seoul 韩"
+    type: wireguard
+    server: n787.r7.example.net
+    port: 10787
+    ip: 10.3.37.2
+    public-key: "pub000787=="
+    private-key: "priv000787=="
+    mtu: 1420
+    udp: true
+  - name: "FR-065 France Paris 法"
+    type: hysteria2
+    server: n788.r8.example.net
+    port: 10788
+    password: "hy2pw788"
+    sni: n788.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-065 Australia Sydney 澳"
+    type: anytls
+    server: n789.r9.example.net
+    port: 10789
+    password: "anypw789"
+    sni: n789.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-065 Canada Toronto 加"
+    type: ss
+    server: n790.r10.example.net
+    port: 10790
+    cipher: aes-128-gcm
+    password: "sspw790"
+    udp: true
+  - name: "NL-065 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n791.r11.example.net
+    port: 10791
+    cipher: aes-256-cfb
+    password: "ssrpw791"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-066 Hong Kong 港"
+    type: vmess
+    server: n792.r0.example.net
+    port: 10792
+    uuid: 00000000-0000-4000-8000-000000000318
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p792", headers: {Host: "n792.r0.example.net"}}
+    udp: true
+  - name: "TW-066 Taiwan 台"
+    type: trojan
+    server: n793.r1.example.net
+    port: 10793
+    password: "tjpw793"
+    sni: n793.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-066 Japan Tokyo 日"
+    type: snell
+    server: n794.r2.example.net
+    port: 10794
+    psk: "snell794"
+    version: 3
+  - name: "🇭🇰 SG Node, 397=A"
+    type: http
+    server: n795.r3.example.net
+    port: 10795
+    username: "hu795"
+    password: "hp795"
+  - name: "US-066 United States Los Angeles 美"
+    type: socks5
+    server: n796.r4.example.net
+    port: 10796
+    username: "su796"
+    password: "sp796"
+    udp: true
+  - name: "UK-066 United Kingdom London 英"
+    type: wireguard
+    server: n797.r5.example.net
+    port: 10797
+    ip: 10.3.47.2
+    public-key: "pub000797=="
+    private-key: "priv000797=="
+    mtu: 1420
+    udp: true
+  - name: "DE-066 Germany Frankfurt 德"
+    type: hysteria2
+    server: n798.r6.example.net
+    port: 10798
+    password: "hy2pw798"
+    sni: n798.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-066 Korea Seoul 韩"
+    type: anytls
+    server: n799.r7.example.net
+    port: 10799
+    password: "anypw799"
+    sni: n799.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-066 France Paris 法"
+    type: ss
+    server: n800.r8.example.net
+    port: 10800
+    cipher: chacha20-ietf-poly1305
+    password: "sspw800"
+    udp: true
+  - name: "剩余流量:50GB AU-066 Australia Sydney 澳"
+    type: ssr
+    server: n801.r9.example.net
+    port: 10801
+    cipher: aes-256-cfb
+    password: "ssrpw801"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-066 Canada Toronto 加"
+    type: vmess
+    server: n802.r10.example.net
+    port: 10802
+    uuid: 00000000-0000-4000-8000-000000000322
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p802", headers: {Host: "n802.r10.example.net"}}
+    udp: true
+  - name: "NL-066 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n803.r11.example.net
+    port: 10803
+    password: "tjpw803"
+    sni: n803.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-067 Hong Kong 港"
+    type: snell
+    server: n804.r0.example.net
+    port: 10804
+    psk: "snell804"
+    version: 3
+  - name: "TW-067 Taiwan 台"
+    type: http
+    server: n805.r1.example.net
+    port: 10805
+    username: "hu805"
+    password: "hp805"
+  - name: "JP-067 Japan Tokyo 日"
+    type: socks5
+    server: n806.r2.example.net
+    port: 10806
+    username: "su806"
+    password: "sp806"
+    udp: true
+  - name: "SG-067 Singapore 新"
+    type: wireguard
+    server: n807.r3.example.net
+    port: 10807
+    ip: 10.3.57.2
+    public-key: "pub000807=="
+    private-key: "priv000807=="
+    mtu: 1420
+    udp: true
+  - name: "US-067 United States Los Angeles 美"
+    type: hysteria2
+    server: n808.r4.example.net
+    port: 10808
+    password: "hy2pw808"
+    sni: n808.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-067 United Kingdom London 英"
+    type: anytls
+    server: n809.r5.example.net
+    port: 10809
+    password: "anypw809"
+    sni: n809.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-067 Germany Frankfurt 德"
+    type: ss
+    server: n810.r6.example.net
+    port: 10810
+    cipher: aes-256-gcm
+    password: "sspw810"
+    udp: true
+  - name: "KR-067 Korea Seoul 韩"
+    type: ssr
+    server: n811.r7.example.net
+    port: 10811
+    cipher: aes-256-cfb
+    password: "ssrpw811"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-067 France Paris 法"
+    type: vmess
+    server: n812.r8.example.net
+    port: 10812
+    uuid: 00000000-0000-4000-8000-00000000032c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p812", headers: {Host: "n812.r8.example.net"}}
+    udp: true
+  - name: "AU-067 Australia Sydney 澳"
+    type: trojan
+    server: n813.r9.example.net
+    port: 10813
+    password: "tjpw813"
+    sni: n813.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-067 Canada Toronto 加"
+    type: snell
+    server: n814.r10.example.net
+    port: 10814
+    psk: "snell814"
+    version: 3
+  - name: "NL-067 Netherlands Amsterdam 荷"
+    type: http
+    server: n815.r11.example.net
+    port: 10815
+    username: "hu815"
+    password: "hp815"
+  - name: "HK-068 Hong Kong 港"
+    type: socks5
+    server: n816.r0.example.net
+    port: 10816
+    username: "su816"
+    password: "sp816"
+    udp: true
+  - name: "TW-068 Taiwan 台"
+    type: wireguard
+    server: n817.r1.example.net
+    port: 10817
+    ip: 10.3.67.2
+    public-key: "pub000817=="
+    private-key: "priv000817=="
+    mtu: 1420
+    udp: true
+  - name: "JP-068 Japan Tokyo 日"
+    type: hysteria2
+    server: n818.r2.example.net
+    port: 10818
+    password: "hy2pw818"
+    sni: n818.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-068 Singapore 新"
+    type: anytls
+    server: n819.r3.example.net
+    port: 10819
+    password: "anypw819"
+    sni: n819.r3.example.net
+    skip-cert-verify: true
+  - name: "US-068 United States Los Angeles 美"
+    type: ss
+    server: n820.r4.example.net
+    port: 10820
+    cipher: aes-128-gcm
+    password: "sspw820"
+    udp: true
+  - name: "UK-068 United Kingdom London 英"
+    type: ssr
+    server: n821.r5.example.net
+    port: 10821
+    cipher: aes-256-cfb
+    password: "ssrpw821"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-068 Germany Frankfurt 德"
+    type: vmess
+    server: n822.r6.example.net
+    port: 10822
+    uuid: 00000000-0000-4000-8000-000000000336
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p822", headers: {Host: "n822.r6.example.net"}}
+    udp: true
+  - name: "KR-068 Korea Seoul 韩"
+    type: trojan
+    server: n823.r7.example.net
+    port: 10823
+    password: "tjpw823"
+    sni: n823.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-068 France Paris 法"
+    type: snell
+    server: n824.r8.example.net
+    port: 10824
+    psk: "snell824"
+    version: 3
+  - name: "AU-068 Australia Sydney 澳"
+    type: http
+    server: n825.r9.example.net
+    port: 10825
+    username: "hu825"
+    password: "hp825"
+  - name: "CA-068 Canada Toronto 加"
+    type: socks5
+    server: n826.r10.example.net
+    port: 10826
+    username: "su826"
+    password: "sp826"
+    udp: true
+  - name: "NL-068 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n827.r11.example.net
+    port: 10827
+    ip: 10.3.77.2
+    public-key: "pub000827=="
+    private-key: "priv000827=="
+    mtu: 1420
+    udp: true
+  - name: "HK-069 Hong Kong 港"
+    type: hysteria2
+    server: n828.r0.example.net
+    port: 10828
+    password: "hy2pw828"
+    sni: n828.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-069 Taiwan 台"
+    type: anytls
+    server: n829.r1.example.net
+    port: 10829
+    password: "anypw829"
+    sni: n829.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-069 Japan Tokyo 日"
+    type: ss
+    server: n830.r2.example.net
+    port: 10830
+    cipher: chacha20-ietf-poly1305
+    password: "sspw830"
+    udp: true
+  - name: "SG-069 Singapore 新"
+    type: ssr
+    server: n831.r3.example.net
+    port: 10831
+    cipher: aes-256-cfb
+    password: "ssrpw831"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-069 United States Los Angeles 美"
+    type: vmess
+    server: n832.r4.example.net
+    port: 10832
+    uuid: 00000000-0000-4000-8000-000000000340
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p832", headers: {Host: "n832.r4.example.net"}}
+    udp: true
+  - name: "UK-069 United Kingdom London 英"
+    type: trojan
+    server: n833.r5.example.net
+    port: 10833
+    password: "tjpw833"
+    sni: n833.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-069 Germany Frankfurt 德"
+    type: snell
+    server: n834.r6.example.net
+    port: 10834
+    psk: "snell834"
+    version: 3
+  - name: "KR-069 Korea Seoul 韩"
+    type: http
+    server: n835.r7.example.net
+    port: 10835
+    username: "hu835"
+    password: "hp835"
+  - name: "FR-069 France Paris 法"
+    type: socks5
+    server: n836.r8.example.net
+    port: 10836
+    username: "su836"
+    password: "sp836"
+    udp: true
+  - name: "AU-069 Australia Sydney 澳"
+    type: wireguard
+    server: n837.r9.example.net
+    port: 10837
+    ip: 10.3.87.2
+    public-key: "pub000837=="
+    private-key: "priv000837=="
+    mtu: 1420
+    udp: true
+  - name: "CA-069 Canada Toronto 加"
+    type: hysteria2
+    server: n838.r10.example.net
+    port: 10838
+    password: "hy2pw838"
+    sni: n838.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-069 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n839.r11.example.net
+    port: 10839
+    password: "anypw839"
+    sni: n839.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-070 Hong Kong 港"
+    type: ss
+    server: n840.r0.example.net
+    port: 10840
+    cipher: aes-256-gcm
+    password: "sspw840"
+    udp: true
+  - name: "TW-070 Taiwan 台"
+    type: ssr
+    server: n841.r1.example.net
+    port: 10841
+    cipher: aes-256-cfb
+    password: "ssrpw841"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-070 Japan Tokyo 日"
+    type: vmess
+    server: n842.r2.example.net
+    port: 10842
+    uuid: 00000000-0000-4000-8000-00000000034a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p842", headers: {Host: "n842.r2.example.net"}}
+    udp: true
+  - name: "SG-070 Singapore 新"
+    type: trojan
+    server: n843.r3.example.net
+    port: 10843
+    password: "tjpw843"
+    sni: n843.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-070 United States Los Angeles 美"
+    type: snell
+    server: n844.r4.example.net
+    port: 10844
+    psk: "snell844"
+    version: 3
+  - name: "UK-070 United Kingdom London 英"
+    type: http
+    server: n845.r5.example.net
+    port: 10845
+    username: "hu845"
+    password: "hp845"
+  - name: "DE-070 Germany Frankfurt 德"
+    type: socks5
+    server: n846.r6.example.net
+    port: 10846
+    username: "su846"
+    password: "sp846"
+    udp: true
+  - name: "KR-070 Korea Seoul 韩"
+    type: wireguard
+    server: n847.r7.example.net
+    port: 10847
+    ip: 10.3.97.2
+    public-key: "pub000847=="
+    private-key: "priv000847=="
+    mtu: 1420
+    udp: true
+  - name: "🇭🇰 FR Node, 424=A"
+    type: hysteria2
+    server: n848.r8.example.net
+    port: 10848
+    password: "hy2pw848"
+    sni: n848.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-070 Australia Sydney 澳"
+    type: anytls
+    server: n849.r9.example.net
+    port: 10849
+    password: "anypw849"
+    sni: n849.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-070 Canada Toronto 加"
+    type: ss
+    server: n850.r10.example.net
+    port: 10850
+    cipher: aes-128-gcm
+    password: "sspw850"
+    udp: true
+  - name: "NL-070 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n851.r11.example.net
+    port: 10851
+    cipher: aes-256-cfb
+    password: "ssrpw851"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-071 Hong Kong 港"
+    type: vmess
+    server: n852.r0.example.net
+    port: 10852
+    uuid: 00000000-0000-4000-8000-000000000354
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p852", headers: {Host: "n852.r0.example.net"}}
+    udp: true
+  - name: "TW-071 Taiwan 台"
+    type: trojan
+    server: n853.r1.example.net
+    port: 10853
+    password: "tjpw853"
+    sni: n853.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-071 Japan Tokyo 日"
+    type: snell
+    server: n854.r2.example.net
+    port: 10854
+    psk: "snell854"
+    version: 3
+  - name: "SG-071 Singapore 新"
+    type: http
+    server: n855.r3.example.net
+    port: 10855
+    username: "hu855"
+    password: "hp855"
+  - name: "US-071 United States Los Angeles 美"
+    type: socks5
+    server: n856.r4.example.net
+    port: 10856
+    username: "su856"
+    password: "sp856"
+    udp: true
+  - name: "UK-071 United Kingdom London 英"
+    type: wireguard
+    server: n857.r5.example.net
+    port: 10857
+    ip: 10.3.107.2
+    public-key: "pub000857=="
+    private-key: "priv000857=="
+    mtu: 1420
+    udp: true
+  - name: "DE-071 Germany Frankfurt 德"
+    type: hysteria2
+    server: n858.r6.example.net
+    port: 10858
+    password: "hy2pw858"
+    sni: n858.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-071 Korea Seoul 韩"
+    type: anytls
+    server: n859.r7.example.net
+    port: 10859
+    password: "anypw859"
+    sni: n859.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-071 France Paris 法"
+    type: ss
+    server: n860.r8.example.net
+    port: 10860
+    cipher: chacha20-ietf-poly1305
+    password: "sspw860"
+    udp: true
+  - name: "AU-071 Australia Sydney 澳"
+    type: ssr
+    server: n861.r9.example.net
+    port: 10861
+    cipher: aes-256-cfb
+    password: "ssrpw861"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-071 Canada Toronto 加"
+    type: vmess
+    server: n862.r10.example.net
+    port: 10862
+    uuid: 00000000-0000-4000-8000-00000000035e
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p862", headers: {Host: "n862.r10.example.net"}}
+    udp: true
+  - name: "NL-071 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n863.r11.example.net
+    port: 10863
+    password: "tjpw863"
+    sni: n863.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-072 Hong Kong 港"
+    type: snell
+    server: n864.r0.example.net
+    port: 10864
+    psk: "snell864"
+    version: 3
+  - name: "TW-072 Taiwan 台"
+    type: http
+    server: n865.r1.example.net
+    port: 10865
+    username: "hu865"
+    password: "hp865"
+  - name: "JP-072 Japan Tokyo 日"
+    type: socks5
+    server: n866.r2.example.net
+    port: 10866
+    username: "su866"
+    password: "sp866"
+    udp: true
+  - name: "SG-072 Singapore 新"
+    type: wireguard
+    server: n867.r3.example.net
+    port: 10867
+    ip: 10.3.117.2
+    public-key: "pub000867=="
+    private-key: "priv000867=="
+    mtu: 1420
+    udp: true
+  - name: "US-072 United States Los Angeles 美"
+    type: hysteria2
+    server: n868.r4.example.net
+    port: 10868
+    password: "hy2pw868"
+    sni: n868.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-072 United Kingdom London 英"
+    type: anytls
+    server: n869.r5.example.net
+    port: 10869
+    password: "anypw869"
+    sni: n869.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-072 Germany Frankfurt 德"
+    type: ss
+    server: n870.r6.example.net
+    port: 10870
+    cipher: aes-256-gcm
+    password: "sspw870"
+    udp: true
+  - name: "KR-072 Korea Seoul 韩"
+    type: ssr
+    server: n871.r7.example.net
+    port: 10871
+    cipher: aes-256-cfb
+    password: "ssrpw871"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-072 France Paris 法"
+    type: vmess
+    server: n872.r8.example.net
+    port: 10872
+    uuid: 00000000-0000-4000-8000-000000000368
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p872", headers: {Host: "n872.r8.example.net"}}
+    udp: true
+  - name: "到期:2030-01-01 AU-072 Australia Sydney 澳"
+    type: trojan
+    server: n873.r9.example.net
+    port: 10873
+    password: "tjpw873"
+    sni: n873.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-072 Canada Toronto 加"
+    type: snell
+    server: n874.r10.example.net
+    port: 10874
+    psk: "snell874"
+    version: 3
+  - name: "NL-072 Netherlands Amsterdam 荷"
+    type: http
+    server: n875.r11.example.net
+    port: 10875
+    username: "hu875"
+    password: "hp875"
+  - name: "HK-073 Hong Kong 港"
+    type: socks5
+    server: n876.r0.example.net
+    port: 10876
+    username: "su876"
+    password: "sp876"
+    udp: true
+  - name: "TW-073 Taiwan 台"
+    type: wireguard
+    server: n877.r1.example.net
+    port: 10877
+    ip: 10.3.127.2
+    public-key: "pub000877=="
+    private-key: "priv000877=="
+    mtu: 1420
+    udp: true
+  - name: "JP-073 Japan Tokyo 日"
+    type: hysteria2
+    server: n878.r2.example.net
+    port: 10878
+    password: "hy2pw878"
+    sni: n878.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-073 Singapore 新"
+    type: anytls
+    server: n879.r3.example.net
+    port: 10879
+    password: "anypw879"
+    sni: n879.r3.example.net
+    skip-cert-verify: true
+  - name: "US-073 United States Los Angeles 美"
+    type: ss
+    server: n880.r4.example.net
+    port: 10880
+    cipher: aes-128-gcm
+    password: "sspw880"
+    udp: true
+  - name: "UK-073 United Kingdom London 英"
+    type: ssr
+    server: n881.r5.example.net
+    port: 10881
+    cipher: aes-256-cfb
+    password: "ssrpw881"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-073 Germany Frankfurt 德"
+    type: vmess
+    server: n882.r6.example.net
+    port: 10882
+    uuid: 00000000-0000-4000-8000-000000000372
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p882", headers: {Host: "n882.r6.example.net"}}
+    udp: true
+  - name: "KR-073 Korea Seoul 韩"
+    type: trojan
+    server: n883.r7.example.net
+    port: 10883
+    password: "tjpw883"
+    sni: n883.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-073 France Paris 法"
+    type: snell
+    server: n884.r8.example.net
+    port: 10884
+    psk: "snell884"
+    version: 3
+  - name: "AU-073 Australia Sydney 澳"
+    type: http
+    server: n885.r9.example.net
+    port: 10885
+    username: "hu885"
+    password: "hp885"
+  - name: "CA-073 Canada Toronto 加"
+    type: socks5
+    server: n886.r10.example.net
+    port: 10886
+    username: "su886"
+    password: "sp886"
+    udp: true
+  - name: "NL-073 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n887.r11.example.net
+    port: 10887
+    ip: 10.3.137.2
+    public-key: "pub000887=="
+    private-key: "priv000887=="
+    mtu: 1420
+    udp: true
+  - name: "HK-074 Hong Kong 港"
+    type: hysteria2
+    server: n888.r0.example.net
+    port: 10888
+    password: "hy2pw888"
+    sni: n888.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-074 Taiwan 台"
+    type: anytls
+    server: n889.r1.example.net
+    port: 10889
+    password: "anypw889"
+    sni: n889.r1.example.net
+    skip-cert-verify: true
+  - name: "剩余流量:50GB JP-074 Japan Tokyo 日"
+    type: ss
+    server: n890.r2.example.net
+    port: 10890
+    cipher: chacha20-ietf-poly1305
+    password: "sspw890"
+    udp: true
+  - name: "SG-074 Singapore 新"
+    type: ssr
+    server: n891.r3.example.net
+    port: 10891
+    cipher: aes-256-cfb
+    password: "ssrpw891"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-074 United States Los Angeles 美"
+    type: vmess
+    server: n892.r4.example.net
+    port: 10892
+    uuid: 00000000-0000-4000-8000-00000000037c
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p892", headers: {Host: "n892.r4.example.net"}}
+    udp: true
+  - name: "UK-074 United Kingdom London 英"
+    type: trojan
+    server: n893.r5.example.net
+    port: 10893
+    password: "tjpw893"
+    sni: n893.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "DE-074 Germany Frankfurt 德"
+    type: snell
+    server: n894.r6.example.net
+    port: 10894
+    psk: "snell894"
+    version: 3
+  - name: "KR-074 Korea Seoul 韩"
+    type: http
+    server: n895.r7.example.net
+    port: 10895
+    username: "hu895"
+    password: "hp895"
+  - name: "FR-074 France Paris 法"
+    type: socks5
+    server: n896.r8.example.net
+    port: 10896
+    username: "su896"
+    password: "sp896"
+    udp: true
+  - name: "AU-074 Australia Sydney 澳"
+    type: wireguard
+    server: n897.r9.example.net
+    port: 10897
+    ip: 10.3.147.2
+    public-key: "pub000897=="
+    private-key: "priv000897=="
+    mtu: 1420
+    udp: true
+  - name: "CA-074 Canada Toronto 加"
+    type: hysteria2
+    server: n898.r10.example.net
+    port: 10898
+    password: "hy2pw898"
+    sni: n898.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-074 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n899.r11.example.net
+    port: 10899
+    password: "anypw899"
+    sni: n899.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-075 Hong Kong 港"
+    type: ss
+    server: n900.r0.example.net
+    port: 10900
+    cipher: aes-256-gcm
+    password: "sspw900"
+    udp: true
+  - name: "🇭🇰 TW Node, 450=A"
+    type: ssr
+    server: n901.r1.example.net
+    port: 10901
+    cipher: aes-256-cfb
+    password: "ssrpw901"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-075 Japan Tokyo 日"
+    type: vmess
+    server: n902.r2.example.net
+    port: 10902
+    uuid: 00000000-0000-4000-8000-000000000386
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p902", headers: {Host: "n902.r2.example.net"}}
+    udp: true
+  - name: "SG-075 Singapore 新"
+    type: trojan
+    server: n903.r3.example.net
+    port: 10903
+    password: "tjpw903"
+    sni: n903.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-075 United States Los Angeles 美"
+    type: snell
+    server: n904.r4.example.net
+    port: 10904
+    psk: "snell904"
+    version: 3
+  - name: "UK-075 United Kingdom London 英"
+    type: http
+    server: n905.r5.example.net
+    port: 10905
+    username: "hu905"
+    password: "hp905"
+  - name: "DE-075 Germany Frankfurt 德"
+    type: socks5
+    server: n906.r6.example.net
+    port: 10906
+    username: "su906"
+    password: "sp906"
+    udp: true
+  - name: "KR-075 Korea Seoul 韩"
+    type: wireguard
+    server: n907.r7.example.net
+    port: 10907
+    ip: 10.3.157.2
+    public-key: "pub000907=="
+    private-key: "priv000907=="
+    mtu: 1420
+    udp: true
+  - name: "FR-075 France Paris 法"
+    type: hysteria2
+    server: n908.r8.example.net
+    port: 10908
+    password: "hy2pw908"
+    sni: n908.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-075 Australia Sydney 澳"
+    type: anytls
+    server: n909.r9.example.net
+    port: 10909
+    password: "anypw909"
+    sni: n909.r9.example.net
+    skip-cert-verify: true
+  - name: "CA-075 Canada Toronto 加"
+    type: ss
+    server: n910.r10.example.net
+    port: 10910
+    cipher: aes-128-gcm
+    password: "sspw910"
+    udp: true
+  - name: "NL-075 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n911.r11.example.net
+    port: 10911
+    cipher: aes-256-cfb
+    password: "ssrpw911"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-076 Hong Kong 港"
+    type: vmess
+    server: n912.r0.example.net
+    port: 10912
+    uuid: 00000000-0000-4000-8000-000000000390
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p912", headers: {Host: "n912.r0.example.net"}}
+    udp: true
+  - name: "TW-076 Taiwan 台"
+    type: trojan
+    server: n913.r1.example.net
+    port: 10913
+    password: "tjpw913"
+    sni: n913.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-076 Japan Tokyo 日"
+    type: snell
+    server: n914.r2.example.net
+    port: 10914
+    psk: "snell914"
+    version: 3
+  - name: "SG-076 Singapore 新"
+    type: http
+    server: n915.r3.example.net
+    port: 10915
+    username: "hu915"
+    password: "hp915"
+  - name: "US-076 United States Los Angeles 美"
+    type: socks5
+    server: n916.r4.example.net
+    port: 10916
+    username: "su916"
+    password: "sp916"
+    udp: true
+  - name: "UK-076 United Kingdom London 英"
+    type: wireguard
+    server: n917.r5.example.net
+    port: 10917
+    ip: 10.3.167.2
+    public-key: "pub000917=="
+    private-key: "priv000917=="
+    mtu: 1420
+    udp: true
+  - name: "DE-076 Germany Frankfurt 德"
+    type: hysteria2
+    server: n918.r6.example.net
+    port: 10918
+    password: "hy2pw918"
+    sni: n918.r6.example.net
+    skip-cert-verify: true
+  - name: "KR-076 Korea Seoul 韩"
+    type: anytls
+    server: n919.r7.example.net
+    port: 10919
+    password: "anypw919"
+    sni: n919.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-076 France Paris 法"
+    type: ss
+    server: n920.r8.example.net
+    port: 10920
+    cipher: chacha20-ietf-poly1305
+    password: "sspw920"
+    udp: true
+  - name: "AU-076 Australia Sydney 澳"
+    type: ssr
+    server: n921.r9.example.net
+    port: 10921
+    cipher: aes-256-cfb
+    password: "ssrpw921"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-076 Canada Toronto 加"
+    type: vmess
+    server: n922.r10.example.net
+    port: 10922
+    uuid: 00000000-0000-4000-8000-00000000039a
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p922", headers: {Host: "n922.r10.example.net"}}
+    udp: true
+  - name: "NL-076 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n923.r11.example.net
+    port: 10923
+    password: "tjpw923"
+    sni: n923.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-077 Hong Kong 港"
+    type: snell
+    server: n924.r0.example.net
+    port: 10924
+    psk: "snell924"
+    version: 3
+  - name: "TW-077 Taiwan 台"
+    type: http
+    server: n925.r1.example.net
+    port: 10925
+    username: "hu925"
+    password: "hp925"
+  - name: "JP-077 Japan Tokyo 日"
+    type: socks5
+    server: n926.r2.example.net
+    port: 10926
+    username: "su926"
+    password: "sp926"
+    udp: true
+  - name: "SG-077 Singapore 新"
+    type: wireguard
+    server: n927.r3.example.net
+    port: 10927
+    ip: 10.3.177.2
+    public-key: "pub000927=="
+    private-key: "priv000927=="
+    mtu: 1420
+    udp: true
+  - name: "US-077 United States Los Angeles 美"
+    type: hysteria2
+    server: n928.r4.example.net
+    port: 10928
+    password: "hy2pw928"
+    sni: n928.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-077 United Kingdom London 英"
+    type: anytls
+    server: n929.r5.example.net
+    port: 10929
+    password: "anypw929"
+    sni: n929.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-077 Germany Frankfurt 德"
+    type: ss
+    server: n930.r6.example.net
+    port: 10930
+    cipher: aes-256-gcm
+    password: "sspw930"
+    udp: true
+  - name: "KR-077 Korea Seoul 韩"
+    type: ssr
+    server: n931.r7.example.net
+    port: 10931
+    cipher: aes-256-cfb
+    password: "ssrpw931"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-077 France Paris 法"
+    type: vmess
+    server: n932.r8.example.net
+    port: 10932
+    uuid: 00000000-0000-4000-8000-0000000003a4
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p932", headers: {Host: "n932.r8.example.net"}}
+    udp: true
+  - name: "AU-077 Australia Sydney 澳"
+    type: trojan
+    server: n933.r9.example.net
+    port: 10933
+    password: "tjpw933"
+    sni: n933.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-077 Canada Toronto 加"
+    type: snell
+    server: n934.r10.example.net
+    port: 10934
+    psk: "snell934"
+    version: 3
+  - name: "NL-077 Netherlands Amsterdam 荷"
+    type: http
+    server: n935.r11.example.net
+    port: 10935
+    username: "hu935"
+    password: "hp935"
+  - name: "HK-078 Hong Kong 港"
+    type: socks5
+    server: n936.r0.example.net
+    port: 10936
+    username: "su936"
+    password: "sp936"
+    udp: true
+  - name: "TW-078 Taiwan 台"
+    type: wireguard
+    server: n937.r1.example.net
+    port: 10937
+    ip: 10.3.187.2
+    public-key: "pub000937=="
+    private-key: "priv000937=="
+    mtu: 1420
+    udp: true
+  - name: "JP-078 Japan Tokyo 日"
+    type: hysteria2
+    server: n938.r2.example.net
+    port: 10938
+    password: "hy2pw938"
+    sni: n938.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-078 Singapore 新"
+    type: anytls
+    server: n939.r3.example.net
+    port: 10939
+    password: "anypw939"
+    sni: n939.r3.example.net
+    skip-cert-verify: true
+  - name: "US-078 United States Los Angeles 美"
+    type: ss
+    server: n940.r4.example.net
+    port: 10940
+    cipher: aes-128-gcm
+    password: "sspw940"
+    udp: true
+  - name: "UK-078 United Kingdom London 英"
+    type: ssr
+    server: n941.r5.example.net
+    port: 10941
+    cipher: aes-256-cfb
+    password: "ssrpw941"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "DE-078 Germany Frankfurt 德"
+    type: vmess
+    server: n942.r6.example.net
+    port: 10942
+    uuid: 00000000-0000-4000-8000-0000000003ae
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p942", headers: {Host: "n942.r6.example.net"}}
+    udp: true
+  - name: "KR-078 Korea Seoul 韩"
+    type: trojan
+    server: n943.r7.example.net
+    port: 10943
+    password: "tjpw943"
+    sni: n943.r7.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "FR-078 France Paris 法"
+    type: snell
+    server: n944.r8.example.net
+    port: 10944
+    psk: "snell944"
+    version: 3
+  - name: "AU-078 Australia Sydney 澳"
+    type: http
+    server: n945.r9.example.net
+    port: 10945
+    username: "hu945"
+    password: "hp945"
+  - name: "CA-078 Canada Toronto 加"
+    type: socks5
+    server: n946.r10.example.net
+    port: 10946
+    username: "su946"
+    password: "sp946"
+    udp: true
+  - name: "NL-078 Netherlands Amsterdam 荷"
+    type: wireguard
+    server: n947.r11.example.net
+    port: 10947
+    ip: 10.3.197.2
+    public-key: "pub000947=="
+    private-key: "priv000947=="
+    mtu: 1420
+    udp: true
+  - name: "HK-079 Hong Kong 港"
+    type: hysteria2
+    server: n948.r0.example.net
+    port: 10948
+    password: "hy2pw948"
+    sni: n948.r0.example.net
+    skip-cert-verify: true
+  - name: "TW-079 Taiwan 台"
+    type: anytls
+    server: n949.r1.example.net
+    port: 10949
+    password: "anypw949"
+    sni: n949.r1.example.net
+    skip-cert-verify: true
+  - name: "JP-079 Japan Tokyo 日"
+    type: ss
+    server: n950.r2.example.net
+    port: 10950
+    cipher: chacha20-ietf-poly1305
+    password: "sspw950"
+    udp: true
+  - name: "SG-079 Singapore 新"
+    type: ssr
+    server: n951.r3.example.net
+    port: 10951
+    cipher: aes-256-cfb
+    password: "ssrpw951"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "US-079 United States Los Angeles 美"
+    type: vmess
+    server: n952.r4.example.net
+    port: 10952
+    uuid: 00000000-0000-4000-8000-0000000003b8
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p952", headers: {Host: "n952.r4.example.net"}}
+    udp: true
+  - name: "UK-079 United Kingdom London 英"
+    type: trojan
+    server: n953.r5.example.net
+    port: 10953
+    password: "tjpw953"
+    sni: n953.r5.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "🇭🇰 DE Node, 477=A"
+    type: snell
+    server: n954.r6.example.net
+    port: 10954
+    psk: "snell954"
+    version: 3
+  - name: "KR-079 Korea Seoul 韩"
+    type: http
+    server: n955.r7.example.net
+    port: 10955
+    username: "hu955"
+    password: "hp955"
+  - name: "FR-079 France Paris 法"
+    type: socks5
+    server: n956.r8.example.net
+    port: 10956
+    username: "su956"
+    password: "sp956"
+    udp: true
+  - name: "AU-079 Australia Sydney 澳"
+    type: wireguard
+    server: n957.r9.example.net
+    port: 10957
+    ip: 10.3.207.2
+    public-key: "pub000957=="
+    private-key: "priv000957=="
+    mtu: 1420
+    udp: true
+  - name: "CA-079 Canada Toronto 加"
+    type: hysteria2
+    server: n958.r10.example.net
+    port: 10958
+    password: "hy2pw958"
+    sni: n958.r10.example.net
+    skip-cert-verify: true
+  - name: "NL-079 Netherlands Amsterdam 荷"
+    type: anytls
+    server: n959.r11.example.net
+    port: 10959
+    password: "anypw959"
+    sni: n959.r11.example.net
+    skip-cert-verify: true
+  - name: "HK-080 Hong Kong 港"
+    type: ss
+    server: n960.r0.example.net
+    port: 10960
+    cipher: aes-256-gcm
+    password: "sspw960"
+    udp: true
+  - name: "TW-080 Taiwan 台"
+    type: ssr
+    server: n961.r1.example.net
+    port: 10961
+    cipher: aes-256-cfb
+    password: "ssrpw961"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "JP-080 Japan Tokyo 日"
+    type: vmess
+    server: n962.r2.example.net
+    port: 10962
+    uuid: 00000000-0000-4000-8000-0000000003c2
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p962", headers: {Host: "n962.r2.example.net"}}
+    udp: true
+  - name: "SG-080 Singapore 新"
+    type: trojan
+    server: n963.r3.example.net
+    port: 10963
+    password: "tjpw963"
+    sni: n963.r3.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "US-080 United States Los Angeles 美"
+    type: snell
+    server: n964.r4.example.net
+    port: 10964
+    psk: "snell964"
+    version: 3
+  - name: "UK-080 United Kingdom London 英"
+    type: http
+    server: n965.r5.example.net
+    port: 10965
+    username: "hu965"
+    password: "hp965"
+  - name: "DE-080 Germany Frankfurt 德"
+    type: socks5
+    server: n966.r6.example.net
+    port: 10966
+    username: "su966"
+    password: "sp966"
+    udp: true
+  - name: "KR-080 Korea Seoul 韩"
+    type: wireguard
+    server: n967.r7.example.net
+    port: 10967
+    ip: 10.3.217.2
+    public-key: "pub000967=="
+    private-key: "priv000967=="
+    mtu: 1420
+    udp: true
+  - name: "FR-080 France Paris 法"
+    type: hysteria2
+    server: n968.r8.example.net
+    port: 10968
+    password: "hy2pw968"
+    sni: n968.r8.example.net
+    skip-cert-verify: true
+  - name: "AU-080 Australia Sydney 澳"
+    type: anytls
+    server: n969.r9.example.net
+    port: 10969
+    password: "anypw969"
+    sni: n969.r9.example.net
+    skip-cert-verify: true
+  - name: "到期:2030-01-01 CA-080 Canada Toronto 加"
+    type: ss
+    server: n970.r10.example.net
+    port: 10970
+    cipher: aes-128-gcm
+    password: "sspw970"
+    udp: true
+  - name: "NL-080 Netherlands Amsterdam 荷"
+    type: ssr
+    server: n971.r11.example.net
+    port: 10971
+    cipher: aes-256-cfb
+    password: "ssrpw971"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "HK-081 Hong Kong 港"
+    type: vmess
+    server: n972.r0.example.net
+    port: 10972
+    uuid: 00000000-0000-4000-8000-0000000003cc
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p972", headers: {Host: "n972.r0.example.net"}}
+    udp: true
+  - name: "TW-081 Taiwan 台"
+    type: trojan
+    server: n973.r1.example.net
+    port: 10973
+    password: "tjpw973"
+    sni: n973.r1.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "JP-081 Japan Tokyo 日"
+    type: snell
+    server: n974.r2.example.net
+    port: 10974
+    psk: "snell974"
+    version: 3
+  - name: "SG-081 Singapore 新"
+    type: http
+    server: n975.r3.example.net
+    port: 10975
+    username: "hu975"
+    password: "hp975"
+  - name: "US-081 United States Los Angeles 美"
+    type: socks5
+    server: n976.r4.example.net
+    port: 10976
+    username: "su976"
+    password: "sp976"
+    udp: true
+  - name: "UK-081 United Kingdom London 英"
+    type: wireguard
+    server: n977.r5.example.net
+    port: 10977
+    ip: 10.3.227.2
+    public-key: "pub000977=="
+    private-key: "priv000977=="
+    mtu: 1420
+    udp: true
+  - name: "DE-081 Germany Frankfurt 德"
+    type: hysteria2
+    server: n978.r6.example.net
+    port: 10978
+    password: "hy2pw978"
+    sni: n978.r6.example.net
+    skip-cert-verify: true
+  - name: "剩余流量:50GB KR-081 Korea Seoul 韩"
+    type: anytls
+    server: n979.r7.example.net
+    port: 10979
+    password: "anypw979"
+    sni: n979.r7.example.net
+    skip-cert-verify: true
+  - name: "FR-081 France Paris 法"
+    type: ss
+    server: n980.r8.example.net
+    port: 10980
+    cipher: chacha20-ietf-poly1305
+    password: "sspw980"
+    udp: true
+  - name: "AU-081 Australia Sydney 澳"
+    type: ssr
+    server: n981.r9.example.net
+    port: 10981
+    cipher: aes-256-cfb
+    password: "ssrpw981"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "CA-081 Canada Toronto 加"
+    type: vmess
+    server: n982.r10.example.net
+    port: 10982
+    uuid: 00000000-0000-4000-8000-0000000003d6
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p982", headers: {Host: "n982.r10.example.net"}}
+    udp: true
+  - name: "NL-081 Netherlands Amsterdam 荷"
+    type: trojan
+    server: n983.r11.example.net
+    port: 10983
+    password: "tjpw983"
+    sni: n983.r11.example.net
+    skip-cert-verify: false
+    udp: true
+  - name: "HK-082 Hong Kong 港"
+    type: snell
+    server: n984.r0.example.net
+    port: 10984
+    psk: "snell984"
+    version: 3
+  - name: "TW-082 Taiwan 台"
+    type: http
+    server: n985.r1.example.net
+    port: 10985
+    username: "hu985"
+    password: "hp985"
+  - name: "JP-082 Japan Tokyo 日"
+    type: socks5
+    server: n986.r2.example.net
+    port: 10986
+    username: "su986"
+    password: "sp986"
+    udp: true
+  - name: "SG-082 Singapore 新"
+    type: wireguard
+    server: n987.r3.example.net
+    port: 10987
+    ip: 10.3.237.2
+    public-key: "pub000987=="
+    private-key: "priv000987=="
+    mtu: 1420
+    udp: true
+  - name: "US-082 United States Los Angeles 美"
+    type: hysteria2
+    server: n988.r4.example.net
+    port: 10988
+    password: "hy2pw988"
+    sni: n988.r4.example.net
+    skip-cert-verify: true
+  - name: "UK-082 United Kingdom London 英"
+    type: anytls
+    server: n989.r5.example.net
+    port: 10989
+    password: "anypw989"
+    sni: n989.r5.example.net
+    skip-cert-verify: true
+  - name: "DE-082 Germany Frankfurt 德"
+    type: ss
+    server: n990.r6.example.net
+    port: 10990
+    cipher: aes-256-gcm
+    password: "sspw990"
+    udp: true
+  - name: "KR-082 Korea Seoul 韩"
+    type: ssr
+    server: n991.r7.example.net
+    port: 10991
+    cipher: aes-256-cfb
+    password: "ssrpw991"
+    protocol: auth_aes128_md5
+    obfs: tls1.2_ticket_auth
+    obfs-param: cdn.example.net
+  - name: "FR-082 France Paris 法"
+    type: vmess
+    server: n992.r8.example.net
+    port: 10992
+    uuid: 00000000-0000-4000-8000-0000000003e0
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: "/p992", headers: {Host: "n992.r8.example.net"}}
+    udp: true
+  - name: "AU-082 Australia Sydney 澳"
+    type: trojan
+    server: n993.r9.example.net
+    port: 10993
+    password: "tjpw993"
+    sni: n993.r9.example.net
+    skip-cert-verify: true
+    udp: true
+  - name: "CA-082 Canada Toronto 加"
+    type: snell
+    server: n994.r10.example.net
+    port: 10994
+    psk: "snell994"
+    version: 3
+  - name: "NL-082 Netherlands Amsterdam 荷"
+    type: http
+    server: n995.r11.example.net
+    port: 10995
+    username: "hu995"
+    password: "hp995"
+  - name: "HK-083 Hong Kong 港"
+    type: socks5
+    server: n996.r0.example.net
+    port: 10996
+    username: "su996"
+    password: "sp996"
+    udp: true
+  - name: "TW-083 Taiwan 台"
+    type: wireguard
+    server: n997.r1.example.net
+    port: 10997
+    ip: 10.3.247.2
+    public-key: "pub000997=="
+    private-key: "priv000997=="
+    mtu: 1420
+    udp: true
+  - name: "JP-083 Japan Tokyo 日"
+    type: hysteria2
+    server: n998.r2.example.net
+    port: 10998
+    password: "hy2pw998"
+    sni: n998.r2.example.net
+    skip-cert-verify: true
+  - name: "SG-083 Singapore 新"
+    type: anytls
+    server: n999.r3.example.net
+    port: 10999
+    password: "anypw999"
+    sni: n999.r3.example.net
+    skip-cert-verify: true

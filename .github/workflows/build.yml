@@ -1,0 +1,94 @@
+name: GitHub CI
+on:
+  push:
+    branches: [ master, migrate-to-rust ]
+    tags:
+      - '**'
+  workflow_dispatch:
+  pull_request:
+
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Clippy & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Unit & Integration Tests
+        run: cargo test --all-targets --locked
+      - name: Doc Tests
+        run: cargo test --doc --locked
+
+  build:
+    name: Build ${{ matrix.artifact }}
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact: subconverter_linux64
+            archive: tar.gz
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            artifact: subconverter_aarch64
+            archive: tar.gz
+          - os: macos-26-intel
+            target: x86_64-apple-darwin
+            artifact: subconverter_darwin64
+            archive: tar.gz
+          - os: macos-26
+            target: aarch64-apple-darwin
+            artifact: subconverter_darwinarm
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: subconverter_win64
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Set commit SHA version
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          echo "SUBCONVERTER_VERSION=v${VER}-${SHA}" >> "$GITHUB_ENV"
+      - name: Build & package
+        shell: bash
+        run: |
+          chmod +x scripts/build_release.sh
+          TARGET="${{ matrix.target }}" bash scripts/build_release.sh subconverter
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: subconverter/
+      - name: Package Release (tar.gz)
+        if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') && matrix.archive == 'tar.gz' }}
+        run: tar czf ${{ matrix.artifact }}.tar.gz subconverter
+      - name: Package Release (zip)
+        if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') && matrix.archive == 'zip' }}
+        shell: pwsh
+        run: Compress-Archive -Path subconverter -DestinationPath ${{ matrix.artifact }}.zip
+      - name: Draft Release
+        if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.artifact }}.${{ matrix.archive }}
+          draft: true
