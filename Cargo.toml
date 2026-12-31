@@ -1,6 +1,6 @@
 [package]
 name = "subconverter-rs"
-version = "0.9.0"
+version = "0.1.0"
 edition = "2021"
 description = "100% Safe Rust port of subconverter proxy subscription converter backend"
 license = "GPL-3.0-only"

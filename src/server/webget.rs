@@ -22,7 +22,6 @@ use crate::utils::urlencode::url_decode;
 const REQUEST_TIMEOUT_SECS: u64 = 15;
 const MAX_REDIRECTS: usize = 20;
 const DEFAULT_MAX_DOWNLOAD_SIZE: usize = 1_048_576;
-const DEFAULT_USER_AGENT: &str = "subconverter/v0.9.0 reqwest/0.12";
 
 /// Thread-safe in-memory response cache entry.
 #[derive(Debug, Clone)]
@@ -284,7 +283,7 @@ fn attach_headers(
         }
     }
     if !has_ua {
-        req = req.header("User-Agent", DEFAULT_USER_AGENT);
+        req = req.header("User-Agent", format!("subconverter/{} reqwest/0.12", crate::VERSION));
     }
     if cors_mode {
         req = req.header("X-Requested-With", format!("subconverter {}", crate::VERSION));

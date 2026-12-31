@@ -126,7 +126,11 @@ async fn version_alias_options_loop_guard_and_api_mode_hiding() {
     let r = client.get(format!("{base}/version")).send().await.unwrap();
     assert_eq!(r.status(), StatusCode::OK);
     assert!(r.headers().get(header::SERVER).is_some());
-    assert!(r.text().await.unwrap().contains("subconverter v0.9.0"));
+    assert!(r
+        .text()
+        .await
+        .unwrap()
+        .contains(&format!("subconverter {}", subconverter_rs::VERSION)));
 
     // /v 302 alias redirect.
     let alias = client.get(format!("{base}/v?foo=1")).send().await.unwrap();

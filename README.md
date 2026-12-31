@@ -119,7 +119,7 @@ cd dist/subconverter && ./subconverter
 Override the reported version string at compile time if needed:
 
 ```bash
-SUBCONVERTER_VERSION="v0.9.0-$(git rev-parse --short HEAD)" cargo build --release --locked
+SUBCONVERTER_VERSION="v0.1.0-$(git rev-parse --short HEAD)" cargo build --release --locked
 ```
 
 ### HTTP Usage

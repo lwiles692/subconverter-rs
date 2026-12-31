@@ -12,7 +12,7 @@ Optionally inject a custom version string:
 
 ```bash
 docker build \
-  --build-arg SUBCONVERTER_VERSION="v0.9.0-$(git rev-parse --short HEAD)" \
+  --build-arg SUBCONVERTER_VERSION="v0.1.0-$(git rev-parse --short HEAD)" \
   -t subconverter:latest .
 ```
 
