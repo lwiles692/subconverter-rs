@@ -1,82 +1,46 @@
-# subconverter-rs (Safe Rust)
+# subconverter-rs
 
-High-performance, 100% Safe Rust (`#![forbid(unsafe_code)]`) implementation of the `subconverter` proxy subscription conversion backend.
+高性能、内存安全、零运行依赖的代理订阅转换后端，支持在 Clash、Surge、Sing-Box、Quantumult X、Loon 等主流客户端配置格式之间自由转换。
 
 [![Build Status](https://github.com/lwiles692/subconverter-rs/actions/workflows/build.yml/badge.svg)](https://github.com/lwiles692/subconverter-rs/actions)
-[![GitHub license](https://img.shields.io/github/license/lwiles692/subconverter-rs.svg)](./LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/lwiles692/subconverter-rs)](https://github.com/lwiles692/subconverter-rs/releases)
+[![License: GPL v3](https://img.shields.io/github/license/lwiles692/subconverter-rs.svg)](./LICENSE)
 
-[Docker README](./README-docker.md) | [中文文档](./README-cn.md)
+[English](./README-en.md) · [功能与用法 Wiki](./docs/wiki/README.md) · [Agent 部署运维手册](./docs/AGENT-OPS.md) · [Releases 下载](https://github.com/lwiles692/subconverter-rs/releases)
 
-## Features
+## 核心特性
 
-- **100% Safe Rust** (`#![forbid(unsafe_code)]` enforced in `Cargo.toml`, `src/lib.rs`, and `src/main.rs`)
-- **Modern Protocols**: Shadowsocks, ShadowsocksR, VMess, **VLESS** (TCP/TLS, Reality + `xtls-rprx-vision`, WS, gRPC, HTTP, H2, KCP, QUIC), Trojan, **Snell v1–v5** (`reuse` and `obfs-opts.uri`), HTTP/HTTPS, SOCKS5, WireGuard, Hysteria, Hysteria2, and AnyTLS
-- **Multi-Format Input**: URI links (`ss://`, `ssr://`, `vmess://`, `vless://`, `trojan://`, `socks://`, `hy2://`, `hysteria2://`, `anytls://`, `Netch://`, `ssd://`), SIP008/SSR/V2Ray/Xray multi-outbound JSON, Base64 subscriptions, Clash YAML, Surge/Loon INI, and Quantumult X
-- **Multi-Target Output**: Clash / ClashR / Mihomo, Surge 2–6 (VLESS on Surge 6+), Surfboard, Quantumult, Quantumult X, Loon, Mellow, Sing-Box (VLESS/Snell skipped), SIP008 (`sssub`), SSD, and single-link lists (`ss`, `ssr`, `v2ray`, `trojan`, `mixed`)
-- **Built-in Safety & Performance**: Scoped file I/O (`!!import:` / template includes), ReDoS protection, Struct-of-Arrays hot-column filtering, and cached SIMD regex sets
+- **平滑兼容**：兼容经典 `subconverter` 的订阅链接、外部配置（内置 ACL4SSR 系列预设）、配置档案、模板语法与 `/sub` 接口参数。
+- **现代协议支持**：Shadowsocks、ShadowsocksR、VMess、**VLESS**（TCP/TLS、Reality + `xtls-rprx-vision`、WS、HTTPUpgrade、gRPC、HTTP、H2、KCP、QUIC）、Trojan、**Snell v1–v5**（支持 `reuse` 与 `obfs-opts.uri`）、HTTP/HTTPS、SOCKS5、WireGuard、Hysteria、Hysteria2 与 AnyTLS。
+- **开箱即用**：提供 Linux、macOS、Windows 全平台独立压缩包，内置规则集、模板与示例配置，解压即运行，无需额外环境依赖。
+- **默认更安全**：内置路径越界防护、恶意正则防护与 HTTPS 证书校验，降低公网部署风险。
 
-## Supported Targets
+## 支持的客户端与格式
 
-| Target | As Source | As Target | `target=` Parameter |
+| 客户端 / 格式 | 作为输入源 | 作为输出目标 | `target` 参数 |
 | --- | :---: | :---: | --- |
-| Clash / ClashR / Mihomo | ✓ | ✓ | `clash`, `clashr` |
-| Surge 2–6 | ✓ | ✓ | `surge&ver=2..6` |
+| Clash / ClashR / Mihomo | ✓ | ✓ | `clash`、`clashr` |
+| Surge 2–6（Surge 6+ 支持 VLESS） | ✓ | ✓ | `surge&ver=2` .. `6` |
 | Surfboard | ✓ | ✓ | `surfboard` |
 | Sing-Box | × | ✓ | `singbox` |
-| Quantumult / Quantumult X | ✓ | ✓ | `quan`, `quanx` |
+| Quantumult / Quantumult X | ✓ | ✓ | `quan`、`quanx` |
 | Loon | ✓ | ✓ | `loon` |
 | Mellow | × | ✓ | `mellow` |
-| SS (SIP002) / SS Android / SSD | ✓ | ✓ | `ss`, `sssub`, `ssd` |
-| SSR | ✓ | ✓ | `ssr` |
+| Shadowsocks（SIP002 / SIP008 / SSD） | ✓ | ✓ | `ss`、`sssub`、`ssd` |
+| ShadowsocksR | ✓ | ✓ | `ssr` |
 | V2Ray / VLESS / Xray | ✓ | ✓ | `v2ray` |
 | Trojan | ✓ | ✓ | `trojan` |
-| Mixed single-link list | ✓ | ✓ | `mixed` |
-| Telegram HTTP / SOCKS5 links | ✓ | × | Source only |
+| 混合单链接订阅 | ✓ | ✓ | `mixed` |
+| 按客户端 `User-Agent` 自动识别 | × | ✓ | `auto` |
+| Telegram HTTP / SOCKS5 代理链接 | ✓ | × | 仅输入 |
 
-## Project Layout
+> 各协议在不同目标客户端中的详细支持情况，请参阅 [协议与目标兼容矩阵](./docs/wiki/02-protocols-and-targets.md)。
 
-```text
-.
-├── Cargo.toml
-├── Cargo.lock
-├── Dockerfile
-├── base/                 # Rulesets, templates, snippets, example configs
-├── scripts/
-│   ├── build_release.sh  # Release build & packaging script
-│   ├── rules_config.conf
-│   ├── update_rules.py   # Stdlib git ruleset updater
-│   └── verify_package.py # Deployment archive verifier & smoke test
-├── src/
-│   ├── config/           # INI, YAML, and TOML config loaders
-│   ├── generator/        # Exporters, matchers, rule conversion, templates
-│   ├── model/            # Proxy, ProxyTable (SoA), groups, rulesets
-│   ├── parser/           # URI, JSON, Clash, Surge/QuanX, info parsers
-│   ├── server/           # Axum HTTP server, reqwest client, CLI generator
-│   ├── utils/            # TriBool, Base64, URL encoding, regex, scoped I/O
-│   ├── error.rs
-│   ├── lib.rs
-│   └── main.rs
-└── tests/
-    ├── fixtures/         # Static protocol & benchmark fixture payloads
-    └── *_tests.rs        # Integration & property-based test suites
-```
+## 快速上手
 
-## Prebuilt Deployment Packages
+### 方式一：下载预编译包（推荐）
 
-Every CI run builds 8 self-contained, ready-to-deploy archives plus `SHA256SUMS.txt` (Linux builds are statically linked with musl; Windows builds link the CRT statically):
-
-| Archive | Platform | Target Triple |
-| --- | --- | --- |
-| `subconverter_linux64.tar.gz` | Linux x86_64 (static musl) | `x86_64-unknown-linux-musl` |
-| `subconverter_aarch64.tar.gz` | Linux ARM64 (static musl) | `aarch64-unknown-linux-musl` |
-| `subconverter_armv7.tar.gz` | Linux ARMv7 (static musl) | `armv7-unknown-linux-musleabihf` |
-| `subconverter_linux32.tar.gz` | Linux x86 (static musl) | `i686-unknown-linux-musl` |
-| `subconverter_darwinarm.tar.gz` | macOS Apple Silicon | `aarch64-apple-darwin` |
-| `subconverter_darwin64.tar.gz` | macOS Intel | `x86_64-apple-darwin` |
-| `subconverter_win64.zip` | Windows x64 (static CRT) | `x86_64-pc-windows-msvc` |
-| `subconverter_win32.zip` | Windows x86 (static CRT) | `i686-pc-windows-msvc` |
-
-Each archive unpacks to a `subconverter/` directory containing the executable directly alongside `pref.example.*`, `base/`, `config/`, `profiles/`, `rules/`, and `snippets/`. On first launch it auto-copies `pref.example.toml` to `pref.toml` and starts listening on port `25500`:
+前往 [GitHub Releases](https://github.com/lwiles692/subconverter-rs/releases) 下载对应平台压缩包（提供 `linux64`、`aarch64`、`armv7`、`linux32`、`darwinarm`、`darwin64`、`win64`、`win32`）：
 
 ```bash
 # Linux / macOS
@@ -92,44 +56,39 @@ cd subconverter
 .\subconverter.exe
 ```
 
-## Quick Start
+首次启动时会自动从 `pref.example.toml` 生成 `pref.toml`，并在 `25500` 端口提供 HTTP 服务。
 
-### Build & Test
-
-```bash
-# Lint, unit/integration/property tests, and doc-tests
-cargo clippy --all-targets -- -D warnings
-cargo test --all-targets --locked
-cargo test --doc --locked
-
-# Optimized release build (LTO, stripped)
-cargo build --release --locked
-```
-
-### Package & Run
+### 方式二：Docker 运行
 
 ```bash
-# Produces ready-to-deploy dist/subconverter/{subconverter,pref.example.*,base/,config/,profiles/,rules/,snippets/}
-bash scripts/build_release.sh
-
-# Run directly (auto-copies pref.example.toml -> pref.toml on first run)
-cd dist/subconverter && ./subconverter
+docker build -t subconverter:latest .
+docker run -d --name subconverter --restart=always -p 25500:25500 subconverter:latest
 ```
 
-Override the reported version string at compile time if needed:
+### 转换第一条订阅
 
-```bash
-SUBCONVERTER_VERSION="v0.1.0-$(git rev-parse --short HEAD)" cargo build --release --locked
-```
-
-### HTTP Usage
+将原始订阅地址进行 URL 编码（合并多条订阅时先用 `|` 拼接再编码），填入 `/sub` 接口即可使用：
 
 ```text
-http://127.0.0.1:25500/sub?target=%TARGET%&url=%URL%&config=%CONFIG%
+http://127.0.0.1:25500/sub?target=clash&url=<URL编码后的订阅链接>
 ```
 
-Join multiple subscriptions with `|` before URL-encoding `url`. For advanced parameters, rule conversion, and profile options, see [中文文档](./README-cn.md).
+确认服务正常启动：
 
-## License
+```bash
+curl http://127.0.0.1:25500/version
+```
 
-Licensed under the [GNU General Public License v3.0](./LICENSE) (`GPL-3.0-only`). Derived from [tindy2013/subconverter](https://github.com/tindy2013/subconverter) and [lwiles692/subconverter](https://github.com/lwiles692/subconverter).
+## 文档导航
+
+| 文档 | 适用对象 | 内容说明 |
+| --- | --- | --- |
+| [功能与用法 Wiki](./docs/wiki/README.md) | 终端用户 / 知识检索 | 详尽的 `/sub` 参数、协议矩阵、主配置、外部配置、配置档案、节点筛选与策略组、规则转换、模板系统、离线生成及与原版 C++ 的差异说明 |
+| [Agent 部署运维手册](./docs/AGENT-OPS.md) | AI Agent / 运维人员 | 生产部署剧本（`systemd`、Docker、Nginx/Caddy）、环境变量、安全加固、热重载矩阵与故障排查树 |
+| [仓库 Agent 规则](./AGENTS.md) | 编码 Agent / 贡献者 | 项目不变量、协作约束与验证流程 |
+
+## 致谢与开源协议
+
+本项目基于 [GNU General Public License v3.0](./LICENSE)（`GPL-3.0-only`）开源，衍生自并衷心感谢原作者仓库：
+
+- [tindy2013/subconverter](https://github.com/tindy2013/subconverter)
