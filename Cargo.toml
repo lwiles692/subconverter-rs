@@ -3,9 +3,9 @@ name = "subconverter-rs"
 version = "0.9.0"
 edition = "2021"
 description = "100% Safe Rust port of subconverter proxy subscription converter backend"
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-only"
 readme = "README.md"
-repository = "https://github.com/lwiles692/subconverter"
+repository = "https://github.com/lwiles692/subconverter-rs"
 keywords = ["proxy", "clash", "surge", "subconverter", "vless"]
 categories = ["network-programming", "command-line-utilities"]
 

@@ -2,10 +2,10 @@
 
 在各种订阅格式之间进行转换的实用程序.
 
-[![Build Status](https://github.com/tindy2013/subconverter/actions/workflows/build.yml/badge.svg)](https://github.com/tindy2013/subconverter/actions)
-[![GitHub tag (latest SemVer)](https://img.shields.io/github/tag/tindy2013/subconverter.svg)](https://github.com/tindy2013/subconverter/tags)
-[![GitHub release](https://img.shields.io/github/release/tindy2013/subconverter.svg)](https://github.com/tindy2013/subconverter/releases)
-[![GitHub license](https://img.shields.io/github/license/tindy2013/subconverter.svg)](https://github.com/tindy2013/subconverter/blob/master/LICENSE)
+[![Build Status](https://github.com/lwiles692/subconverter-rs/actions/workflows/build.yml/badge.svg)](https://github.com/lwiles692/subconverter-rs/actions)
+[![GitHub tag (latest SemVer)](https://img.shields.io/github/tag/lwiles692/subconverter-rs.svg)](https://github.com/lwiles692/subconverter-rs/tags)
+[![GitHub release](https://img.shields.io/github/release/lwiles692/subconverter-rs.svg)](https://github.com/lwiles692/subconverter-rs/releases)
+[![GitHub license](https://img.shields.io/github/license/lwiles692/subconverter-rs.svg)](https://github.com/lwiles692/subconverter-rs/blob/main/LICENSE)
 
 * * *
 

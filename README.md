@@ -1,9 +1,9 @@
-# subconverter (Safe Rust)
+# subconverter-rs (Safe Rust)
 
 High-performance, 100% Safe Rust (`#![forbid(unsafe_code)]`) implementation of the `subconverter` proxy subscription conversion backend.
 
-[![Build Status](https://github.com/lwiles692/subconverter/actions/workflows/build.yml/badge.svg)](https://github.com/lwiles692/subconverter/actions)
-[![GitHub license](https://img.shields.io/github/license/lwiles692/subconverter.svg)](./LICENSE)
+[![Build Status](https://github.com/lwiles692/subconverter-rs/actions/workflows/build.yml/badge.svg)](https://github.com/lwiles692/subconverter-rs/actions)
+[![GitHub license](https://img.shields.io/github/license/lwiles692/subconverter-rs.svg)](./LICENSE)
 
 [Docker README](./README-docker.md) | [中文文档](./README-cn.md)
 
@@ -129,3 +129,7 @@ http://127.0.0.1:25500/sub?target=%TARGET%&url=%URL%&config=%CONFIG%
 ```
 
 Join multiple subscriptions with `|` before URL-encoding `url`. For advanced parameters, rule conversion, and profile options, see [中文文档](./README-cn.md).
+
+## License
+
+Licensed under the [GNU General Public License v3.0](./LICENSE) (`GPL-3.0-only`). Derived from [tindy2013/subconverter](https://github.com/tindy2013/subconverter) and [lwiles692/subconverter](https://github.com/lwiles692/subconverter).

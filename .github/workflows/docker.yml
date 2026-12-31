@@ -4,7 +4,7 @@
 name: Publish Docker Image
 on:
   # push:
-  #   branches: [ master, migrate-to-rust ]
+  #   branches: [ main ]
   #   tags:
   #     - '**'
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
 #   cancel-in-progress: true
 #
 # env:
-#   REGISTRY_IMAGE: tindy2013/subconverter
+#   REGISTRY_IMAGE: lwiles692/subconverter-rs
 #
 # jobs:
 #   build:
