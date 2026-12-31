@@ -94,7 +94,7 @@ def verify_binary_portability(bin_path: pathlib.Path, target: str) -> None:
         if target.startswith("x86_64-"):
             ok = "x86-64" in out
         elif target.startswith("i686-"):
-            ok = "Intel 80386" in out or "80386" in out
+            ok = "Intel 80386" in out or "80386" in out or "i386" in out
         elif target.startswith("aarch64-"):
             ok = "aarch64" in out or "ARM aarch64" in out
         elif target.startswith("armv7-"):
