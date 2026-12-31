@@ -16,7 +16,7 @@ jobs:
     name: Clippy & Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -46,7 +46,8 @@ jobs:
             target: x86_64-apple-darwin
             artifact: subconverter_darwin64
             archive: tar.gz
-          - os: macos-26
+          # Cross-compile on macos-26-intel to avoid GitHub macOS arm64 runner capacity timeouts.
+          - os: macos-26-intel
             target: aarch64-apple-darwin
             artifact: subconverter_darwinarm
             archive: tar.gz
@@ -56,7 +57,7 @@ jobs:
             archive: zip
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -75,7 +76,7 @@ jobs:
         run: |
           chmod +x scripts/build_release.sh
           TARGET="${{ matrix.target }}" bash scripts/build_release.sh subconverter
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: subconverter/
@@ -88,7 +89,7 @@ jobs:
         run: Compress-Archive -Path subconverter -DestinationPath ${{ matrix.artifact }}.zip
       - name: Draft Release
         if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ matrix.artifact }}.${{ matrix.archive }}
           draft: true
