@@ -44,7 +44,8 @@ High-performance, 100% Safe Rust (`#![forbid(unsafe_code)]`) implementation of t
 ├── scripts/
 │   ├── build_release.sh  # Release build & packaging script
 │   ├── rules_config.conf
-│   └── update_rules.py
+│   ├── update_rules.py   # Stdlib git ruleset updater
+│   └── verify_package.py # Deployment archive verifier & smoke test
 ├── src/
 │   ├── config/           # INI, YAML, and TOML config loaders
 │   ├── generator/        # Exporters, matchers, rule conversion, templates
@@ -58,6 +59,37 @@ High-performance, 100% Safe Rust (`#![forbid(unsafe_code)]`) implementation of t
 └── tests/
     ├── fixtures/         # Static protocol & benchmark fixture payloads
     └── *_tests.rs        # Integration & property-based test suites
+```
+
+## Prebuilt Deployment Packages
+
+Every CI run builds 8 self-contained, ready-to-deploy archives plus `SHA256SUMS.txt` (Linux builds are statically linked with musl; Windows builds link the CRT statically):
+
+| Archive | Platform | Target Triple |
+| --- | --- | --- |
+| `subconverter_linux64.tar.gz` | Linux x86_64 (static musl) | `x86_64-unknown-linux-musl` |
+| `subconverter_aarch64.tar.gz` | Linux ARM64 (static musl) | `aarch64-unknown-linux-musl` |
+| `subconverter_armv7.tar.gz` | Linux ARMv7 (static musl) | `armv7-unknown-linux-musleabihf` |
+| `subconverter_linux32.tar.gz` | Linux x86 (static musl) | `i686-unknown-linux-musl` |
+| `subconverter_darwinarm.tar.gz` | macOS Apple Silicon | `aarch64-apple-darwin` |
+| `subconverter_darwin64.tar.gz` | macOS Intel | `x86_64-apple-darwin` |
+| `subconverter_win64.zip` | Windows x64 (static CRT) | `x86_64-pc-windows-msvc` |
+| `subconverter_win32.zip` | Windows x86 (static CRT) | `i686-pc-windows-msvc` |
+
+Each archive unpacks to a `subconverter/` directory containing the executable directly alongside `pref.example.*`, `base/`, `config/`, `profiles/`, `rules/`, and `snippets/`. On first launch it auto-copies `pref.example.toml` to `pref.toml` and starts listening on port `25500`:
+
+```bash
+# Linux / macOS
+tar xzf subconverter_linux64.tar.gz
+cd subconverter
+./subconverter
+```
+
+```powershell
+# Windows
+Expand-Archive subconverter_win64.zip -DestinationPath .
+cd subconverter
+.\subconverter.exe
 ```
 
 ## Quick Start
@@ -77,11 +109,11 @@ cargo build --release --locked
 ### Package & Run
 
 ```bash
-# Produces dist/subconverter/{subconverter,base/}
+# Produces ready-to-deploy dist/subconverter/{subconverter,pref.example.*,base/,config/,profiles/,rules/,snippets/}
 bash scripts/build_release.sh
 
-# Run with an explicit config file
-./dist/subconverter/subconverter -f dist/subconverter/base/pref.example.ini
+# Run directly (auto-copies pref.example.toml -> pref.toml on first run)
+cd dist/subconverter && ./subconverter
 ```
 
 Override the reported version string at compile time if needed:

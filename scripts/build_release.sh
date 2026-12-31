@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Release build and packaging script for subconverter (Safe Rust).
-# Produces:
+# Produces a ready-to-deploy directory at <out_dir>:
 #   <out_dir>/subconverter[.exe]  (executable)
-#   <out_dir>/base/               (rules, templates, snippets, example configs)
+#   <out_dir>/pref.example.*      (example configs, auto-copied on first start)
+#   <out_dir>/base/               (templates)
+#   <out_dir>/config/             (external configs)
+#   <out_dir>/profiles/           (generator profiles)
+#   <out_dir>/rules/              (local rulesets)
+#   <out_dir>/snippets/           (rule/group/emoji snippets)
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -36,9 +41,10 @@ if [[ ! -f "${BIN_SRC}" ]]; then
 fi
 
 rm -rf "${OUT_DIR}"
-mkdir -p "${OUT_DIR}"
+mkdir -p "$(dirname "${OUT_DIR}")"
+cp -R "${REPO_ROOT}/base" "${OUT_DIR}"
+rm -rf "${OUT_DIR}/cache" "${OUT_DIR}/pref.ini" "${OUT_DIR}/pref.yml" "${OUT_DIR}/pref.toml"
 install -m 755 "${BIN_SRC}" "${OUT_DIR}/${BIN_NAME}"
-cp -r "${REPO_ROOT}/base" "${OUT_DIR}/base"
 
 echo "[build_release] Packaged artifact ready at ${OUT_DIR}"
 ls -lh "${OUT_DIR}/${BIN_NAME}"

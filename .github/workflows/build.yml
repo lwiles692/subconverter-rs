@@ -35,35 +35,91 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
+            target: x86_64-unknown-linux-musl
             artifact: subconverter_linux64
             archive: tar.gz
+            native_smoke: true
+          - os: ubuntu-latest
+            target: i686-unknown-linux-musl
+            artifact: subconverter_linux32
+            archive: tar.gz
+            native_smoke: false
           - os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
+            target: aarch64-unknown-linux-musl
             artifact: subconverter_aarch64
             archive: tar.gz
+            native_smoke: true
+          - os: ubuntu-latest
+            target: armv7-unknown-linux-musleabihf
+            artifact: subconverter_armv7
+            archive: tar.gz
+            native_smoke: false
           - os: macos-26-intel
             target: x86_64-apple-darwin
             artifact: subconverter_darwin64
             archive: tar.gz
+            native_smoke: true
           # Cross-compile on macos-26-intel to avoid GitHub macOS arm64 runner capacity timeouts.
           - os: macos-26-intel
             target: aarch64-apple-darwin
             artifact: subconverter_darwinarm
             archive: tar.gz
+            native_smoke: false
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact: subconverter_win64
             archive: zip
+            native_smoke: true
+          - os: windows-latest
+            target: i686-pc-windows-msvc
+            artifact: subconverter_win32
+            archive: zip
+            native_smoke: true
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
+      - name: Configure static Linux musl toolchain
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          if ! command -v clang >/dev/null 2>&1 || ! command -v llvm-ar >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends clang llvm
+          fi
+          TARGET="${{ matrix.target }}"
+          TARGET_LOWER="${TARGET//-/_}"
+          TARGET_UPPER="$(echo "${TARGET_LOWER}" | tr '[:lower:]' '[:upper:]')"
+          {
+            echo "CC_${TARGET_LOWER}=clang"
+            echo "AR_${TARGET_LOWER}=llvm-ar"
+            echo "CARGO_TARGET_${TARGET_UPPER}_RUSTFLAGS=-C link-self-contained=yes -C linker=rust-lld -C target-feature=+crt-static"
+          } >> "$GITHUB_ENV"
+      - name: Configure static Windows CRT
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          TARGET="${{ matrix.target }}"
+          TARGET_UPPER="$(echo "${TARGET//-/_}" | tr '[:lower:]' '[:upper:]')"
+          echo "CARGO_TARGET_${TARGET_UPPER}_RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
+      - name: Update rulesets & configs
+        shell: bash
+        run: |
+          if command -v python3 >/dev/null 2>&1 && python3 -c "import sys; assert sys.version_info >= (3, 9)" 2>/dev/null; then
+            PY=python3
+          elif command -v python >/dev/null 2>&1 && python -c "import sys; assert sys.version_info >= (3, 9)" 2>/dev/null; then
+            PY=python
+          else
+            echo "ERROR: Python >= 3.9 not found" >&2
+            exit 1
+          fi
+          echo "PYTHON_BIN=${PY}" >> "$GITHUB_ENV"
+          "$PY" scripts/update_rules.py -c scripts/rules_config.conf
       - name: Set commit SHA version
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         shell: bash
@@ -71,25 +127,74 @@ jobs:
           SHA=$(git rev-parse --short HEAD)
           VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
           echo "SUBCONVERTER_VERSION=v${VER}-${SHA}" >> "$GITHUB_ENV"
-      - name: Build & package
+      - name: Build & package directory
         shell: bash
         run: |
           chmod +x scripts/build_release.sh
           TARGET="${{ matrix.target }}" bash scripts/build_release.sh subconverter
+      - name: Create deployment archive (tar.gz)
+        if: ${{ matrix.archive == 'tar.gz' }}
+        shell: bash
+        run: tar czf "${{ matrix.artifact }}.tar.gz" subconverter
+      - name: Create deployment archive (zip)
+        if: ${{ matrix.archive == 'zip' }}
+        shell: pwsh
+        run: Compress-Archive -Path subconverter -DestinationPath "${{ matrix.artifact }}.zip" -Force
+      - name: Verify deployment package
+        shell: bash
+        run: |
+          EXTRA_ARGS=()
+          if [ "${{ matrix.native_smoke }}" = "true" ]; then
+            EXTRA_ARGS+=(--run-runtime)
+          fi
+          "${PYTHON_BIN}" scripts/verify_package.py "${{ matrix.artifact }}.${{ matrix.archive }}" "${{ matrix.target }}" "${EXTRA_ARGS[@]}"
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.artifact }}
-          path: subconverter/
-      - name: Package Release (tar.gz)
-        if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') && matrix.archive == 'tar.gz' }}
-        run: tar czf ${{ matrix.artifact }}.tar.gz subconverter
-      - name: Package Release (zip)
-        if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') && matrix.archive == 'zip' }}
-        shell: pwsh
-        run: Compress-Archive -Path subconverter -DestinationPath ${{ matrix.artifact }}.zip
+          path: ${{ matrix.artifact }}.${{ matrix.archive }}
+          archive: false
+          if-no-files-found: error
+
+  release:
+    name: Checksums & Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          pattern: subconverter_*
+          merge-multiple: true
+          skip-decompress: true
+      - name: Generate SHA256SUMS.txt and summary
+        shell: bash
+        run: |
+          cd release-assets
+          LC_ALL=C sha256sum subconverter_*.tar.gz subconverter_*.zip > SHA256SUMS.txt
+          {
+            echo "### Ready-to-Deploy Packages"
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | ---: | --- |"
+            while read -r hash file; do
+              size=$(du -h "$file" | cut -f1)
+              echo "| \`$file\` | $size | \`$hash\` |"
+            done < SHA256SUMS.txt
+            echo ""
+            echo "Deploy example:"
+            echo '```bash'
+            echo "tar xzf subconverter_linux64.tar.gz && cd subconverter && ./subconverter"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release-assets/SHA256SUMS.txt
+          archive: false
+          if-no-files-found: error
       - name: Draft Release
         if: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') }}
         uses: softprops/action-gh-release@v3
         with:
-          files: ${{ matrix.artifact }}.${{ matrix.archive }}
+          files: release-assets/*
           draft: true
