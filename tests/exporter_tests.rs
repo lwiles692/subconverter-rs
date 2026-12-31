@@ -559,9 +559,9 @@ fn vless_and_snell_v4_v5_exporters_and_matcher_roundtrip() {
     assert!(clash_out.contains("path: \"/vless-ws?ed=2048\""));
     assert!(clash_out.contains("psk: \"123456\""));
 
-    // Surge 6 exports VLESS (tcp/ws/grpc only) and Snell v5; Surge 4/5/-3 skip VLESS.
+    // Surge 6 exports VLESS (tcp/raw/ws/httpupgrade/grpc only) and Snell v5; Surge 4/5/-3 skip VLESS.
     let s6 = proxy_to_surge(&mut nodes.clone(), "", &[], &[], 6, &ext);
-    assert!(s6.contains("vless, 2001:db8::1, 443, username=11111111-2222-3333-4444-555555555555, flow=xtls-rprx-vision, reality-public-key=PUBKEY123, reality-short-id=1234e5, sni=www.example.com, client-fingerprint=chrome, skip-cert-verify=false, tfo=true, udp-relay=true"));
+    assert!(s6.contains("vless, 2001:db8::1, 443, username=11111111-2222-3333-4444-555555555555, flow=xtls-rprx-vision, reality-public-key=PUBKEY123, reality-short-id=1234e5, sni=www.example.com, client-fingerprint=chromium-155, tfo=true, udp-relay=true"));
     assert!(s6.contains("VL WS = vless, ws.example.com, 8443"));
     assert!(s6.contains("ws-headers=Host:cdn.example.com"));
     assert!(s6.contains("VL gRPC = vless, grpc.example.com, 443"));
@@ -599,4 +599,176 @@ fn vless_and_snell_v4_v5_exporters_and_matcher_roundtrip() {
     let sb = proxy_to_singbox(&mut nodes[..1].to_vec(), "{}", &[], &[], &ext);
     let sb_json: Value = serde_json::from_str(&sb).unwrap();
     assert!(!sb_json["outbounds"].as_array().unwrap().iter().any(|o| o["type"] == "vless"));
+}
+
+#[test]
+fn surge6_vless_spec_conformance() {
+    let ext = ExtraSettings {
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let base_vless = |remark: &str| Proxy {
+        proxy_type: ProxyType::VLESS,
+        remark: remark.into(),
+        hostname: "example.com".into(),
+        port: 443,
+        user_id: "11111111-2222-3333-4444-555555555555".into(),
+        tls_secure: true,
+        ..Proxy::default()
+    };
+
+    // Fingerprint mapping matrix.
+    let fp_cases = [
+        ("chrome", Some("chromium-155")),
+        ("edge", Some("chromium-155")),
+        ("android", Some("chromium-155")),
+        ("360", Some("chromium-155")),
+        ("qq", Some("chromium-155")),
+        ("hellochrome_120", Some("chromium-155")),
+        ("safari", Some("apple-26")),
+        ("ios", Some("apple-26")),
+        ("helloios_14", Some("apple-26")),
+        ("firefox", Some("auto")),
+        ("golang", Some("auto")),
+        ("random", Some("auto")),
+        ("randomized", Some("auto")),
+        ("auto", Some("auto")),
+        ("apple-26", Some("apple-26")),
+        ("chromium-155", Some("chromium-155")),
+        ("none", Some("none")),
+        ("custom-fp", None),
+    ];
+    for (input, expected) in fp_cases {
+        let mut node = base_vless(&format!("FP-{input}"));
+        node.fingerprint = input.into();
+        let out = proxy_to_surge(&mut [node], "", &[], &[], 6, &ext);
+        match expected {
+            Some(mapped) => assert!(
+                out.contains(&format!("client-fingerprint={mapped}")),
+                "expected {input} -> {mapped}, got: {out}"
+            ),
+            None => assert!(
+                !out.contains("client-fingerprint="),
+                "expected {input} omitted, got: {out}"
+            ),
+        }
+    }
+
+    // Valid transport/security/flow combinations.
+    let valid_nodes = vec![
+        Proxy {
+            remark: "R-Vision".into(),
+            flow: "xtls-rprx-vision".into(),
+            public_key: "dwrjY6KiAMPxKdlF7T4AWFXXBtsxeHCXtBQYeCOdZV4".into(),
+            short_id: "5a43b2d01141".into(),
+            server_name: "www.microsoft.com".into(),
+            fingerprint: "chrome".into(),
+            allow_insecure: TriBool::True,
+            ..base_vless("R-Vision")
+        },
+        Proxy {
+            remark: "TLS-Vision443".into(),
+            flow: "xtls-rprx-vision-udp443".into(),
+            fingerprint: "safari".into(),
+            allow_insecure: TriBool::True,
+            ..base_vless("TLS-Vision443")
+        },
+        Proxy {
+            remark: "RAW-FlowNone".into(),
+            transfer_protocol: "raw".into(),
+            flow: "none".into(),
+            ..base_vless("RAW-FlowNone")
+        },
+        Proxy {
+            remark: "TCP-NoTLS".into(),
+            tls_secure: false,
+            allow_insecure: TriBool::True,
+            ..base_vless("TCP-NoTLS")
+        },
+        Proxy {
+            remark: "WS-TLS".into(),
+            transfer_protocol: "ws".into(),
+            path: "/ws".into(),
+            host: "cdn.example.com".into(),
+            fingerprint: "firefox".into(),
+            ..base_vless("WS-TLS")
+        },
+        Proxy {
+            remark: "HU-TLS".into(),
+            transfer_protocol: "httpupgrade".into(),
+            path: "/up".into(),
+            host: "cdn.example.com".into(),
+            ..base_vless("HU-TLS")
+        },
+        Proxy {
+            remark: "gRPC-TLS".into(),
+            transfer_protocol: "grpc".into(),
+            path: "mygrpc".into(),
+            ..base_vless("gRPC-TLS")
+        },
+        Proxy {
+            remark: "gRPC-REALITY".into(),
+            transfer_protocol: "grpc".into(),
+            path: "mygrpc".into(),
+            public_key: "dwrjY6KiAMPxKdlF7T4AWFXXBtsxeHCXtBQYeCOdZV4".into(),
+            ..base_vless("gRPC-REALITY")
+        },
+    ];
+    let mut valid_copy = valid_nodes.clone();
+    let out = proxy_to_surge(&mut valid_copy, "", &[], &[], 6, &ext);
+    let r_line = out.lines().find(|l| l.starts_with("R-Vision =")).unwrap();
+    assert!(r_line.contains("client-fingerprint=chromium-155"));
+    assert!(!r_line.contains("skip-cert-verify"));
+    let t_line = out.lines().find(|l| l.starts_with("TLS-Vision443 =")).unwrap();
+    assert!(t_line.contains("flow=xtls-rprx-vision-udp443"));
+    assert!(t_line.contains("client-fingerprint=apple-26"));
+    assert!(t_line.contains("skip-cert-verify=true"));
+    let raw_line = out.lines().find(|l| l.starts_with("RAW-FlowNone =")).unwrap();
+    assert!(!raw_line.contains("flow="));
+    let plain_line = out.lines().find(|l| l.starts_with("TCP-NoTLS =")).unwrap();
+    assert!(!plain_line.contains("skip-cert-verify"));
+    assert!(out.contains("WS-TLS = vless, example.com, 443, username=11111111-2222-3333-4444-555555555555, tls=true, client-fingerprint=auto, ws=true, ws-path=/ws, ws-headers=Host:cdn.example.com"));
+    assert!(out.contains("HU-TLS = vless, example.com, 443, username=11111111-2222-3333-4444-555555555555, tls=true, ws=true, ws-http-upgrade=true, ws-path=/up, ws-headers=Host:cdn.example.com"));
+    assert!(out.contains("gRPC-TLS ="));
+    assert!(out.contains("gRPC-REALITY ="));
+
+    // Invalid combinations must be skipped so Surge does not reject the profile.
+    let mut invalid_nodes = vec![
+        Proxy {
+            transfer_protocol: "ws".into(),
+            public_key: "dwrjY6KiAMPxKdlF7T4AWFXXBtsxeHCXtBQYeCOdZV4".into(),
+            ..base_vless("WS-REALITY")
+        },
+        Proxy {
+            transfer_protocol: "httpupgrade".into(),
+            public_key: "dwrjY6KiAMPxKdlF7T4AWFXXBtsxeHCXtBQYeCOdZV4".into(),
+            ..base_vless("HU-REALITY")
+        },
+        Proxy {
+            transfer_protocol: "grpc".into(),
+            tls_secure: false,
+            ..base_vless("gRPC-NoTLS")
+        },
+        Proxy {
+            tls_secure: false,
+            flow: "xtls-rprx-vision".into(),
+            ..base_vless("TCP-NoTLS-Vision")
+        },
+        Proxy {
+            transfer_protocol: "ws".into(),
+            flow: "xtls-rprx-vision".into(),
+            ..base_vless("WS-TLS-Vision")
+        },
+        Proxy {
+            transfer_protocol: "grpc".into(),
+            flow: "xtls-rprx-vision".into(),
+            ..base_vless("gRPC-TLS-Vision")
+        },
+        Proxy {
+            flow: "xtls-rprx-direct".into(),
+            ..base_vless("Bad-Flow")
+        },
+    ];
+    let bad_out = proxy_to_surge(&mut invalid_nodes, "", &[], &[], 6, &ext);
+    assert!(bad_out.trim().is_empty(), "expected invalid VLESS combos skipped, got: {bad_out}");
 }

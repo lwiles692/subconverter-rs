@@ -68,7 +68,9 @@ pub fn explode_vless(link: &str, node: &mut Proxy) {
         .unwrap_or(TriBool::Undef);
 
     let (fake_type, host, path) = match net {
-        "ws" | "http" | "h2" => ("", get("host").unwrap_or(""), get("path").unwrap_or("/")),
+        "ws" | "httpupgrade" | "http" | "h2" => {
+            ("", get("host").unwrap_or(""), get("path").unwrap_or("/"))
+        }
         "grpc" => ("", "", get("serviceName").unwrap_or("")),
         "kcp" => (get("headerType").unwrap_or("none"), "", ""),
         "quic" => (

@@ -90,61 +90,117 @@ pub(super) fn format_trojan(node: &Proxy, surge_ver: i32, flags: NodeFlags) -> O
     Some(out)
 }
 
-pub(super) fn format_vless(node: &Proxy, surge_ver: i32, flags: NodeFlags) -> Option<String> {
-    if surge_ver < 6
-        || !matches!(
-            node.transfer_protocol.as_str(),
-            "" | "tcp" | "ws" | "grpc"
-        )
-    {
+/// Maps uTLS/share-link fingerprint identifiers to Surge 6's accepted values
+/// (`auto`, `apple-26`, `chromium-155`, `none`), omitting unrecognized values.
+fn map_surge_client_fingerprint(raw: &str) -> Option<&'static str> {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.is_empty() {
         return None;
     }
+    match trimmed.as_str() {
+        "auto" => return Some("auto"),
+        "apple-26" => return Some("apple-26"),
+        "chromium-155" => return Some("chromium-155"),
+        "none" => return Some("none"),
+        _ => {}
+    }
+    let stripped = trimmed.strip_prefix("hello").unwrap_or(&trimmed);
+    let head = stripped.split(&['_', '-', '.'][..]).next().unwrap_or(stripped);
+    let token = if head == "360" {
+        head
+    } else {
+        head.trim_end_matches(|c: char| c.is_ascii_digit())
+    };
+    match token {
+        "chrome" | "chromium" | "edge" | "android" | "360" | "qq" => Some("chromium-155"),
+        "safari" | "ios" => Some("apple-26"),
+        "firefox" | "golang" => Some("auto"),
+        t if t.starts_with("random") => Some("auto"),
+        _ => None,
+    }
+}
+
+pub(super) fn format_vless(node: &Proxy, surge_ver: i32, flags: NodeFlags) -> Option<String> {
+    let net = node.transfer_protocol.as_str();
+    if surge_ver < 6 || !matches!(net, "" | "tcp" | "raw" | "ws" | "httpupgrade" | "grpc") {
+        return None;
+    }
+    let has_reality = !node.public_key.is_empty();
+    let has_tls = node.tls_secure;
+    let is_raw = matches!(net, "" | "tcp" | "raw");
+
+    if matches!(net, "ws" | "httpupgrade") && has_reality {
+        return None;
+    }
+    if net == "grpc" && !has_tls && !has_reality {
+        return None;
+    }
+
+    let flow = node.flow.trim();
+    let valid_flow = if flow.is_empty() || flow.eq_ignore_ascii_case("none") {
+        None
+    } else if matches!(flow, "xtls-rprx-vision" | "xtls-rprx-vision-udp443")
+        && is_raw
+        && (has_tls || has_reality)
+    {
+        Some(flow)
+    } else {
+        return None;
+    };
+
     let mut out = format!(
         "vless, {}, {}, username={}",
         node.hostname, node.port, node.user_id
     );
-    if !node.flow.is_empty() {
+    if let Some(f) = valid_flow {
         out.push_str(", flow=");
-        out.push_str(&node.flow);
+        out.push_str(f);
     }
-    if !node.public_key.is_empty() {
+    if has_reality {
         out.push_str(", reality-public-key=");
         out.push_str(&node.public_key);
         if !node.short_id.is_empty() {
             out.push_str(", reality-short-id=");
             out.push_str(&node.short_id);
         }
-    } else if node.tls_secure {
+    } else if has_tls {
         out.push_str(", tls=true");
     }
-    if node.tls_secure || !node.public_key.is_empty() {
+    if has_tls || has_reality {
         if !node.server_name.is_empty() {
             out.push_str(", sni=");
             out.push_str(&node.server_name);
         }
-        if !node.fingerprint.is_empty() {
+        if let Some(fp) = map_surge_client_fingerprint(&node.fingerprint) {
             out.push_str(", client-fingerprint=");
-            out.push_str(&node.fingerprint);
+            out.push_str(fp);
         }
     }
-    if node.transfer_protocol == "ws" {
-        out.push_str(", ws=true");
-        if !node.path.is_empty() {
-            out.push_str(", ws-path=");
-            out.push_str(&node.path);
+    match net {
+        "ws" | "httpupgrade" => {
+            out.push_str(", ws=true");
+            if net == "httpupgrade" {
+                out.push_str(", ws-http-upgrade=true");
+            }
+            if !node.path.is_empty() {
+                out.push_str(", ws-path=");
+                out.push_str(&node.path);
+            }
+            if !node.host.is_empty() {
+                out.push_str(", ws-headers=Host:");
+                out.push_str(&node.host);
+            }
         }
-        if !node.host.is_empty() {
-            out.push_str(", ws-headers=Host:");
-            out.push_str(&node.host);
+        "grpc" => {
+            out.push_str(", grpc=true");
+            if !node.path.is_empty() {
+                out.push_str(", grpc-service-name=");
+                out.push_str(&node.path);
+            }
         }
-    } else if node.transfer_protocol == "grpc" {
-        out.push_str(", grpc=true");
-        if !node.path.is_empty() {
-            out.push_str(", grpc-service-name=");
-            out.push_str(&node.path);
-        }
+        _ => {}
     }
-    if !flags.scv.is_undef() {
+    if has_tls && !has_reality && !flags.scv.is_undef() {
         out.push_str(", skip-cert-verify=");
         out.push_str(tribool_str(flags.scv));
     }

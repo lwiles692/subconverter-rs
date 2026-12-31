@@ -411,5 +411,15 @@ proxies:
     let netch_sn = r#"{"Type":"Snell","Hostname":"sn.test","Port":9000,"Password":"pk","OBFS":"http","Host":"o.h","OBFSUri":"/n","SnellVersion":4,"SnellReuse":true}"#;
     explode_netch(&format!("Netch://{}", url_safe_base64_encode(netch_sn)), &mut node);
     assert_eq!((node.snell_version, node.snell_reuse, node.obfs_uri.as_str()), (4, TriBool::True, "/n"));
+
+    // 7. VLESS httpupgrade URI and Surge 6 (both parameter orders).
+    assert!(explode("vless://11111111-2222-3333-4444-555555555555@hu.test:443?type=httpupgrade&security=tls&path=%2Fup&host=cdn.hu.test#HU", &mut node));
+    assert_eq!((node.proxy_type, node.transfer_protocol.as_str(), node.path.as_str(), node.host.as_str()), (ProxyType::VLESS, "httpupgrade", "/up", "cdn.hu.test"));
+    let hu_surge = "HU1 = vless, hu.test, 443, username=u-1, tls=true, ws=true, ws-http-upgrade=true, ws-path=/up1, ws-headers=Host:h1.test\nHU2 = vless, hu.test, 443, username=u-2, tls=true, ws-http-upgrade=true, ws=true, ws-path=/up2\n";
+    let mut hu_nodes = Vec::new();
+    explode_sub(hu_surge, &mut hu_nodes);
+    assert_eq!(hu_nodes.len(), 2);
+    assert_eq!((hu_nodes[0].transfer_protocol.as_str(), hu_nodes[0].path.as_str(), hu_nodes[0].host.as_str()), ("httpupgrade", "/up1", "h1.test"));
+    assert_eq!((hu_nodes[1].transfer_protocol.as_str(), hu_nodes[1].path.as_str()), ("httpupgrade", "/up2"));
 }
 

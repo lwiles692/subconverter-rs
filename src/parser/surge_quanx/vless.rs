@@ -23,6 +23,7 @@ pub(super) fn parse_vless(remark: &str, configs: &[&str], node: &mut Proxy) -> b
         "", "", "", "", "", "",
     );
     let (mut security, mut vnet) = ("none", "tcp");
+    let mut ws_http_upgrade = false;
     let mut path = String::new();
     let mut host = String::new();
     let mut flags = NodeFlags::default();
@@ -47,6 +48,9 @@ pub(super) fn parse_vless(remark: &str, configs: &[&str], node: &mut Proxy) -> b
                     vnet = "tcp";
                 }
             }
+            "ws-http-upgrade" => {
+                ws_http_upgrade = v == "true";
+            }
             "grpc" => {
                 if v == "true" {
                     vnet = "grpc";
@@ -62,6 +66,9 @@ pub(super) fn parse_vless(remark: &str, configs: &[&str], node: &mut Proxy) -> b
         }
     }
 
+    if ws_http_upgrade && vnet == "ws" {
+        vnet = "httpupgrade";
+    }
     if !pbk.is_empty() {
         security = "reality";
     }
