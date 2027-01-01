@@ -809,3 +809,39 @@ fn clash_vless_maps_surge6_client_fingerprints() {
     assert!(line("NoneReality").contains("client-fingerprint: chrome"));
     assert!(line("Firefox").contains("client-fingerprint: firefox"));
 }
+
+#[test]
+fn clash_and_single_vless_httpupgrade_export() {
+    let mut nodes = vec![Proxy {
+        proxy_type: ProxyType::VLESS,
+        remark: "VL-HU".into(),
+        hostname: "hu.example.com".into(),
+        port: 443,
+        user_id: "11111111-2222-3333-4444-555555555555".into(),
+        transfer_protocol: "httpupgrade".into(),
+        tls_secure: true,
+        server_name: "hu.example.com".into(),
+        path: "/up".into(),
+        host: "cdn.hu.example.com".into(),
+        ..Proxy::default()
+    }];
+    let clash_ext = ExtraSettings {
+        clash_new_field_name: true,
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let yaml = proxy_to_clash(&mut nodes.clone(), "", &[], &[], false, &clash_ext);
+    assert!(yaml.contains("network: ws"), "got:\n{yaml}");
+    assert!(yaml.contains("v2ray-http-upgrade: true"), "got:\n{yaml}");
+    assert!(yaml.contains("path: /up"), "got:\n{yaml}");
+    assert!(yaml.contains("Host: cdn.hu.example.com"), "got:\n{yaml}");
+
+    let single_ext = ExtraSettings {
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let uri = proxy_to_single(&mut nodes, SINGLE_VMESS, &single_ext);
+    assert!(uri.contains("type=httpupgrade"), "got:\n{uri}");
+    assert!(uri.contains("path=%2Fup"), "got:\n{uri}");
+    assert!(uri.contains("host=cdn.hu.example.com"), "got:\n{uri}");
+}

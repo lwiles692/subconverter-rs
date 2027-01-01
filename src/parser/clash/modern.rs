@@ -165,9 +165,39 @@ pub(super) fn apply_vless(
                     "/".to_string()
                 };
                 let h = yaml_str(yaml_get(yaml_get(ws_opts, "headers"), "Host"));
-                ("ws", p, h)
+                let net = if yaml_bool(yaml_get(ws_opts, "v2ray-http-upgrade")) {
+                    "httpupgrade"
+                } else {
+                    "ws"
+                };
+                (net, p, h)
             } else {
                 ("ws", String::new(), String::new())
+            }
+        }
+        "httpupgrade" => {
+            let hu_opts = yaml_get(entry, "httpupgrade-opts");
+            let opts = if yaml_defined(hu_opts) {
+                hu_opts
+            } else {
+                yaml_get(entry, "ws-opts")
+            };
+            if yaml_defined(opts) {
+                let p_node = yaml_get(opts, "path");
+                let p = if yaml_defined(p_node) {
+                    yaml_str(p_node)
+                } else {
+                    "/".to_string()
+                };
+                let hdr_host = yaml_str(yaml_get(yaml_get(opts, "headers"), "Host"));
+                let h = if hdr_host.is_empty() {
+                    yaml_str(yaml_get(opts, "host"))
+                } else {
+                    hdr_host
+                };
+                ("httpupgrade", p, h)
+            } else {
+                ("httpupgrade", String::new(), String::new())
             }
         }
         "grpc" => (

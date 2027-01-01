@@ -59,7 +59,7 @@ pub(crate) fn format_single_vless(node: &Proxy, ext_scv: TriBool) -> String {
     }
 
     match node.transfer_protocol.as_str() {
-        "ws" | "http" | "h2" => {
+        "ws" | "httpupgrade" | "http" | "h2" => {
             if !node.path.is_empty() {
                 params.push(format!("path={}", url_encode(&node.path)));
             }

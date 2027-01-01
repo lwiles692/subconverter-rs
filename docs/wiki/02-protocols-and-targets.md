@@ -61,7 +61,7 @@
 4. Surge 导出 SSR 需在 `[surge_external_proxy]` 中配置非空 `surge_ssr_path`（作为 `external` 代理导出）。
 5. SSR 节点仅在 `protocol=origin` 且 `obfs=plain` 且加密方式为标准 SS 算法时，才兼容导出到 `ss` / `sssub` / `ssd`。
 6. Surge / Surfboard / Loon 的 VMess 仅支持 `tcp` 与 `ws` 传输层；其他传输层（如 `grpc`/`h2`/`kcp`）会被跳过。
-7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`（导出时自动将 Surge 6 指纹名转换为 uTLS 名称：`chromium-155` → `chrome`、`apple-26` → `safari`、`auto` → `chrome`、`none` → TLS 省略 / Reality 回退 `chrome`）。
+7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`httpupgrade`（通过 `network: ws` + `ws-opts.v2ray-http-upgrade: true` 表示，解析同时兼容 `network: httpupgrade`）、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`（导出时自动将 Surge 6 指纹名转换为 uTLS 名称：`chromium-155` → `chrome`、`apple-26` → `safari`、`auto` → `chrome`、`none` → TLS 省略 / Reality 回退 `chrome`）。
 8. Surge 6+ VLESS 详细约束见下方 [第 4 节](#4-vless-on-surge-6-专项规范)。
 9. Snell 支持 v1–v5（含 `version`、`reuse` 及 `obfs`/`obfs-host`/`obfs-uri`）；Clash 中自动对纯数字 `psk` 加引号且不输出 `udp`。
 
@@ -79,7 +79,7 @@
 | **Clash / Mihomo YAML** | 支持 `proxies:` 及旧版 `Proxy:`；可解析全部 12 种节点类型（`ss`, `ssr`, `vmess`, `vless`, `trojan`, `snell`, `http`[含 `tls`], `socks5`, `wireguard`, `hysteria`, `hysteria2`, `anytls`） |
 | **Surge / Surfboard / Loon INI** | `[Proxy]`（及配套 `[WireGuard <name>]` 节），支持 `ss`、`custom`、`socks5`、`vmess`、`vless`、`http`、`trojan`、`snell`、`wireguard`、`anytls` |
 | **Quantumult X** | 支持 `shadowsocks`（SS/SSR）、`vmess`、`trojan`、`http`、`anytls` 行 |
-| **结构化 JSON** | SIP008 / SS-libev（含 `"version"`）、SSR 配置（含 `"serverSubscribes"` 或 `"local_address"`+`"local_port"`）、V2RayN / Xray 多 `outbounds` JSON（含 `"uiItem"` 或 `"vnext"`，同时解析 VMess 与 VLESS）、SS-Android（`"proxy_apps"`）、SSTap（`"idInUse"`）、Netch（`"ModeFileNameType"`） |
+| **结构化 JSON** | SIP008 / SS-libev（含 `"version"`）、SSR 配置（含 `"serverSubscribes"` 或 `"local_address"`+`"local_port"`）、V2RayN / Xray 多 `outbounds` JSON（含 `"uiItem"` 或 `"vnext"`，同时解析 VMess 与 VLESS；VLESS 支持 `httpupgrade`（`httpupgradeSettings`）及 `tlsSettings`/`xtlsSettings` 的 `allowInsecure`）、SS-Android（`"proxy_apps"`）、SSTap（`"idInUse"`）、Netch（`"ModeFileNameType"`） |
 | **SSD 订阅** | `ssd://` Base64 JSON（同时自动解析流量与到期信息） |
 | **Surge 安装链接** | `surge:///install-config?url=...`（自动解包提取真实订阅 URL） |
 | **内联 `data:` URI** | `data:[<mediatype>][;base64],<payload>`，零网络 I/O |

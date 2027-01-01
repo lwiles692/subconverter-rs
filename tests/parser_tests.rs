@@ -421,5 +421,34 @@ proxies:
     assert_eq!(hu_nodes.len(), 2);
     assert_eq!((hu_nodes[0].transfer_protocol.as_str(), hu_nodes[0].path.as_str(), hu_nodes[0].host.as_str()), ("httpupgrade", "/up1", "h1.test"));
     assert_eq!((hu_nodes[1].transfer_protocol.as_str(), hu_nodes[1].path.as_str()), ("httpupgrade", "/up2"));
+
+    // 8. Clash YAML VLESS httpupgrade (Mihomo ws-opts flag + third-party network: httpupgrade)
+    //    and Xray JSON httpupgradeSettings + tlsSettings/xtlsSettings allowInsecure.
+    let clash_hu = r#"
+proxies:
+  - {name: "VL-HU-MIHOMO", type: vless, server: hu1.test, port: 443, uuid: u-1, tls: true, network: ws, ws-opts: {path: /mhu, headers: {Host: h1.test}, v2ray-http-upgrade: true}}
+  - {name: "VL-HU-WSOPTS", type: vless, server: hu2.test, port: 443, uuid: u-2, tls: true, network: httpupgrade, ws-opts: {path: /whu, headers: {Host: h2.test}}}
+  - {name: "VL-HU-OPTS", type: vless, server: hu3.test, port: 443, uuid: u-3, tls: true, network: httpupgrade, httpupgrade-opts: {path: /ohu, host: h3.test}}
+"#;
+    let mut cn_hu = Vec::new();
+    explode_clash(clash_hu, &mut cn_hu);
+    assert_eq!(cn_hu.len(), 3);
+    assert_eq!((cn_hu[0].transfer_protocol.as_str(), cn_hu[0].path.as_str(), cn_hu[0].host.as_str()), ("httpupgrade", "/mhu", "h1.test"));
+    assert_eq!((cn_hu[1].transfer_protocol.as_str(), cn_hu[1].path.as_str(), cn_hu[1].host.as_str()), ("httpupgrade", "/whu", "h2.test"));
+    assert_eq!((cn_hu[2].transfer_protocol.as_str(), cn_hu[2].path.as_str(), cn_hu[2].host.as_str()), ("httpupgrade", "/ohu", "h3.test"));
+
+    let xray_hu = r#"{"outbounds":[
+        {"protocol":"vless","settings":{"vnext":[{"address":"x1.test","port":443,"users":[{"id":"u1"}]}]},"streamSettings":{"network":"httpupgrade","security":"tls","httpupgradeSettings":{"path":"/xh1","host":"hx1.test"},"tlsSettings":{"serverName":"s1.test","allowInsecure":true}}},
+        {"protocol":"vless","settings":{"vnext":[{"address":"x2.test","port":443,"users":[{"id":"u2"}]}]},"streamSettings":{"network":"httpupgrade","security":"tls","httpupgradeSettings":{"path":"/xh2","headers":{"Host":"hx2.test"}},"tlsSettings":{"serverName":"s2.test","allowInsecure":false}}},
+        {"protocol":"vless","settings":{"vnext":[{"address":"x3.test","port":443,"users":[{"id":"u3"}]}]},"streamSettings":{"network":"tcp","security":"tls","tlsSettings":{"serverName":"s3.test"}}},
+        {"protocol":"vless","settings":{"vnext":[{"address":"x4.test","port":443,"users":[{"id":"u4"}]}]},"streamSettings":{"network":"tcp","security":"xtls","xtlsSettings":{"serverName":"s4.test","allowInsecure":true}}}
+    ]}"#;
+    let mut xnodes = Vec::new();
+    explode_conf_content(xray_hu, &mut xnodes);
+    assert_eq!(xnodes.len(), 4);
+    assert_eq!((xnodes[0].transfer_protocol.as_str(), xnodes[0].path.as_str(), xnodes[0].host.as_str(), xnodes[0].allow_insecure), ("httpupgrade", "/xh1", "hx1.test", TriBool::True));
+    assert_eq!((xnodes[1].transfer_protocol.as_str(), xnodes[1].path.as_str(), xnodes[1].host.as_str(), xnodes[1].allow_insecure), ("httpupgrade", "/xh2", "hx2.test", TriBool::False));
+    assert_eq!(xnodes[2].allow_insecure, TriBool::Undef);
+    assert_eq!(xnodes[3].allow_insecure, TriBool::True);
 }
 

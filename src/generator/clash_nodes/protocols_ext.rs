@@ -47,7 +47,7 @@ fn map_clash_client_fingerprint(raw: &str, has_reality: bool) -> Option<&str> {
     }
 }
 
-/// Serializes VLESS node fields for Clash/Mihomo (`tcp`, `ws`, `grpc`, `http`, `h2`).
+/// Serializes VLESS node fields for Clash/Mihomo (`tcp`, `ws`, `httpupgrade`, `grpc`, `http`, `h2`).
 pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<bool>) -> bool {
     push_str(m, "type", "vless");
     push_str(m, "uuid", &x.user_id);
@@ -75,7 +75,7 @@ pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<
 
     match x.transfer_protocol.as_str() {
         "tcp" => true,
-        "ws" => {
+        "ws" | "httpupgrade" => {
             push_str(m, "network", "ws");
             let mut ws = Vec::new();
             push_str(&mut ws, "path", &x.path);
@@ -84,6 +84,9 @@ pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<
                     "headers".to_string(),
                     YamlVal::Map(vec![("Host".to_string(), YamlVal::Str(x.host.clone()))]),
                 ));
+            }
+            if x.transfer_protocol == "httpupgrade" {
+                ws.push(("v2ray-http-upgrade".to_string(), YamlVal::Bool(true)));
             }
             m.push(("ws-opts".to_string(), YamlVal::Map(ws)));
             true
