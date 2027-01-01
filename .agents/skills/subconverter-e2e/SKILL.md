@@ -13,7 +13,7 @@ description: >-
 
 # subconverter-rs E2E Testing
 
-Run isolated, localhost-only end-to-end verification across **20 live `sing-box` proxy nodes** (13 core + 7 VLESS, including `httpupgrade`), **static edge-case nodes** (Snell v3–v5, scientific-notation `short-id`), **multi-format conversion outputs**, **`mihomo` core data-plane routing/provider tests**, and optional **Surge 6 profile validation** and **baseline parity diffing**.
+Run isolated, localhost-only end-to-end verification across **24 live `sing-box` proxy nodes** (13 core + 7 VLESS, including `httpupgrade` + 4 Snell v5/v6), **static edge-case nodes** (Snell v3–v6, malformed Snell rejection, scientific-notation `short-id`), **multi-format conversion outputs**, **`mihomo` & `sing-box` 1.14+ data-plane routing/provider tests**, and optional **Surge 6 profile validation** and **baseline parity diffing**.
 
 Detailed node, format, and conversion tables live in [references/test_matrix.md](./references/test_matrix.md).
 
@@ -64,21 +64,22 @@ python3 .agents/skills/subconverter-e2e/scripts/run_e2e.py \
    - Creates a fresh temp workspace `/tmp/subconv-e2e-*` and allocates unique ephemeral `127.0.0.1` TCP/UDP ports.
    - Generates a self-signed TLS cert (`openssl`) and dynamic REALITY X25519 keypair (`sing-box generate reality-keypair`).
    - Starts an embedded TLS 1.3 dummy handshake server (for REALITY) and a local `ThreadingHTTPServer` serving `/echo`, `/generate_204`, multi-format subscriptions, external INI configs, and `/rules/e2e_custom.list`.
-   - Starts a single `sing-box` server hosting all **20 live proxy nodes**, routing synthetic `*.test` domains via `override_address: "127.0.0.1"` so zero proxy test traffic leaves localhost.
+   - Starts a single `sing-box` server hosting all **24 live proxy nodes**, routing synthetic `*.test` domains via `override_address: "127.0.0.1"` so zero proxy test traffic leaves localhost.
    - Stages an isolated `subconverter` instance in `work-rs/` (copied `base/`, generated `pref.toml` with `listen = "127.0.0.1"` and `proxy_* = "NONE"`) and polls `GET /version`.
 
 2. **Conversion Matrix & Schema Validation**
-   - Exercises `/sub` across Clash, ClashR, Surge 4/6, QuanX, Loon, Sing-Box, SS/V2Ray/Trojan/Mixed nodelists, `list=true`, `expand=false`, `sort=true&append_type=true`, `include`/`exclude`/`rename`, `!!TYPE=VLESS` groups, Snell v3–v5, and VLESS `httpupgrade` (Clash `ws-opts.v2ray-http-upgrade: true` + `network: httpupgrade`, URI, Surge 6, Xray JSON).
-   - Validates every generated Clash/ClashR config with `mihomo -t -d <tmp>/mihomo-home -f <file>`.
-   - Validates generated `surge&ver=6` output (VLESS + Snell v4/v5) against `POST https://services.nssurge.com/v1/config/validate` (`User-Agent: curl/8.5.0`; reports `SKIP` if unreachable, `FAIL` if reachable and `valid != true`).
+   - Exercises `/sub` across Clash, ClashR, Surge 4/6, Surfboard, QuanX, Loon, Sing-Box, SS/V2Ray/Trojan/Mixed nodelists, `list=true`, `expand=false`, `sort=true&append_type=true`, `include`/`exclude`/`rename`, `!!TYPE=VLESS` groups, Snell v3–v6 (Clash, Surge 6, Surfboard, `snell://` plain/Base64 URI, Netch JSON, Sing-Box v4/v5→4/v6), and VLESS `httpupgrade` (Clash `ws-opts.v2ray-http-upgrade: true` + `network: httpupgrade`, URI, Surge 6, Xray JSON).
+   - Validates every generated Clash/ClashR config with `mihomo -t -d <tmp>/mihomo-home -f <file>` and generated Sing-Box Snell client config with `sing-box check`.
+   - Validates generated `surge&ver=6` outputs (`vless_surge6_out`, `vless_b64_surge6_out`, `snell_surge6_out`) against `POST https://services.nssurge.com/v1/config/validate` (`User-Agent: curl/8.5.0`; reports `SKIP` if unreachable, `FAIL` if reachable and `valid != true`).
    - Optionally runs a second isolated baseline instance (`--compare-bin`) and reports side-by-side status and diff line counts.
 
-3. **Live `mihomo` Data-Plane Verification**
-   - Tests all **20 live nodes** (13 core + 7 VLESS): selects each node via Clash API (`PUT /proxies/<group>` → `204`), verifies HTTP proxy (`GET http://e2e-proxy.test:<port>/echo` → `200` + echo token), verifies RFC 1928 SOCKS5 proxy (`200` + echo token), queries `/delay`, and asserts the exact `sing-box` inbound-tag hit count delta in `singbox.log` is `>= 2`.
+3. **Live `mihomo` & `sing-box` Data-Plane Verification**
+   - Tests all **24 live nodes** (13 core + 7 VLESS + 4 Snell v5/v6): selects each node via Clash API (`PUT /proxies/<group>` → `204`), verifies HTTP proxy (`GET http://e2e-*.test:<port>/echo` → `200` + echo token), verifies RFC 1928 SOCKS5 proxy (`200` + echo token), queries `/delay`, and asserts the exact `sing-box` inbound-tag hit count delta in `singbox.log` is `>= 2`.
    - Tests **6 routing & policy-group checks**: `DOMAIN->Proxy`, `IP-CIDR->DIRECT` (`sb_delta == 0`), `DOMAIN->REJECT` (blocked, `sb_delta == 0`), `DOMAIN->Auto (url-test)`, `DOMAIN->Fallback`, and `DOMAIN->LB (load-balance)`.
    - Tests **`rule-providers`** (`expand=false` + `GET /providers/rules` + routed request) and **`proxy-providers`** (`list=true` loaded via `use:`).
-   - Tests **6 multi-format live round-trips** (`core_b64`, `core_surge`, `core_quanx`, `vless_b64`, `vless_surge6`, `vless_xray` → `clash`, with `vless_xray` tested without `&scv=true` to verify native `tlsSettings.allowInsecure`).
-   - Stops each `mihomo` instance cleanly before starting the next so ports and logs never collide.
+   - Tests **11 multi-format live `mihomo` round-trips** (`core_b64`, `core_surge`, `core_quanx`, `vless_b64`, `vless_surge6`, `vless_xray`, `snell_clash`, `snell_surge_to_clash`, `snell_uri_to_clash`, `snell_uri_b64_to_clash`, `netch_snell` → `clash`, including `vless_xray` without `&scv=true` and Snell v6 `reuse: true` + multi-user `userkey` authentication).
+   - Tests **live `sing-box` 1.14+ client Snell outbounds** exported via `target=singbox&list=true` (`E2E Snell v6 Default`, `E2E Snell v6 Unshaped` with `userkey`, `E2E Snell v6 Raw` with escaped PSK, and `E2E Snell v5 HTTP` downgraded `v5->v4`) over HTTP and SOCKS5 against the live `sing-box` server.
+   - Stops each `mihomo` and `sing-box-client` instance cleanly before starting the next so ports and logs never collide.
 
 ## Mandatory Cleanup & Post-Test Verification
 

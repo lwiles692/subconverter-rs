@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Self-contained end-to-end test runner for subconverter-rs.
 
-Spins up an isolated localhost-only topology (sing-box with 19 live proxy
-inbounds, TLS 1.3 REALITY dummy server, HTTP echo/subscription/ruleset server,
-staged subconverter instance, and ephemeral mihomo instances), verifies
-multi-format conversions, Surge 6 validation, live HTTP/SOCKS5 traffic, routing
-rules, rule/proxy providers, and multi-format round-trips, then unconditionally
-terminates all spawned process groups and deletes the temp workspace.
+Spins up an isolated localhost-only topology (sing-box with 24 live proxy
+inbounds covering core protocols, 7 VLESS transports, and Snell v5/v6 modes,
+TLS 1.3 REALITY dummy server, HTTP echo/subscription/ruleset server, staged
+subconverter instance, and ephemeral mihomo / sing-box client instances),
+verifies multi-format conversions, Surge 6 validation, live HTTP/SOCKS5
+traffic, routing rules, rule/proxy providers, and multi-format round-trips,
+then unconditionally terminates all spawned process groups and deletes the
+temp workspace.
 """
 
 from __future__ import annotations
@@ -49,6 +51,11 @@ SYNTH_DOMAINS = [
     "e2e-fb.test",
     "e2e-lb.test",
     "e2e-vless.test",
+    "e2e-snell.test",
+    "e2e-sb-snell-def.test",
+    "e2e-sb-snell-unsh.test",
+    "e2e-sb-snell-raw.test",
+    "e2e-sb-snell-v4.test",
 ]
 
 
@@ -669,6 +676,10 @@ def build_singbox_config(
         {"type": "vless", "tag": "in-vless-grpc", "listen": "127.0.0.1", "listen_port": ports["vless_grpc"], "users": [{"uuid": TEST_UUID}], "tls": dict(tls_vless), "transport": {"type": "grpc", "service_name": "vlessgrpc"}},
         {"type": "vless", "tag": "in-vless-http", "listen": "127.0.0.1", "listen_port": ports["vless_http"], "users": [{"uuid": TEST_UUID}], "transport": {"type": "http", "path": "/vlesshttp", "host": ["e2e.local"]}},
         {"type": "vless", "tag": "in-vless-h2", "listen": "127.0.0.1", "listen_port": ports["vless_h2"], "users": [{"uuid": TEST_UUID}], "tls": {**tls_vless, "alpn": ["h2"]}, "transport": {"type": "http", "path": "/vlessh2", "host": ["e2e.local"]}},
+        {"type": "snell", "tag": "in-snell-v6-def", "listen": "127.0.0.1", "listen_port": ports["snell_v6_def"], "version": 6, "psk": "123456789012", "mode": "default"},
+        {"type": "snell", "tag": "in-snell-v6-unshaped", "listen": "127.0.0.1", "listen_port": ports["snell_v6_unshaped"], "version": 6, "psk": "e2e+snell6psk123", "mode": "unshaped", "users": [{"name": "e2e-u1", "userkey": "987654"}]},
+        {"type": "snell", "tag": "in-snell-v6-raw", "listen": "127.0.0.1", "listen_port": ports["snell_v6_raw"], "version": 6, "psk": 'snell"key,sp 1\\', "mode": "unsafe-raw"},
+        {"type": "snell", "tag": "in-snell-v5-http", "listen": "127.0.0.1", "listen_port": ports["snell_v5_http"], "version": 5, "psk": "snellv5httppass", "obfs_mode": "http"},
     ]
     return {
         "log": {"level": "info", "output": str(log_path), "timestamp": False},
@@ -784,6 +795,34 @@ STATIC VLESS HTTPUpgrade = vless, hu.example.com, 443, username={TEST_UUID}, tls
             },
         ]
     })
+    snell_raw_psk_escaped = r'snell\"key,sp 1\\'
+    snell_clash = (
+        "proxies:\n"
+        f'  - {{name: E2E Snell v6 Default, server: 127.0.0.1, port: {p["snell_v6_def"]}, type: snell, psk: "123456789012", version: 6, mode: default, reuse: true, udp: true, tfo: true}}\n'
+        f'  - {{name: E2E Snell v6 Unshaped, server: 127.0.0.1, port: {p["snell_v6_unshaped"]}, type: snell, psk: "e2e+snell6psk123", userkey: "987654", version: 6, mode: " UNSHAPED ", reuse: false, udp: true, fast-open: true}}\n'
+        f'  - {{name: E2E Snell v6 Raw, server: 127.0.0.1, port: {p["snell_v6_raw"]}, type: snell, psk: "{snell_raw_psk_escaped}", version: 6, mode: unsafe-raw, obfs-opts: {{mode: none, host: ignored.test}}}}\n'
+        f'  - {{name: E2E Snell v5 HTTP, server: 127.0.0.1, port: {p["snell_v5_http"]}, type: snell, psk: snellv5httppass, version: 5, reuse: true, udp: true, obfs-opts: {{mode: http, host: bing.com, uri: "/ok?v=5"}}}}\n'
+        '  - {name: STATIC Snell v3, server: sn3.example.com, port: 6160, type: snell, psk: "123456", version: 3, udp: true, obfs-opts: {mode: http, host: obfs.example.com}}\n'
+        '  - {name: BAD Snell v6 ShortPSK, server: bad.example.com, port: 6160, type: snell, psk: "short123456", version: 6}\n'
+        '  - {name: BAD Snell v6 Obfs, server: bad.example.com, port: 6160, type: snell, psk: "123456789012", version: 6, obfs-opts: {mode: http, host: bing.com}}\n'
+        '  - {name: BAD Snell v6 BadMode, server: bad.example.com, port: 6160, type: snell, psk: "123456789012", version: 6, mode: fast}\n'
+        '  - {name: BAD Snell Ver7, server: bad.example.com, port: 6160, type: snell, psk: "123456789012", version: 7}\n'
+        '  - {name: BAD Snell BadVer, server: bad.example.com, port: 6160, type: snell, psk: "123456789012", version: -1}\n'
+    )
+    snell_surge = (
+        "[Proxy]\n"
+        f'E2E Snell v6 Default = snell, 127.0.0.1, {p["snell_v6_def"]}, psk=123456789012, version="6", mode="default", reuse=true, udp-relay=true, underlying-proxy="Entry, Group"\n'
+        f'E2E Snell v6 Unshaped = snell, 127.0.0.1, {p["snell_v6_unshaped"]}, psk=e2e+snell6psk123, version=6, mode=unshaped, reuse=false, userkey="987654", udp-relay=true\n'
+        f'E2E Snell v6 Raw = snell, 127.0.0.1, {p["snell_v6_raw"]}, psk="{snell_raw_psk_escaped}", version=6, mode=unsafe-raw\n'
+        f'E2E Snell v5 HTTP = snell, 127.0.0.1, {p["snell_v5_http"]}, psk=snellv5httppass, version=5, obfs=http, obfs-host=bing.com, obfs-uri=/ok?v=5, reuse=true\n'
+        f'BAD Snell Surge Ver = snell, 127.0.0.1, {p["snell_v6_def"]}, psk=123456789012, version=abc\n'
+    )
+    snell_uris = "\n".join([
+        f"snell://123456789012@127.0.0.1:{p['snell_v6_def']}?version=6&mode=default&reuse=true&udp=1#E2E%20Snell%20v6%20Default",
+        f"snell://e2e+snell6psk123@127.0.0.1:{p['snell_v6_unshaped']}?version=6&mode=unshaped&userkey=987654&reuse=false&udp=1#E2E%20Snell%20v6%20Unshaped",
+        f"snell://snellv5httppass@127.0.0.1:{p['snell_v5_http']}?obfs=http&obfs-host=bing.com&obfs-uri=/ok?a=1#E2E%20Snell%20v5%20HTTP",
+        f"snell://badverpsk12345@127.0.0.1:{p['snell_v6_def']}?version=abc#BAD%20Snell%20URI%20Ver",
+    ])
     netch_snell = "\n".join([
         "Netch://" + b64(json.dumps({
             "Remark": "Netch Snell v4", "Hostname": "sn4.example.com", "Port": 6161,
@@ -794,6 +833,12 @@ STATIC VLESS HTTPUpgrade = vless, hu.example.com, 443, username={TEST_UUID}, tls
             "Remark": "Netch Snell v5", "Hostname": "sn5.example.com", "Port": 6162,
             "Type": "Snell", "Password": "snellpass5", "SnellVersion": 5, "SnellReuse": False,
             "OBFS": "http", "Host": "obfs.example.com", "OBFSUri": "/check",
+        })),
+        "Netch://" + b64(json.dumps({
+            "Remark": "E2E Snell v6 Netch", "Hostname": "127.0.0.1", "Port": p["snell_v6_unshaped"],
+            "Type": "Snell", "Password": "e2e+snell6psk123", "SnellVersion": 6,
+            "SnellMode": " unshaped ", "SnellUserKey": "987654", "SnellReuse": True,
+            "EnableUDP": True,
         })),
     ])
 
@@ -858,6 +903,10 @@ ruleset=Proxy,[]FINAL
         "/sub/vless_b64.txt": ("text/plain; charset=utf-8", b64(vless_uris)),
         "/sub/vless_surge6.conf": ("text/plain; charset=utf-8", vless_surge6),
         "/sub/vless_xray.json": ("application/json; charset=utf-8", vless_xray),
+        "/sub/snell_clash.yaml": ("text/yaml; charset=utf-8", snell_clash),
+        "/sub/snell_surge.conf": ("text/plain; charset=utf-8", snell_surge),
+        "/sub/snell_uris.txt": ("text/plain; charset=utf-8", snell_uris),
+        "/sub/snell_uris_b64.txt": ("text/plain; charset=utf-8", b64(snell_uris)),
         "/sub/netch_snell.txt": ("text/plain; charset=utf-8", netch_snell),
         "/cfg/e2e_rules.ini": ("text/plain; charset=utf-8", e2e_rules_ini),
         "/cfg/e2e_expand_false.ini": ("text/plain; charset=utf-8", e2e_expand_false_ini),
@@ -874,6 +923,17 @@ def mihomo_test(mihomo_bin: Path, mihomo_home: Path, cfg_path: Path) -> Tuple[bo
         capture_output=True,
         text=True,
         timeout=45,
+    )
+    msg = (proc.stdout + "\n" + proc.stderr).strip()
+    return proc.returncode == 0, msg
+
+
+def singbox_check(singbox_bin: Path, cfg_path: Path) -> Tuple[bool, str]:
+    proc = subprocess.run(
+        [str(singbox_bin), "check", "-c", str(cfg_path)],
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     msg = (proc.stdout + "\n" + proc.stderr).strip()
     return proc.returncode == 0, msg
@@ -979,16 +1039,16 @@ def socks5_http_get(socks_port: int, target_host: str, target_port: int, path: s
 def count_inbound_hits(log_path: Path, tag: str) -> int:
     if not log_path.exists():
         return 0
-    needle = f"[{tag}]: inbound connection"
+    tag_marker = f"[{tag}]: "
     with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
-        return sum(1 for line in fh if needle in line)
+        return sum(1 for line in fh if tag_marker in line and "inbound connection " in line)
 
 
 def count_total_inbound_hits(log_path: Path) -> int:
     if not log_path.exists():
         return 0
     with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
-        return sum(1 for line in fh if "]: inbound connection" in line)
+        return sum(1 for line in fh if "]: " in line and "inbound connection " in line)
 
 
 def validate_surge6_remote(content: str, timeout: int) -> Tuple[str, str]:
@@ -1116,7 +1176,7 @@ def run_suite(args: argparse.Namespace) -> int:
         cert_path, key_path = generate_tls_cert(env.tmp_dir / "certs")
         reality_priv, reality_pub = generate_reality_keypair(singbox_bin)
 
-        # Allocate ephemeral ports for all services and 19 proxy inbounds.
+        # Allocate ephemeral ports for all services and 24 proxy inbounds.
         echo_port = env.alloc_port()
         reality_hs_port = env.alloc_port()
         sub_port = env.alloc_port()
@@ -1124,6 +1184,7 @@ def run_suite(args: argparse.Namespace) -> int:
         mihomo_http = env.alloc_port()
         mihomo_socks = env.alloc_port()
         mihomo_api = env.alloc_port()
+        sb_client_mixed = env.alloc_port()
 
         proxy_ports = {
             "ss_aes": env.alloc_port(),
@@ -1146,6 +1207,10 @@ def run_suite(args: argparse.Namespace) -> int:
             "vless_grpc": env.alloc_port(),
             "vless_http": env.alloc_port(),
             "vless_h2": env.alloc_port(),
+            "snell_v6_def": env.alloc_port(),
+            "snell_v6_unshaped": env.alloc_port(),
+            "snell_v6_raw": env.alloc_port(),
+            "snell_v5_http": env.alloc_port(),
         }
 
         # Start embedded TLS 1.3 dummy server + HTTP fixture server.
@@ -1157,7 +1222,7 @@ def run_suite(args: argparse.Namespace) -> int:
         wait_for_tcp(echo_port, 5.0)
         wait_for_tcp(reality_hs_port, 5.0)
 
-        # Start sing-box with all 20 live proxy nodes.
+        # Start sing-box with all 24 live proxy nodes.
         singbox_log = env.tmp_dir / "singbox.log"
         singbox_cfg = env.tmp_dir / "singbox-server.json"
         singbox_cfg.write_text(
@@ -1178,7 +1243,7 @@ def run_suite(args: argparse.Namespace) -> int:
             if singbox_log.exists() and "sing-box started" in singbox_log.read_text(encoding="utf-8", errors="replace"):
                 break
             time.sleep(0.1)
-        log("Started sing-box with 20 live proxy inbounds")
+        log("Started sing-box with 24 live proxy inbounds")
 
         # Start isolated subconverter (and optional baseline).
         stage_subconverter(env, "work-rs", repo_root, sub_bin, sub_port, mihomo_http, mihomo_socks, mihomo_api)
@@ -1217,12 +1282,20 @@ def run_suite(args: argparse.Namespace) -> int:
             ("vless_b64", f"target=clash&url={q(f'{fx}/sub/vless_b64.txt')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_surge6", f"target=clash&url={q(f'{fx}/sub/vless_surge6.conf')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_xray_json", f"target=clash&url={q(f'{fx}/sub/vless_xray.json')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
+            ("snell_clash", f"target=clash&url={q(f'{fx}/sub/snell_clash.yaml')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
+            ("snell_surge_to_clash", f"target=clash&url={q(f'{fx}/sub/snell_surge.conf')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
+            ("snell_uri_to_clash", f"target=clash&url={q(f'{fx}/sub/snell_uris.txt')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
+            ("snell_uri_b64_to_clash", f"target=clash&url={q(f'{fx}/sub/snell_uris_b64.txt')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("netch_snell", f"target=clash&url={q(f'{fx}/sub/netch_snell.txt')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_clashr", f"target=clashr&url={q(f'{fx}/sub/vless_clash.yaml')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_surge6_out", f"target=surge&ver=6&url={q(f'{fx}/sub/vless_clash.yaml')}&config={q(f'{fx}/cfg/e2e_surge_base.ini')}", "conf"),
             ("vless_b64_surge6_out", f"target=surge&ver=6&url={q(f'{fx}/sub/vless_b64.txt')}&config={q(f'{fx}/cfg/e2e_surge_base.ini')}", "conf"),
+            ("snell_surge6_out", f"target=surge&ver=6&url={q(f'{fx}/sub/snell_clash.yaml')}&config={q(f'{fx}/cfg/e2e_surge_base.ini')}", "conf"),
+            ("snell_surge_rt_list", f"target=surge&ver=6&list=true&url={q(f'{fx}/sub/snell_surge.conf')}", "conf"),
+            ("snell_surfboard_out", f"target=surfboard&url={q(f'{fx}/sub/snell_clash.yaml')}&config={q(f'{fx}/cfg/e2e_surge_base.ini')}", "conf"),
             ("vless_surge4_skip", f"target=surge&ver=4&url={q(f'{fx}/sub/vless_clash.yaml')}&config={q(f'{fx}/cfg/e2e_surge_base.ini')}", "conf"),
             ("vless_singbox_skip", f"target=singbox&url={q(f'{fx}/sub/vless_clash.yaml')}", "json"),
+            ("snell_singbox_out", f"target=singbox&list=true&url={q(f'{fx}/sub/snell_clash.yaml')}", "json"),
             ("vless_v2ray_out", f"target=v2ray&url={q(f'{fx}/sub/vless_clash.yaml')}", "txt"),
             ("vless_mixed_out", f"target=mixed&url={q(f'{fx}/sub/vless_clash.yaml')}", "txt"),
         ]
@@ -1256,8 +1329,38 @@ def run_suite(args: argparse.Namespace) -> int:
             failures.append("!!TYPE=VLESS group assertion failed")
 
         netch_txt = outputs["netch_snell"].read_text(encoding="utf-8")
-        if "Netch Snell v4" not in netch_txt or "Netch Snell v5" not in netch_txt or "reuse: true" not in netch_txt:
-            failures.append("netch_snell assertion failed")
+        for token in ("Netch Snell v4", "Netch Snell v5", "E2E Snell v6 Netch", 'userkey: "987654"', "mode: unshaped", "reuse: true"):
+            if token not in netch_txt:
+                failures.append(f"netch_snell missing expected token: {token}")
+
+        snell_clash_txt = outputs["snell_clash"].read_text(encoding="utf-8")
+        for token in ('psk: "123456789012"', 'userkey: "987654"', "mode: default", "mode: unshaped", "mode: unsafe-raw", "udp: true"):
+            if token not in snell_clash_txt:
+                failures.append(f"snell_clash missing expected token: {token}")
+        if "BAD Snell" in snell_clash_txt:
+            failures.append("snell_clash emitted invalid Snell v6/version node")
+
+        snell_surge6_txt = outputs["snell_surge6_out"].read_text(encoding="utf-8")
+        for token in ("version=6", "mode=default", "mode=unshaped", "mode=unsafe-raw", r'psk="snell\"key,sp 1\\"'):
+            if token not in snell_surge6_txt:
+                failures.append(f"snell_surge6_out missing expected token: {token}")
+        if "userkey=" in snell_surge6_txt or "BAD Snell" in snell_surge6_txt:
+            failures.append("snell_surge6_out leaked userkey or invalid Snell node")
+
+        snell_rt_txt = outputs["snell_surge_rt_list"].read_text(encoding="utf-8")
+        for token in ('underlying-proxy="Entry, Group"', r'psk="snell\"key,sp 1\\"'):
+            if token not in snell_rt_txt:
+                failures.append(f"snell_surge_rt_list missing expected token: {token}")
+        if "BAD Snell" in snell_rt_txt:
+            failures.append("snell_surge_rt_list emitted malformed Snell node")
+
+        snell_sb_txt = outputs["snell_surfboard_out"].read_text(encoding="utf-8")
+        for token in ("version=6", "mode=unshaped", "mode=unsafe-raw"):
+            if token not in snell_sb_txt:
+                failures.append(f"snell_surfboard_out missing expected token: {token}")
+        for forbidden in ("reuse=", "userkey=", "obfs-uri=", "BAD Snell"):
+            if forbidden in snell_sb_txt:
+                failures.append(f"snell_surfboard_out unexpectedly emitted {forbidden}")
 
         surge6_txt = outputs["vless_surge6_out"].read_text(encoding="utf-8")
         for token in ("client-fingerprint=chromium-155", "ws-http-upgrade=true", "version=4", "version=5"):
@@ -1279,13 +1382,34 @@ def run_suite(args: argparse.Namespace) -> int:
         if "= vless," in surge4_txt:
             failures.append("vless_surge4_skip unexpectedly emitted VLESS node")
 
-        for jcase in ("core_singbox_out", "vless_singbox_skip"):
+        snell_sb_outbounds: List[dict] = []
+        for jcase in ("core_singbox_out", "vless_singbox_skip", "snell_singbox_out"):
             try:
                 parsed = json.loads(outputs[jcase].read_text(encoding="utf-8"))
+                obs = parsed.get("outbounds", [])
                 if jcase == "vless_singbox_skip":
-                    types = {o.get("type") for o in parsed.get("outbounds", [])}
-                    if "vless" in types or "snell" in types:
-                        failures.append(f"vless_singbox_skip emitted unsupported outbound types: {types}")
+                    types = {o.get("type") for o in obs}
+                    snell_obs = {o.get("tag"): o for o in obs if o.get("type") == "snell"}
+                    if "vless" in types:
+                        failures.append(f"vless_singbox_skip emitted unsupported VLESS outbound: {types}")
+                    if "STATIC Snell v3" in snell_obs:
+                        failures.append("vless_singbox_skip unexpectedly emitted Snell v3")
+                    for expected_tag in ("STATIC Snell v4", "STATIC Snell v5"):
+                        if expected_tag not in snell_obs or snell_obs[expected_tag].get("version") != 4:
+                            failures.append(f"vless_singbox_skip missing mapped Snell v4 outbound {expected_tag}: {snell_obs}")
+                elif jcase == "snell_singbox_out":
+                    snell_sb_outbounds = obs
+                    by_tag = {o.get("tag"): o for o in obs}
+                    expected_tags = {"E2E Snell v6 Default", "E2E Snell v6 Unshaped", "E2E Snell v6 Raw", "E2E Snell v5 HTTP"}
+                    if set(by_tag.keys()) != expected_tags:
+                        failures.append(f"snell_singbox_out tag mismatch: got={set(by_tag.keys())} expected={expected_tags}")
+                    else:
+                        if by_tag["E2E Snell v6 Unshaped"].get("userkey") != "987654" or by_tag["E2E Snell v6 Unshaped"].get("mode") != "unshaped":
+                            failures.append(f"snell_singbox_out v6 unshaped mismatch: {by_tag['E2E Snell v6 Unshaped']}")
+                        if by_tag["E2E Snell v6 Raw"].get("psk") != 'snell"key,sp 1\\':
+                            failures.append(f"snell_singbox_out v6 raw PSK mismatch: {by_tag['E2E Snell v6 Raw']}")
+                        if by_tag["E2E Snell v5 HTTP"].get("version") != 4 or by_tag["E2E Snell v5 HTTP"].get("obfs_mode") != "http":
+                            failures.append(f"snell_singbox_out v5->v4 mismatch: {by_tag['E2E Snell v5 HTTP']}")
             except Exception as exc:
                 failures.append(f"{jcase} invalid JSON: {exc}")
 
@@ -1306,7 +1430,11 @@ def run_suite(args: argparse.Namespace) -> int:
 
         # Optional remote Surge 6 official validator check.
         if not args.no_surge_validate:
-            for sname, stext in (("vless_surge6_out", surge6_txt), ("vless_b64_surge6_out", surge6_b64_txt)):
+            for sname, stext in (
+                ("vless_surge6_out", surge6_txt),
+                ("vless_b64_surge6_out", surge6_b64_txt),
+                ("snell_surge6_out", snell_surge6_txt),
+            ):
                 surge_val_status, surge_val_msg = validate_surge6_remote(stext, args.timeout)
                 log(f"Surge 6 official validator ({sname}): {surge_val_status} ({surge_val_msg})")
                 if surge_val_status == "FAIL":
@@ -1438,8 +1566,14 @@ def run_suite(args: argparse.Namespace) -> int:
                 failures.append(f"VLESS node failed: {res}")
         env.stop_proc("mihomo")
 
-        # Live multi-format round-trips
-        log("Phase 3e: Live multi-format round-trips...")
+        # Live 4 Snell v5/v6 nodes + multi-format round-trips
+        snell_all_targets = [
+            ("E2E Snell v6 Default", "in-snell-v6-def"),
+            ("E2E Snell v6 Unshaped", "in-snell-v6-unshaped"),
+            ("E2E Snell v6 Raw", "in-snell-v6-raw"),
+            ("E2E Snell v5 HTTP", "in-snell-v5-http"),
+        ]
+        log("Phase 3e: Live multi-format round-trips (Core, VLESS, Snell v5/v6)...")
         round_trips = [
             ("core_b64", "e2e-proxy.test", [("E2E AnyTLS", "in-anytls"), ("E2E Hysteria2 Obfs", "in-hy2"), ("E2E SOCKS5 Auth", "in-socks5")]),
             ("core_surge", "e2e-proxy.test", [("E2E SOCKS5 Auth", "in-socks5")]),
@@ -1457,15 +1591,92 @@ def run_suite(args: argparse.Namespace) -> int:
                     (f"127.0.0.1:{proxy_ports['vless_grpc']}", "in-vless-grpc"),
                 ],
             ),
+            ("snell_clash", "e2e-snell.test", snell_all_targets),
+            ("snell_surge_to_clash", "e2e-snell.test", snell_all_targets),
+            (
+                "snell_uri_to_clash",
+                "e2e-snell.test",
+                [
+                    ("E2E Snell v6 Default", "in-snell-v6-def"),
+                    ("E2E Snell v6 Unshaped", "in-snell-v6-unshaped"),
+                    ("E2E Snell v5 HTTP", "in-snell-v5-http"),
+                ],
+            ),
+            ("snell_uri_b64_to_clash", "e2e-snell.test", [("E2E Snell v6 Unshaped", "in-snell-v6-unshaped")]),
+            ("netch_snell", "e2e-snell.test", [("E2E Snell v6 Netch", "in-snell-v6-unshaped")]),
         ]
         for case_name, host, targets in round_trips:
             start_mihomo(env, mihomo_bin, mihomo_home, outputs[case_name], mihomo_api, f"mihomo-{case_name}")
             for node_name, tag in targets:
                 res = probe_node(mihomo_api, mihomo_http, mihomo_socks, singbox_log, "Proxy", node_name, tag, host, echo_port, args.timeout)
-                log(f"  {case_name:16s} -> {node_name:21s} ok={res['ok']} hits={res['sb_delta']}")
+                log(f"  {case_name:22s} -> {node_name:21s} ok={res['ok']} hits={res['sb_delta']}")
                 if not res["ok"]:
                     failures.append(f"Round-trip failed ({case_name}): {res}")
             env.stop_proc("mihomo")
+
+        # Phase 3f: Live sing-box 1.14+ client verification for target=singbox Snell v6 & v5->v4 outbounds.
+        log("Phase 3f: Live sing-box client Snell v6 & v5->v4 outbound verification...")
+        sb_client_cfg = env.tmp_dir / "singbox-client-snell.json"
+        sb_client_log = env.tmp_dir / "singbox-client-snell.log"
+        sb_client_doc = {
+            "log": {"level": "info", "output": str(sb_client_log), "timestamp": False},
+            "inbounds": [
+                {"type": "mixed", "tag": "mixed-in", "listen": "127.0.0.1", "listen_port": sb_client_mixed}
+            ],
+            "outbounds": snell_sb_outbounds + [{"type": "direct", "tag": "direct"}],
+            "route": {
+                "rules": [
+                    {"domain": ["e2e-sb-snell-def.test"], "action": "route", "outbound": "E2E Snell v6 Default"},
+                    {"domain": ["e2e-sb-snell-unsh.test"], "action": "route", "outbound": "E2E Snell v6 Unshaped"},
+                    {"domain": ["e2e-sb-snell-raw.test"], "action": "route", "outbound": "E2E Snell v6 Raw"},
+                    {"domain": ["e2e-sb-snell-v4.test"], "action": "route", "outbound": "E2E Snell v5 HTTP"},
+                ],
+                "final": "direct",
+            },
+        }
+        sb_client_cfg.write_text(json.dumps(sb_client_doc, indent=2), encoding="utf-8")
+        ok_sb, msg_sb = singbox_check(singbox_bin, sb_client_cfg)
+        if not ok_sb:
+            failures.append(f"sing-box check failed for snell_singbox_out: {msg_sb}")
+        else:
+            env.spawn(
+                "sing-box-client",
+                [str(singbox_bin), "run", "-c", str(sb_client_cfg)],
+                env.tmp_dir,
+                env.tmp_dir / "singbox-client-stdout.log",
+            )
+            wait_for_tcp(sb_client_mixed, 10.0)
+            sb_targets = [
+                ("E2E Snell v6 Default", "e2e-sb-snell-def.test", "in-snell-v6-def"),
+                ("E2E Snell v6 Unshaped", "e2e-sb-snell-unsh.test", "in-snell-v6-unshaped"),
+                ("E2E Snell v6 Raw", "e2e-sb-snell-raw.test", "in-snell-v6-raw"),
+                ("E2E Snell v5 HTTP", "e2e-sb-snell-v4.test", "in-snell-v5-http"),
+            ]
+            for label, host, tag in sb_targets:
+                before = count_inbound_hits(singbox_log, tag)
+                try:
+                    hc, hb = http_proxy_get(sb_client_mixed, host, echo_port, "/echo", args.timeout)
+                except Exception:
+                    hc, hb = 0, ""
+                try:
+                    sc, sb_body = socks5_http_get(sb_client_mixed, host, echo_port, "/echo", args.timeout)
+                except Exception:
+                    sc, sb_body = 0, ""
+                time.sleep(0.15)
+                delta = count_inbound_hits(singbox_log, tag) - before
+                ok = hc == 200 and ECHO_TOKEN in hb and sc == 200 and ECHO_TOKEN in sb_body and delta >= 2
+                log(f"  sing-box -> {label:21s} ok={ok} http={hc == 200} socks={sc == 200} hits={delta}")
+                if not ok:
+                    failures.append(f"Sing-Box Snell client failed ({label}): http={hc} socks={sc} hits={delta}")
+            env.stop_proc("sing-box-client")
+
+            sb_log_txt = singbox_log.read_text(encoding="utf-8", errors="replace") if singbox_log.exists() else ""
+            for expected_user_hit in (
+                "[in-snell-v6-unshaped]: [e2e-u1] inbound connection to e2e-snell.test:",
+                "[in-snell-v6-unshaped]: [e2e-u1] inbound connection to e2e-sb-snell-unsh.test:",
+            ):
+                if expected_user_hit not in sb_log_txt:
+                    failures.append(f"Missing Snell v6 multi-user userkey auth hit in singbox.log: {expected_user_hit}")
 
         if parity_summary:
             log("Baseline parity summary (--compare-bin):")
@@ -1476,12 +1687,21 @@ def run_suite(args: argparse.Namespace) -> int:
             if singbox_log.exists():
                 sb_lines = [
                     ln for ln in singbox_log.read_text(encoding="utf-8", errors="replace").splitlines()
-                    if "ERROR" in ln or "reality" in ln.lower()
+                    if "ERROR" in ln or "reality" in ln.lower() or "snell" in ln.lower()
                 ]
                 if sb_lines:
-                    log("sing-box error/reality tail:")
+                    log("sing-box error/reality/snell tail:")
                     for ln in sb_lines[-20:]:
                         log(f"  [sb] {ln}")
+            if sb_client_log.exists():
+                sbc_lines = [
+                    ln for ln in sb_client_log.read_text(encoding="utf-8", errors="replace").splitlines()
+                    if "ERROR" in ln or "WARN" in ln
+                ]
+                if sbc_lines:
+                    log("sing-box-client error/warn tail:")
+                    for ln in sbc_lines[-10:]:
+                        log(f"  [sb-client] {ln}")
             for mlog in sorted(env.tmp_dir.glob("mihomo-*.log")):
                 m_lines = [
                     ln for ln in mlog.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -1496,7 +1716,7 @@ def run_suite(args: argparse.Namespace) -> int:
                 log(f"  - {err}")
             return 1
 
-        log("ALL E2E CHECKS PASSED (20/20 live nodes, 6 routing, rule/proxy providers, 6 multi-format round-trips)")
+        log("ALL E2E CHECKS PASSED (24/24 live nodes, 6 routing, rule/proxy providers, 11 multi-format round-trips, live sing-box Snell client)")
         return 0
     finally:
         cleanup = env.cleanup()
