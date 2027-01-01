@@ -61,7 +61,7 @@
 4. Surge 导出 SSR 需在 `[surge_external_proxy]` 中配置非空 `surge_ssr_path`（作为 `external` 代理导出）。
 5. SSR 节点仅在 `protocol=origin` 且 `obfs=plain` 且加密方式为标准 SS 算法时，才兼容导出到 `ss` / `sssub` / `ssd`。
 6. Surge / Surfboard / Loon 的 VMess 仅支持 `tcp` 与 `ws` 传输层；其他传输层（如 `grpc`/`h2`/`kcp`）会被跳过。
-7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`。
+7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`（导出时自动将 Surge 6 指纹名转换为 uTLS 名称：`chromium-155` → `chrome`、`apple-26` → `safari`、`auto` → `chrome`、`none` → TLS 省略 / Reality 回退 `chrome`）。
 8. Surge 6+ VLESS 详细约束见下方 [第 4 节](#4-vless-on-surge-6-专项规范)。
 9. Snell 支持 v1–v5（含 `version`、`reuse` 及 `obfs`/`obfs-host`/`obfs-uri`）；Clash 中自动对纯数字 `psk` 加引号且不输出 `udp`。
 

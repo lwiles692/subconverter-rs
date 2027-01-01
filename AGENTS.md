@@ -59,5 +59,6 @@ cargo test --doc --locked
 | 编写或修改 `tests/` 下测试与夹具 | `tests/AGENTS.md`（进入 `tests/` 时自动加载） |
 | 部署、配置、安全加固、热重载、排障 | `docs/AGENT-OPS.md`（或激活 skill `deploy-ops`） |
 | 同步规则集、构建发行包、验证产物或发版 | 激活 skill `release-package`（`.agents/skills/release-package/SKILL.md`） |
+| 本地多协议端到端（E2E）测试（sing-box + mihomo + 自动清理） | 激活 skill `subconverter-e2e`（`.agents/skills/subconverter-e2e/SKILL.md`） |
 | 检索协议矩阵、API 参数、配置字典、匹配器、模板或 C++ 差异 | `docs/wiki/README.md`（功能知识库总索引） |
 | 开发环境初始化 | `.agents/environment.json` |
