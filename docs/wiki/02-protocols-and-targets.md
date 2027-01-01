@@ -63,7 +63,7 @@
 6. Surge / Surfboard / Loon 的 VMess 仅支持 `tcp` 与 `ws` 传输层；其他传输层（如 `grpc`/`h2`/`kcp`）会被跳过。
 7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`。
 8. Surge 6+ VLESS 详细约束见下方 [第 4 节](#4-vless-on-surge-6-专项规范)。
-9. Snell 支持 v1–v6（详情见下方 [Snell v6 专项规范](#41-snell-v6-专项规范)）；Clash 中纯数字 `psk`/`userkey` 自动加引号，v3–v6 允许输出 `udp: true`；Sing-Box 支持 `v4`（`v5` 映射为 `4`）与 `v6`，跳过 v1–v3 与 v4 `tls` 混淆。
+9. Snell 支持 v1–v6（详情见下方 [Snell v6 专项规范](#41-snell-v6-专项规范)）；Surge 导出器不对 Snell v6 做 `ver` 下限拦截（实际客户端需 Surge iOS 5.20.0+ / Mac 6.7.0+）；Clash 中纯数字 `psk`/`userkey` 自动加引号，v3–v6 允许输出 `udp: true`；Sing-Box 支持 `v4`（`v5` 映射为 `4`）与 `v6`，跳过 v1–v3 与 v4 `tls` 混淆。
 
 ---
 
@@ -100,6 +100,7 @@ vless://<uuid>@<host>:<port>?type=<net>&security=<none|tls|reality>&flow=<flow>&
 snell://<percent-encoded-psk>@<host>:<port>?version=<1-6>&mode=<default|unshaped|unsafe-raw>&reuse=<true|false>&userkey=<id>&obfs=<http|tls>&obfs-host=<host>&obfs-uri=<uri>&udp=<0|1>&tfo=<0|1>&allowInsecure=<0|1>&group=<group>#<remark>
 ```
 
+- 省略 `version` 时按 Potatso 规范默认为 `4`；显式非数字或 `0` 的 `version` 会被拒绝；`psk` 按 RFC 3986 百分号解码（保留未转义 `+`）。
 - 支持 IPv6 地址（`[::1]:6160`）、`obfs_host`/`obfs_uri`、`udp-relay`、`insecure` 别名。
 - `snell://` 仅作为输入格式解析，不在 `mixed` / 单链接目标中导出。
 
@@ -131,11 +132,11 @@ snell://<percent-encoded-psk>@<host>:<port>?version=<1-6>&mode=<default|unshaped
 
 ### 4.1 Snell v6 专项规范
 
-1. **PSK 要求**：`version=6` 要求 `psk` 长度在 **12–255 UTF-8 字节**之间，且为单行（禁止 `\r`/`\n`）；Surge/Surfboard 输出时若包含逗号、引号或首尾空白会自动双引号转义。
+1. **PSK 要求**：`version=6` 要求 `psk` 长度在 **12–255 UTF-8 字节**之间，且为单行（禁止 `\r`/`\n`）；Surge/Surfboard 输出时若包含逗号、引号、空白或注释符会自动双引号转义（`underlying-proxy` 含逗号/引号时同样自动加引号）。
 2. **传输模式（`mode`）**：仅 `version=6` 允许，合法值为 `default`、`unshaped`、`unsafe-raw`（输入不区分大小写，输出统一小写）；显式非法值会跳过节点，低版本（`1–5`）不会输出 `mode`。
 3. **禁用旧版混淆**：`version=6` 不支持 `obfs`/`obfs-host`/`obfs-uri`/`obfs-opts`（显式 `obfs=none` 或 `off` 视为关闭混淆并忽略）；携带有效混淆参数的 v6 节点会被跳过。
 4. **连接复用（`reuse`）与 `userkey`**：
-   - `reuse`：Surge、Clash/Mihomo/Stash 与 Sing-Box 均输出；Surfboard 按官方规范省略。
+   - `reuse`：Surge、Clash/Mihomo/Stash 与 Sing-Box 均输出；Surfboard 按官方规范省略 `reuse`（及 v1–v5 的 `obfs-uri`）。
    - `userkey`（上限 255 UTF-8 字节，单行）：Clash/Mihomo/Stash 仅在 `v6` 输出（纯数字自动加引号）；Sing-Box 在 `v4`/`v6` 均可输出；Surge/Surfboard 省略。
 5. **UDP 支持**：Clash/Mihomo/Stash 在 `v3–v6` 允许输出 `udp: true`，在 `v1–v2` 省略。
 

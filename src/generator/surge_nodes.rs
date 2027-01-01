@@ -52,6 +52,31 @@ pub(crate) fn tribool_str(val: TriBool) -> &'static str {
     }
 }
 
+/// Formats a Surge/Surfboard parameter value, double-quoting and escaping `\`/`"`
+/// when it contains commas, quotes, comment markers, or whitespace.
+pub(super) fn format_surge_value(val: &str, quote_inner_spaces: bool) -> String {
+    let has_ws = if quote_inner_spaces {
+        val.chars().any(char::is_whitespace)
+    } else {
+        val.starts_with(char::is_whitespace) || val.ends_with(char::is_whitespace)
+    };
+    let needs_quotes = val.contains([',', '"', ';', '#']) || val.contains("//") || has_ws;
+    if !needs_quotes {
+        return val.to_string();
+    }
+    let mut out = String::with_capacity(val.len() + 2);
+    out.push('"');
+    for ch in val.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// Formats a WireGuard peer tuple shared by Surge and Loon exporters.
 ///
 /// When `client_id_as_reserved` is `true` (Loon), `client_id` is emitted as
@@ -128,7 +153,7 @@ pub(crate) fn format_surge_node(
     }
     if !node.underlying_proxy.is_empty() {
         proxy.push_str(", underlying-proxy=");
-        proxy.push_str(&node.underlying_proxy);
+        proxy.push_str(&format_surge_value(&node.underlying_proxy, false));
     }
     Some(proxy)
 }

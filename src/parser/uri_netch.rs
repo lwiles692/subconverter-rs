@@ -3,8 +3,8 @@
 use serde_json::Value;
 
 use crate::model::proxy::{
-    HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, SSR_DEFAULT_GROUP,
-    SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, V2RAY_DEFAULT_GROUP,
+    parse_snell_version, HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP,
+    SSR_DEFAULT_GROUP, SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, V2RAY_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::parser::ss_ssr::is_plain_ss;
@@ -119,7 +119,7 @@ pub fn explode_netch(link: &str, node: &mut Proxy) {
                     obfs: &obfs,
                     obfs_host: &host,
                     obfs_uri: &obfs_uri,
-                    version: to_u16(&json_str(&val, "SnellVersion"), 0),
+                    version: parse_snell_version(&json_str(&val, "SnellVersion"), 0),
                     reuse,
                     mode: mode.trim(),
                     userkey: &userkey,

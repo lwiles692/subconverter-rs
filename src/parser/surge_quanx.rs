@@ -150,6 +150,15 @@ pub(super) fn parse_peers(node: &mut Proxy, data: &str) {
     }
 }
 
+fn can_open_quote(token_prefix: &str) -> bool {
+    if token_prefix.trim().is_empty() {
+        return true;
+    }
+    token_prefix
+        .split_once('=')
+        .is_some_and(|(_, after_eq)| after_eq.trim().is_empty())
+}
+
 fn split_respecting_quotes(input: &str, delim: char) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut in_quotes = false;
@@ -164,7 +173,11 @@ fn split_respecting_quotes(input: &str, delim: char) -> Vec<&str> {
         if in_quotes && ch == '\\' {
             escaped = true;
         } else if ch == '"' {
-            in_quotes = !in_quotes;
+            if in_quotes {
+                in_quotes = false;
+            } else if can_open_quote(&input[start..idx]) {
+                in_quotes = true;
+            }
         } else if ch == delim && !in_quotes {
             parts.push(&input[start..idx]);
             start = idx + ch.len_utf8();

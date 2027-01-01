@@ -3,8 +3,9 @@
 use yaml_rust2::Yaml;
 
 use crate::model::proxy::{
-    HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, SSR_DEFAULT_GROUP,
-    SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, V2RAY_DEFAULT_GROUP,
+    parse_snell_version, HTTP_DEFAULT_GROUP, INVALID_SNELL_VERSION, SNELL_DEFAULT_GROUP,
+    SOCKS_DEFAULT_GROUP, SSR_DEFAULT_GROUP, SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP,
+    V2RAY_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::utils::network::{is_ipv4, is_ipv6};
@@ -269,6 +270,18 @@ pub(super) fn apply_trojan(
     node.allow_insecure = scv;
 }
 
+fn parse_yaml_snell_version(node: &Yaml) -> u16 {
+    match node {
+        Yaml::BadValue | Yaml::Null => 0,
+        Yaml::Integer(i) => u16::try_from(*i)
+            .ok()
+            .filter(|&v| v > 0)
+            .unwrap_or(INVALID_SNELL_VERSION),
+        Yaml::String(s) => parse_snell_version(s, 0),
+        _ => INVALID_SNELL_VERSION,
+    }
+}
+
 pub(super) fn apply_snell(entry: &Yaml, node: &mut Proxy, udp: TriBool, tfo: TriBool, scv: TriBool) {
     let obfs_opts = yaml_get(entry, "obfs-opts");
     node.proxy_type = ProxyType::Snell;
@@ -277,7 +290,7 @@ pub(super) fn apply_snell(entry: &Yaml, node: &mut Proxy, udp: TriBool, tfo: Tri
     node.obfs = yaml_str(yaml_get(obfs_opts, "mode"));
     node.host = yaml_str(yaml_get(obfs_opts, "host"));
     node.obfs_uri = yaml_str(yaml_get(obfs_opts, "uri"));
-    node.snell_version = yaml_u16(yaml_get(entry, "version"));
+    node.snell_version = parse_yaml_snell_version(yaml_get(entry, "version"));
     node.snell_reuse = super::yaml_tribool(yaml_get(entry, "reuse"));
     node.snell_mode = yaml_str(yaml_get(entry, "mode")).trim().to_string();
     node.snell_userkey = yaml_str(yaml_get(entry, "userkey"));

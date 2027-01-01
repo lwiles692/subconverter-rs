@@ -28,17 +28,37 @@ pub fn url_encode(input: &str) -> String {
     out
 }
 
+/// Decodes RFC 3986 percent-encoded text without converting `+` to space.
+///
+/// Invalid `%` sequences (trailing `%`, `%X`, or non-hex digits) are preserved
+/// verbatim rather than truncating or emitting corrupted bytes.
+///
+/// # Example
+///
+/// ```
+/// use subconverter_rs::utils::urlencode::percent_decode;
+///
+/// assert_eq!(percent_decode("abc+def%20%2B"), "abc+def +");
+/// ```
+pub fn percent_decode(input: &str) -> String {
+    decode_percent_impl(input, false)
+}
+
 /// Decodes form-style percent-encoded text (`+` becomes space).
 ///
 /// Invalid `%` sequences (trailing `%`, `%X`, or non-hex digits) are preserved
 /// verbatim rather than truncating or emitting corrupted bytes.
 pub fn url_decode(input: &str) -> String {
+    decode_percent_impl(input, true)
+}
+
+fn decode_percent_impl(input: &str, plus_as_space: bool) -> String {
     let bytes = input.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0usize;
     while i < bytes.len() {
         match bytes[i] {
-            b'+' => {
+            b'+' if plus_as_space => {
                 out.push(b' ');
                 i += 1;
             }

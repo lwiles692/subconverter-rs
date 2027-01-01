@@ -425,38 +425,50 @@ proxies:
 
 #[test]
 fn snell_v6_parsers_all_formats() {
+    use subconverter_rs::model::proxy::INVALID_SNELL_VERSION;
     use subconverter_rs::utils::base64::url_safe_base64_encode;
     use subconverter_rs::utils::TriBool;
 
-    // 1. Surge/Surfboard lines (quoted PSK with comma/quote/backslash, UTF-8 PSK, modes, reuse, userkey, underlying-proxy).
+    // 1. Surge/Surfboard lines (quoted PSK/mode/version/userkey/underlying-proxy, UTF-8 PSK, unquoted literal quotes).
     let surge_txt = concat!(
-        "S6D = snell, s6d.test, 6160, psk=\"test\\\"key,udp=false,part\\\\\", version=6, mode=default, reuse=true, userkey=\"u,k\", underlying-proxy=\"Entry, Group\"\n",
+        "S6D = snell, s6d.test, 6160, psk=\"test\\\"key,udp=false,part\\\\\", version=\"6\", mode=\"default\", reuse=true, userkey=\"u,k\", underlying-proxy=\"Entry, Group\"\n",
         "S6U = snell, s6u.test, 6161, psk=测试密码, version=6, mode=unshaped, reuse=false\n",
         "S6R = snell, s6r.test, 6162, psk=raw-mode-psk-123, version=6, mode=unsafe-raw\n",
+        "S6Q = snell, s6q.test, 6163, psk=abc\"def123456, version=6, mode=unshaped\n",
+        "SSQ = ss, ssq.test, 8388, encrypt-method=aes-256-gcm, password=ab\"cd, tfo=true, udp-relay=true\n",
+        "shadowsocks=qxq.test:8388, method=aes-256-gcm, password=ab\"cd, udp-relay=true, tag=QX-Q\n",
+        "SBad = snell, sbad.test, 6164, psk=123456789012, version=abc\n",
     );
     let mut b64_surge = Vec::new();
     explode_sub(&url_safe_base64_encode(surge_txt), &mut b64_surge);
-    assert_eq!(b64_surge.len(), 3);
+    assert_eq!(b64_surge.len(), 7);
     assert_eq!(b64_surge[0].password, "test\"key,udp=false,part\\");
     assert_eq!((b64_surge[0].snell_version, b64_surge[0].snell_mode.as_str(), b64_surge[0].snell_reuse), (6, "default", TriBool::True));
     assert_eq!((b64_surge[0].snell_userkey.as_str(), b64_surge[0].underlying_proxy.as_str()), ("u,k", "Entry, Group"));
     assert_eq!((b64_surge[1].password.as_str(), b64_surge[1].snell_mode.as_str(), b64_surge[1].snell_reuse), ("测试密码", "unshaped", TriBool::False));
     assert_eq!((b64_surge[2].snell_mode.as_str(), b64_surge[2].snell_reuse), ("unsafe-raw", TriBool::Undef));
+    assert_eq!((b64_surge[3].password.as_str(), b64_surge[3].snell_version, b64_surge[3].snell_mode.as_str()), ("abc\"def123456", 6, "unshaped"));
+    assert_eq!((b64_surge[4].password.as_str(), b64_surge[4].tcp_fast_open, b64_surge[4].udp), ("ab\"cd", TriBool::True, TriBool::True));
+    assert_eq!((b64_surge[5].password.as_str(), b64_surge[5].remark.as_str(), b64_surge[5].udp), ("ab\"cd", "QX-Q", TriBool::True));
+    assert_eq!(b64_surge[6].snell_version, INVALID_SNELL_VERSION);
 
-    // 2. Clash/Mihomo YAML (version 6, mode, userkey, reuse, udp, fast-open/tfo, all-digit psk/userkey).
+    // 2. Clash/Mihomo YAML (version 6, mode, userkey, reuse, udp, fast-open/tfo, all-digit psk/userkey, invalid version).
     let clash = r#"
 proxies:
   - {name: "SN6-FO", type: snell, server: s6.test, port: 6160, psk: "123456789012", userkey: "987654", version: 6, mode: " UNSHAPED ", reuse: true, udp: true, fast-open: true}
   - {name: "SN6-TFO", type: snell, server: s6b.test, port: 6161, psk: 1234567890123, version: 6, mode: unsafe-raw, tfo: true}
+  - {name: "SN-BadVer", type: snell, server: s6c.test, port: 6162, psk: "123456789012", version: -1}
+  - {name: "SN-StrVer", type: snell, server: s6d.test, port: 6163, psk: "123456789012", version: "bad"}
 "#;
     let mut cn = Vec::new();
     explode_clash(clash, &mut cn);
-    assert_eq!(cn.len(), 2);
+    assert_eq!(cn.len(), 4);
     assert_eq!((cn[0].password.as_str(), cn[0].snell_userkey.as_str(), cn[0].snell_version, cn[0].snell_mode.as_str()), ("123456789012", "987654", 6, "UNSHAPED"));
     assert_eq!((cn[0].snell_reuse, cn[0].udp, cn[0].tcp_fast_open), (TriBool::True, TriBool::True, TriBool::True));
     assert_eq!((cn[1].password.as_str(), cn[1].snell_mode.as_str(), cn[1].tcp_fast_open), ("1234567890123", "unsafe-raw", TriBool::True));
+    assert_eq!((cn[2].snell_version, cn[3].snell_version), (INVALID_SNELL_VERSION, INVALID_SNELL_VERSION));
 
-    // 3. snell:// URI (IPv4, IPv6 brackets stripped, trailing slash, percent-encoded fields, v4 obfs).
+    // 3. snell:// URI (IPv4/IPv6, literal '+', '?' in query, '#' in fragment, Potatso default v4, explode_sub).
     let mut node = Proxy::default();
     assert!(explode(
         "snell://my%20psk%2B12345@[2001:db8::6]:6160/?version=6&mode=unshaped&reuse=true&userkey=uk%3D1&udp=1&tfo=1&group=MyGrp#Snell%20v6",
@@ -467,9 +479,21 @@ proxies:
     assert_eq!((node.snell_version, node.snell_mode.as_str(), node.snell_userkey.as_str(), node.group.as_str(), node.remark.as_str()), (6, "unshaped", "uk=1", "MyGrp", "Snell v6"));
     assert_eq!((node.snell_reuse, node.udp, node.tcp_fast_open), (TriBool::True, TriBool::True, TriBool::True));
 
-    assert!(explode("snell://v4secret@sn4.test:443?version=4&obfs=http&obfs-host=bing.com&obfs-uri=%2Fok&udp-relay=true&insecure=1", &mut node));
-    assert_eq!((node.snell_version, node.obfs.as_str(), node.host.as_str(), node.obfs_uri.as_str()), (4, "http", "bing.com", "/ok"));
-    assert_eq!((node.udp, node.allow_insecure, node.remark.as_str()), (TriBool::True, TriBool::True, "sn4.test:443"));
+    assert!(explode("snell://abc+def123456@sn6plus.test:6160?version=6#HK+1", &mut node));
+    assert_eq!((node.password.as_str(), node.remark.as_str(), node.snell_version), ("abc+def123456", "HK+1", 6));
+
+    assert!(explode("snell://v4secret@sn4.test:443?obfs=http&obfs-host=bing.com&obfs-uri=/ok?a=1&udp-relay=true&insecure=1#HK #1", &mut node));
+    assert_eq!((node.snell_version, node.obfs.as_str(), node.host.as_str(), node.obfs_uri.as_str()), (4, "http", "bing.com", "/ok?a=1"));
+    assert_eq!((node.udp, node.allow_insecure, node.remark.as_str()), (TriBool::True, TriBool::True, "HK #1"));
+
+    let mut sub_plain = Vec::new();
+    let snell_sub = "snell://abc+def123456@sn6a.test:6160?version=6#A\nsnell://v4default@sn4b.test:8443#B";
+    explode_sub(snell_sub, &mut sub_plain);
+    let mut sub_b64 = Vec::new();
+    explode_sub(&url_safe_base64_encode(snell_sub), &mut sub_b64);
+    assert_eq!((sub_plain.len(), sub_b64.len()), (2, 2));
+    assert_eq!((sub_plain[0].password.as_str(), sub_plain[1].snell_version), ("abc+def123456", 4));
+    assert_eq!((sub_b64[0].password.as_str(), sub_b64[1].snell_version), ("abc+def123456", 4));
 
     for bad in [
         "snell://no-at-sign:6160",
@@ -477,13 +501,19 @@ proxies:
         "snell://psk123456789@host:0?version=6",
         "snell://psk123456789@host:70000?version=6",
         "snell://psk123456789@host:abc?version=6",
+        "snell://psk123456789@host:6160?version=0",
+        "snell://psk123456789@host:6160?version=abc",
+        "snell://psk123456789@host:6160?version=99999",
     ] {
         assert!(!explode(bad, &mut node), "should reject {bad}");
     }
 
-    // 4. Netch JSON Snell v6 fields.
+    // 4. Netch JSON Snell v6 fields and invalid version sentinel.
     let netch_sn6 = r#"{"Type":"Snell","Hostname":"sn6.test","Port":6160,"Password":"snell-v6-password","SnellVersion":6,"SnellMode":" unshaped ","SnellUserKey":"uk-netch","SnellReuse":true}"#;
     explode_netch(&format!("Netch://{}", url_safe_base64_encode(netch_sn6)), &mut node);
     assert_eq!((node.proxy_type, node.snell_version, node.snell_mode.as_str(), node.snell_userkey.as_str(), node.snell_reuse), (ProxyType::Snell, 6, "unshaped", "uk-netch", TriBool::True));
+    let netch_bad = r#"{"Type":"Snell","Hostname":"sn6.test","Port":6160,"Password":"snell-v6-password","SnellVersion":"bad"}"#;
+    explode_netch(&format!("Netch://{}", url_safe_base64_encode(netch_bad)), &mut node);
+    assert_eq!(node.snell_version, INVALID_SNELL_VERSION);
 }
 

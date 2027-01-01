@@ -1,7 +1,7 @@
 //! Extended protocol formatters for Surge and Surfboard (SOCKS5, HTTP/HTTPS,
 //! Trojan, Snell, WireGuard, Hysteria2, and AnyTLS).
 
-use crate::generator::surge_nodes::{generate_peer, tribool_str, NodeFlags};
+use crate::generator::surge_nodes::{format_surge_value, generate_peer, tribool_str, NodeFlags};
 use crate::generator::ExtraSettings;
 use crate::model::proxy::{
     has_snell_obfs, is_valid_snell_v6_psk, normalize_snell_v6_mode,
@@ -211,42 +211,21 @@ pub(super) fn format_vless(node: &Proxy, surge_ver: i32, flags: NodeFlags) -> Op
     Some(out)
 }
 
-fn format_surge_psk(psk: &str) -> String {
-    let needs_quotes = psk.contains([',', '"'])
-        || psk.starts_with(char::is_whitespace)
-        || psk.ends_with(char::is_whitespace);
-    if !needs_quotes {
-        return psk.to_string();
-    }
-    let mut out = String::with_capacity(psk.len() + 2);
-    out.push('"');
-    for ch in psk.chars() {
-        match ch {
-            '\\' => out.push_str("\\\\"),
-            '"' => out.push_str("\\\""),
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
 pub(super) fn format_snell(node: &Proxy, surge_ver: i32) -> Option<String> {
     if node.snell_version > 6 {
         return None;
     }
-    let mut out = format!(
-        "snell, {}, {}, psk={}",
-        strip_ipv6_brackets(&node.hostname),
-        node.port,
-        format_surge_psk(&node.password)
-    );
     if node.snell_version == 6 {
         if !is_valid_snell_v6_psk(&node.password) || has_snell_obfs(node) {
             return None;
         }
         let v6_mode = normalize_snell_v6_mode(&node.snell_mode).ok()?;
-        out.push_str(", version=6");
+        let mut out = format!(
+            "snell, {}, {}, psk={}, version=6",
+            strip_ipv6_brackets(&node.hostname),
+            node.port,
+            format_surge_value(&node.password, true)
+        );
         if let Some(mode) = v6_mode {
             out.push_str(", mode=");
             out.push_str(mode);
@@ -257,6 +236,12 @@ pub(super) fn format_snell(node: &Proxy, surge_ver: i32) -> Option<String> {
         }
         return Some(out);
     }
+    let mut out = format!(
+        "snell, {}, {}, psk={}",
+        strip_ipv6_brackets(&node.hostname),
+        node.port,
+        format_surge_value(&node.password, true)
+    );
     let obfs = node.obfs.trim();
     if !obfs.is_empty()
         && !obfs.eq_ignore_ascii_case("none")
@@ -266,11 +251,11 @@ pub(super) fn format_snell(node: &Proxy, surge_ver: i32) -> Option<String> {
         out.push_str(obfs);
         if !node.host.is_empty() {
             out.push_str(", obfs-host=");
-            out.push_str(&node.host);
+            out.push_str(&format_surge_value(&node.host, false));
         }
-        if !node.obfs_uri.is_empty() {
+        if surge_ver != -3 && !node.obfs_uri.is_empty() {
             out.push_str(", obfs-uri=");
-            out.push_str(&node.obfs_uri);
+            out.push_str(&format_surge_value(&node.obfs_uri, false));
         }
     }
     if node.snell_version != 0 {

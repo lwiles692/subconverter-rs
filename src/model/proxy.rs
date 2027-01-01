@@ -277,13 +277,41 @@ pub fn is_ss_cipher(cipher: &str) -> bool {
     SS_CIPHERS.contains(&cipher)
 }
 
+/// Sentinel version marking an explicitly malformed Snell `version` field so
+/// exporters reject the node instead of falling back to version 1.
+pub const INVALID_SNELL_VERSION: u16 = u16::MAX;
+
+/// Parses a Snell `version` string, returning `default_if_empty` when blank
+/// and [`INVALID_SNELL_VERSION`] for explicit zero, non-numeric, or overflowing values.
+///
+/// # Example
+///
+/// ```
+/// use subconverter_rs::model::proxy::{parse_snell_version, INVALID_SNELL_VERSION};
+///
+/// assert_eq!(parse_snell_version("", 4), 4);
+/// assert_eq!(parse_snell_version("6", 0), 6);
+/// assert_eq!(parse_snell_version("abc", 0), INVALID_SNELL_VERSION);
+/// assert_eq!(parse_snell_version("0", 0), INVALID_SNELL_VERSION);
+/// ```
+pub fn parse_snell_version(raw: &str, default_if_empty: u16) -> u16 {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return default_if_empty;
+    }
+    match trimmed.parse::<u16>() {
+        Ok(v) if v > 0 => v,
+        _ => INVALID_SNELL_VERSION,
+    }
+}
+
 /// Supported Snell v6 transport shaping modes.
 pub const SNELL_V6_MODES: &[&str] = &["default", "unshaped", "unsafe-raw"];
 
 /// Normalizes a Snell v6 `mode` value case-insensitively.
 ///
 /// Returns `Ok(None)` when `raw` is blank, `Ok(Some(canonical))` for one of
-/// [`SNELL_V6_MODES`], and `Err(())` for unrecognized explicit values.
+/// [`SNELL_V6_MODES`], and `Err(&'static str)` for unrecognized explicit values.
 ///
 /// # Example
 ///

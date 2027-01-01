@@ -1,12 +1,12 @@
-//! Trojan, SOCKS5, HTTP, Netch, Hysteria2, and AnyTLS URI parsers.
+//! Trojan, Snell, SOCKS5, HTTP, Netch, Hysteria2, and AnyTLS URI parsers.
 //!
 //! Fixes legacy C++ bugs: `strFind` scheme matching, dropped `alpn`, and leaked
 //! `port -> ports` in Hysteria2, plus `npos + 3` wraparound on `data:` URIs
 //! without `"://"` in [`explode_http_sub`].
 
 use crate::model::proxy::{
-    ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, HYSTERIA2_DEFAULT_GROUP, SNELL_DEFAULT_GROUP,
-    SOCKS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP,
+    parse_snell_version, ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, HYSTERIA2_DEFAULT_GROUP,
+    INVALID_SNELL_VERSION, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::parser::uri_common::{
@@ -16,7 +16,7 @@ use crate::parser::uri_common::{
 use crate::utils::base64::url_safe_base64_decode;
 use crate::utils::network::strip_ipv6_brackets;
 use crate::utils::string::to_u16;
-use crate::utils::urlencode::{get_url_arg, url_decode};
+use crate::utils::urlencode::{get_url_arg, percent_decode, url_decode};
 use crate::utils::TriBool;
 
 pub use crate::parser::uri_netch::{explode_netch, explode_netch_conf};
@@ -229,15 +229,18 @@ pub fn explode_anytls(link: &str, node: &mut Proxy) {
 }
 
 /// Parses a `snell://psk@host:port?version=6&mode=...&reuse=...&userkey=...#remark` URI.
+///
+/// Defaults `version` to `4` when omitted (matching Potatso's `snell://` convention)
+/// and rejects explicitly malformed version values.
 pub fn explode_snell(link: &str, node: &mut Proxy) {
     let Some(raw) = link.strip_prefix("snell://") else {
         return;
     };
-    let (base, query, raw_remark) = split_fragment_query(raw, true);
+    let (base, query, raw_remark) = split_fragment_query(raw, false);
     let Some((raw_psk, addr_port)) = base.trim_end_matches('/').rsplit_once('@') else {
         return;
     };
-    let psk = url_decode(raw_psk);
+    let psk = percent_decode(raw_psk);
     if psk.is_empty() {
         return;
     }
@@ -245,7 +248,10 @@ pub fn explode_snell(link: &str, node: &mut Proxy) {
         return;
     };
     let host = strip_ipv6_brackets(&raw_host);
-    let version = to_u16(&get_url_arg(query, "version"), 0);
+    let version = parse_snell_version(&get_url_arg(query, "version"), 4);
+    if version == INVALID_SNELL_VERSION {
+        return;
+    }
     let mode = url_decode(&get_url_arg(query, "mode"));
     let reuse = TriBool::parse_icase(&get_url_arg(query, "reuse"));
     let userkey = url_decode(&get_url_arg(query, "userkey"));
@@ -270,7 +276,7 @@ pub fn explode_snell(link: &str, node: &mut Proxy) {
         )),
     };
     let group = non_empty_or(url_decode(&get_url_arg(query, "group")), SNELL_DEFAULT_GROUP);
-    let remark = non_empty_or(url_decode(raw_remark), &format!("{host}:{port}"));
+    let remark = non_empty_or(percent_decode(raw_remark), &format!("{host}:{port}"));
     init_snell(
         node,
         SnellSpec {
