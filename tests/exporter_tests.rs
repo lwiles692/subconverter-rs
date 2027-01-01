@@ -772,3 +772,40 @@ fn surge6_vless_spec_conformance() {
     let bad_out = proxy_to_surge(&mut invalid_nodes, "", &[], &[], 6, &ext);
     assert!(bad_out.trim().is_empty(), "expected invalid VLESS combos skipped, got: {bad_out}");
 }
+
+#[test]
+fn clash_vless_maps_surge6_client_fingerprints() {
+    let mk = |remark: &str, fp: &str, pbk: &str| Proxy {
+        proxy_type: ProxyType::VLESS,
+        remark: remark.into(),
+        hostname: "example.com".into(),
+        port: 443,
+        user_id: "11111111-2222-3333-4444-555555555555".into(),
+        transfer_protocol: "tcp".into(),
+        tls_secure: true,
+        fingerprint: fp.into(),
+        public_key: pbk.into(),
+        ..Proxy::default()
+    };
+    let mut nodes = vec![
+        mk("Chromium", "chromium-155", "pub"),
+        mk("Apple", "apple-26", ""),
+        mk("Auto", "auto", ""),
+        mk("NoneTLS", "none", ""),
+        mk("NoneReality", "none", "pub"),
+        mk("Firefox", "firefox", ""),
+    ];
+    let ext = ExtraSettings {
+        clash_new_field_name: true,
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let yaml = proxy_to_clash(&mut nodes, "", &[], &[], false, &ext);
+    let line = |name: &str| yaml.lines().find(|l| l.contains(&format!("name: {name},"))).unwrap();
+    assert!(line("Chromium").contains("client-fingerprint: chrome"));
+    assert!(line("Apple").contains("client-fingerprint: safari"));
+    assert!(line("Auto").contains("client-fingerprint: chrome"));
+    assert!(!line("NoneTLS").contains("client-fingerprint"));
+    assert!(line("NoneReality").contains("client-fingerprint: chrome"));
+    assert!(line("Firefox").contains("client-fingerprint: firefox"));
+}
