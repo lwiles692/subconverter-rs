@@ -774,6 +774,79 @@ fn surge6_vless_spec_conformance() {
 }
 
 #[test]
+fn clash_vless_maps_surge6_client_fingerprints() {
+    let mk = |remark: &str, fp: &str, pbk: &str| Proxy {
+        proxy_type: ProxyType::VLESS,
+        remark: remark.into(),
+        hostname: "example.com".into(),
+        port: 443,
+        user_id: "11111111-2222-3333-4444-555555555555".into(),
+        transfer_protocol: "tcp".into(),
+        tls_secure: true,
+        fingerprint: fp.into(),
+        public_key: pbk.into(),
+        ..Proxy::default()
+    };
+    let mut nodes = vec![
+        mk("Chromium", "chromium-155", "pub"),
+        mk("Apple", "apple-26", ""),
+        mk("Auto", "auto", ""),
+        mk("NoneTLS", "none", ""),
+        mk("NoneReality", "none", "pub"),
+        mk("Firefox", "firefox", ""),
+    ];
+    let ext = ExtraSettings {
+        clash_new_field_name: true,
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let yaml = proxy_to_clash(&mut nodes, "", &[], &[], false, &ext);
+    let line = |name: &str| yaml.lines().find(|l| l.contains(&format!("name: {name},"))).unwrap();
+    assert!(line("Chromium").contains("client-fingerprint: chrome"));
+    assert!(line("Apple").contains("client-fingerprint: safari"));
+    assert!(line("Auto").contains("client-fingerprint: chrome"));
+    assert!(!line("NoneTLS").contains("client-fingerprint"));
+    assert!(line("NoneReality").contains("client-fingerprint: chrome"));
+    assert!(line("Firefox").contains("client-fingerprint: firefox"));
+}
+
+#[test]
+fn clash_and_single_vless_httpupgrade_export() {
+    let mut nodes = vec![Proxy {
+        proxy_type: ProxyType::VLESS,
+        remark: "VL-HU".into(),
+        hostname: "hu.example.com".into(),
+        port: 443,
+        user_id: "11111111-2222-3333-4444-555555555555".into(),
+        transfer_protocol: "httpupgrade".into(),
+        tls_secure: true,
+        server_name: "hu.example.com".into(),
+        path: "/up".into(),
+        host: "cdn.hu.example.com".into(),
+        ..Proxy::default()
+    }];
+    let clash_ext = ExtraSettings {
+        clash_new_field_name: true,
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let yaml = proxy_to_clash(&mut nodes.clone(), "", &[], &[], false, &clash_ext);
+    assert!(yaml.contains("network: ws"), "got:\n{yaml}");
+    assert!(yaml.contains("v2ray-http-upgrade: true"), "got:\n{yaml}");
+    assert!(yaml.contains("path: /up"), "got:\n{yaml}");
+    assert!(yaml.contains("Host: cdn.hu.example.com"), "got:\n{yaml}");
+
+    let single_ext = ExtraSettings {
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let uri = proxy_to_single(&mut nodes, SINGLE_VMESS, &single_ext);
+    assert!(uri.contains("type=httpupgrade"), "got:\n{uri}");
+    assert!(uri.contains("path=%2Fup"), "got:\n{uri}");
+    assert!(uri.contains("host=cdn.hu.example.com"), "got:\n{uri}");
+}
+
+#[test]
 fn snell_v6_exporters_spec_conformance() {
     use subconverter_rs::model::proxy::INVALID_SNELL_VERSION;
     use subconverter_rs::parser::clash::explode_clash;

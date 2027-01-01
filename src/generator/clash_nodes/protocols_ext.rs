@@ -63,7 +63,25 @@ pub(super) fn fill_snell(m: &mut Vec<(String, YamlVal)>, x: &Proxy) -> bool {
     true
 }
 
-/// Serializes VLESS node fields for Clash/Mihomo (`tcp`, `ws`, `grpc`, `http`, `h2`).
+/// Maps Surge 6 `client-fingerprint` identifiers (`chromium-155`, `apple-26`,
+/// `auto`, `none`) to Clash/Mihomo uTLS names while passing standard uTLS names through.
+fn map_clash_client_fingerprint(raw: &str, has_reality: bool) -> Option<&str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if trimmed.eq_ignore_ascii_case("chromium-155") || trimmed.eq_ignore_ascii_case("auto") {
+        Some("chrome")
+    } else if trimmed.eq_ignore_ascii_case("apple-26") {
+        Some("safari")
+    } else if trimmed.eq_ignore_ascii_case("none") {
+        has_reality.then_some("chrome")
+    } else {
+        Some(trimmed)
+    }
+}
+
+/// Serializes VLESS node fields for Clash/Mihomo (`tcp`, `ws`, `httpupgrade`, `grpc`, `http`, `h2`).
 pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<bool>) -> bool {
     push_str(m, "type", "vless");
     push_str(m, "uuid", &x.user_id);
@@ -77,8 +95,8 @@ pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<
     if !x.server_name.is_empty() {
         push_str(m, "servername", &x.server_name);
     }
-    if !x.fingerprint.is_empty() {
-        push_str(m, "client-fingerprint", &x.fingerprint);
+    if let Some(fp) = map_clash_client_fingerprint(&x.fingerprint, !x.public_key.is_empty()) {
+        push_str(m, "client-fingerprint", fp);
     }
     if !x.public_key.is_empty() {
         let mut reality = Vec::new();
@@ -91,7 +109,7 @@ pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<
 
     match x.transfer_protocol.as_str() {
         "tcp" => true,
-        "ws" => {
+        "ws" | "httpupgrade" => {
             push_str(m, "network", "ws");
             let mut ws = Vec::new();
             push_str(&mut ws, "path", &x.path);
@@ -100,6 +118,9 @@ pub(super) fn fill_vless(m: &mut Vec<(String, YamlVal)>, x: &Proxy, scv: Option<
                     "headers".to_string(),
                     YamlVal::Map(vec![("Host".to_string(), YamlVal::Str(x.host.clone()))]),
                 ));
+            }
+            if x.transfer_protocol == "httpupgrade" {
+                ws.push(("v2ray-http-upgrade".to_string(), YamlVal::Bool(true)));
             }
             m.push(("ws-opts".to_string(), YamlVal::Map(ws)));
             true

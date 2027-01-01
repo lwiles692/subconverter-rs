@@ -206,7 +206,10 @@ fn parse_vless_outbound(ob: &Value) -> Option<Proxy> {
             fp: &st.fp,
             pbk: &st.pbk,
             sid: &st.sid,
-            flags: NodeFlags::default(),
+            flags: NodeFlags {
+                scv: st.scv,
+                ..NodeFlags::default()
+            },
         },
     );
     Some(node)
@@ -222,6 +225,7 @@ struct VlessStream {
     fp: String,
     pbk: String,
     sid: String,
+    scv: TriBool,
 }
 
 impl VlessStream {
@@ -236,6 +240,7 @@ impl VlessStream {
             fp: String::new(),
             pbk: String::new(),
             sid: String::new(),
+            scv: TriBool::Undef,
         }
     }
 }
@@ -260,6 +265,21 @@ fn read_vless_stream(stream: &Map<String, Value>) -> VlessStream {
                 }
             }
         }
+        "httpupgrade" => {
+            if let Some(hu) =
+                json_map_icase(stream, "httpupgradeSettings").and_then(Value::as_object)
+            {
+                st.path = json_map_str(hu, "path");
+                st.host = json_map_str(hu, "host");
+                if st.host.is_empty() {
+                    if let Some(hdr) = hu.get("headers").and_then(Value::as_object) {
+                        st.host = json_map_icase(hdr, "Host")
+                            .map(crate::parser::uri_common::json_val_str)
+                            .unwrap_or_default();
+                    }
+                }
+            }
+        }
         "grpc" => {
             if let Some(grpc) = json_map_icase(stream, "grpcSettings").and_then(Value::as_object) {
                 st.path = json_map_str(grpc, "serviceName");
@@ -276,19 +296,29 @@ fn read_vless_stream(stream: &Map<String, Value>) -> VlessStream {
 
     match st.security.as_str() {
         "tls" => {
-            if let Some(tls) = stream.get("tlsSettings").and_then(Value::as_object) {
+            if let Some(tls) = json_map_icase(stream, "tlsSettings").and_then(Value::as_object) {
                 st.sni = json_map_str(tls, "serverName");
                 st.fp = json_map_str(tls, "fingerprint");
+                let scv_raw = json_map_str(tls, "allowInsecure");
+                if !scv_raw.is_empty() {
+                    st.scv = TriBool::parse(&scv_raw);
+                }
             }
         }
         "xtls" => {
-            if let Some(xtls) = stream.get("xtlsSettings").and_then(Value::as_object) {
+            if let Some(xtls) = json_map_icase(stream, "xtlsSettings").and_then(Value::as_object) {
                 st.sni = json_map_str(xtls, "serverName");
                 st.fp = json_map_str(xtls, "fingerprint");
+                let scv_raw = json_map_str(xtls, "allowInsecure");
+                if !scv_raw.is_empty() {
+                    st.scv = TriBool::parse(&scv_raw);
+                }
             }
         }
         "reality" => {
-            if let Some(real) = stream.get("realitySettings").and_then(Value::as_object) {
+            if let Some(real) =
+                json_map_icase(stream, "realitySettings").and_then(Value::as_object)
+            {
                 st.sni = json_map_str(real, "serverName");
                 st.fp = json_map_str(real, "fingerprint");
                 st.pbk = json_map_str(real, "publicKey");
