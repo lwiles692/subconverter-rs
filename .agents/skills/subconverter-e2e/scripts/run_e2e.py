@@ -665,6 +665,7 @@ def build_singbox_config(
             },
         },
         {"type": "vless", "tag": "in-vless-ws", "listen": "127.0.0.1", "listen_port": ports["vless_ws"], "users": [{"uuid": TEST_UUID}], "tls": dict(tls_vless), "transport": {"type": "ws", "path": "/vlessws"}},
+        {"type": "vless", "tag": "in-vless-httpupgrade", "listen": "127.0.0.1", "listen_port": ports["vless_httpupgrade"], "users": [{"uuid": TEST_UUID}], "tls": dict(tls_vless), "transport": {"type": "httpupgrade", "host": "e2e.local", "path": "/vlesshu"}},
         {"type": "vless", "tag": "in-vless-grpc", "listen": "127.0.0.1", "listen_port": ports["vless_grpc"], "users": [{"uuid": TEST_UUID}], "tls": dict(tls_vless), "transport": {"type": "grpc", "service_name": "vlessgrpc"}},
         {"type": "vless", "tag": "in-vless-http", "listen": "127.0.0.1", "listen_port": ports["vless_http"], "users": [{"uuid": TEST_UUID}], "transport": {"type": "http", "path": "/vlesshttp", "host": ["e2e.local"]}},
         {"type": "vless", "tag": "in-vless-h2", "listen": "127.0.0.1", "listen_port": ports["vless_h2"], "users": [{"uuid": TEST_UUID}], "tls": {**tls_vless, "alpn": ["h2"]}, "transport": {"type": "http", "path": "/vlessh2", "host": ["e2e.local"]}},
@@ -725,10 +726,12 @@ E2E SOCKS5 Auth = socks5, 127.0.0.1, {p['socks5']}, username=suser, password=spa
   - {{name: E2E VLESS TCP TLS, server: 127.0.0.1, port: {p['vless_tcp_tls']}, type: vless, uuid: {TEST_UUID}, tls: true, skip-cert-verify: true, servername: e2e.local, client-fingerprint: chrome}}
   - {{name: E2E VLESS Reality, server: 127.0.0.1, port: {p['vless_reality']}, type: vless, uuid: {TEST_UUID}, tls: true, flow: xtls-rprx-vision, servername: e2e.local, client-fingerprint: chrome, reality-opts: {{public-key: "{reality_pub}", short-id: "{REALITY_SHORT_ID}"}}}}
   - {{name: E2E VLESS WS TLS, server: 127.0.0.1, port: {p['vless_ws']}, type: vless, uuid: {TEST_UUID}, tls: true, skip-cert-verify: true, servername: e2e.local, network: ws, ws-opts: {{path: /vlessws, headers: {{Host: e2e.local}}}}}}
+  - {{name: E2E VLESS HTTPUpgrade, server: 127.0.0.1, port: {p['vless_httpupgrade']}, type: vless, uuid: {TEST_UUID}, tls: true, skip-cert-verify: true, servername: e2e.local, network: ws, ws-opts: {{path: /vlesshu, headers: {{Host: e2e.local}}, v2ray-http-upgrade: true}}}}
   - {{name: E2E VLESS gRPC TLS, server: 127.0.0.1, port: {p['vless_grpc']}, type: vless, uuid: {TEST_UUID}, tls: true, skip-cert-verify: true, servername: e2e.local, network: grpc, grpc-opts: {{grpc-service-name: vlessgrpc}}}}
   - {{name: E2E VLESS HTTP, server: 127.0.0.1, port: {p['vless_http']}, type: vless, uuid: {TEST_UUID}, tls: false, network: http, http-opts: {{method: GET, path: [/vlesshttp], headers: {{Host: [e2e.local]}}}}}}
   - {{name: E2E VLESS H2 TLS, server: 127.0.0.1, port: {p['vless_h2']}, type: vless, uuid: {TEST_UUID}, tls: true, skip-cert-verify: true, servername: e2e.local, network: h2, h2-opts: {{path: /vlessh2, host: [e2e.local]}}}}
   - {{name: STATIC VLESS SciSID, server: sci.example.com, port: 443, type: vless, uuid: {TEST_UUID}, tls: true, flow: xtls-rprx-vision, servername: sni.example.com, client-fingerprint: chrome, reality-opts: {{public-key: "{reality_pub}", short-id: "1234e5"}}}}
+  - {{name: STATIC VLESS HTTPUpgradeNet, server: hu.example.com, port: 443, type: vless, uuid: {TEST_UUID}, tls: true, skip-cert-verify: true, servername: hu.example.com, network: httpupgrade, ws-opts: {{path: /up, headers: {{Host: hu.example.com}}}}}}
   - {{name: STATIC Snell v3, server: sn3.example.com, port: 6160, type: snell, psk: "123456", version: 3, obfs-opts: {{mode: http, host: obfs.example.com}}}}
   - {{name: STATIC Snell v4, server: sn4.example.com, port: 6161, type: snell, psk: "987654", version: 4, reuse: true, obfs-opts: {{mode: http, host: obfs.example.com, uri: "/ping?v=4"}}}}
   - {{name: STATIC Snell v5, server: sn5.example.com, port: 6162, type: snell, psk: snellpass5, version: 5, reuse: false, obfs-opts: {{mode: http, host: obfs.example.com, uri: /check}}}}
@@ -736,12 +739,14 @@ E2E SOCKS5 Auth = socks5, 127.0.0.1, {p['socks5']}, username=suser, password=spa
     vless_uris = "\n".join([
         f"vless://{TEST_UUID}@127.0.0.1:{p['vless_reality']}?encryption=none&flow=xtls-rprx-vision&security=reality&sni=e2e.local&fp=chrome&pbk={urllib.parse.quote(reality_pub, safe='')}&sid={REALITY_SHORT_ID}&type=tcp#E2E%20VLESS%20Reality",
         f"vless://{TEST_UUID}@127.0.0.1:{p['vless_ws']}?encryption=none&security=tls&sni=e2e.local&allowInsecure=1&type=ws&host=e2e.local&path=%2Fvlessws#E2E%20VLESS%20WS%20TLS",
+        f"vless://{TEST_UUID}@127.0.0.1:{p['vless_httpupgrade']}?encryption=none&security=tls&sni=e2e.local&allowInsecure=1&type=httpupgrade&host=e2e.local&path=%2Fvlesshu#E2E%20VLESS%20HTTPUpgrade",
         f"vless://{TEST_UUID}@127.0.0.1:{p['vless_grpc']}?encryption=none&security=tls&sni=e2e.local&allowInsecure=1&type=grpc&serviceName=vlessgrpc#E2E%20VLESS%20gRPC%20TLS",
         f"vless://{TEST_UUID}@hu.example.com:443?encryption=none&security=tls&sni=hu.example.com&fp=safari&type=httpupgrade&host=hu.example.com&path=%2Fup#STATIC%20VLESS%20HTTPUpgrade",
     ])
     vless_surge6 = f"""[Proxy]
 E2E VLESS Reality = vless, 127.0.0.1, {p['vless_reality']}, username={TEST_UUID}, flow=xtls-rprx-vision, reality-public-key={reality_pub}, reality-short-id={REALITY_SHORT_ID}, sni=e2e.local, client-fingerprint=chromium-155
 E2E VLESS WS TLS = vless, 127.0.0.1, {p['vless_ws']}, username={TEST_UUID}, tls=true, sni=e2e.local, ws=true, ws-path=/vlessws, ws-headers=Host:e2e.local, skip-cert-verify=true
+E2E VLESS HTTPUpgrade = vless, 127.0.0.1, {p['vless_httpupgrade']}, username={TEST_UUID}, tls=true, sni=e2e.local, ws=true, ws-http-upgrade=true, ws-path=/vlesshu, ws-headers=Host:e2e.local, skip-cert-verify=true
 E2E VLESS gRPC TLS = vless, 127.0.0.1, {p['vless_grpc']}, username={TEST_UUID}, tls=true, sni=e2e.local, grpc=true, grpc-service-name=vlessgrpc, skip-cert-verify=true
 STATIC VLESS HTTPUpgrade = vless, hu.example.com, 443, username={TEST_UUID}, tls=true, sni=hu.example.com, ws=true, ws-http-upgrade=true, ws-path=/up, ws-headers=Host:hu.example.com
 """
@@ -764,6 +769,12 @@ STATIC VLESS HTTPUpgrade = vless, hu.example.com, 443, username={TEST_UUID}, tls
                 "tag": "xray-ws",
                 "settings": {"vnext": [{"address": "127.0.0.1", "port": p["vless_ws"], "users": [{"id": TEST_UUID, "encryption": "none"}]}]},
                 "streamSettings": {"network": "ws", "security": "tls", "tlsSettings": {"serverName": "e2e.local", "allowInsecure": True}, "wsSettings": {"path": "/vlessws", "headers": {"Host": "e2e.local"}}},
+            },
+            {
+                "protocol": "vless",
+                "tag": "xray-httpupgrade",
+                "settings": {"vnext": [{"address": "127.0.0.1", "port": p["vless_httpupgrade"], "users": [{"id": TEST_UUID, "encryption": "none"}]}]},
+                "streamSettings": {"network": "httpupgrade", "security": "tls", "tlsSettings": {"serverName": "e2e.local", "allowInsecure": True}, "httpupgradeSettings": {"path": "/vlesshu", "host": "e2e.local"}},
             },
             {
                 "protocol": "vless",
@@ -1131,6 +1142,7 @@ def run_suite(args: argparse.Namespace) -> int:
             "vless_tcp_tls": env.alloc_port(),
             "vless_reality": env.alloc_port(),
             "vless_ws": env.alloc_port(),
+            "vless_httpupgrade": env.alloc_port(),
             "vless_grpc": env.alloc_port(),
             "vless_http": env.alloc_port(),
             "vless_h2": env.alloc_port(),
@@ -1145,7 +1157,7 @@ def run_suite(args: argparse.Namespace) -> int:
         wait_for_tcp(echo_port, 5.0)
         wait_for_tcp(reality_hs_port, 5.0)
 
-        # Start sing-box with all 19 live proxy nodes.
+        # Start sing-box with all 20 live proxy nodes.
         singbox_log = env.tmp_dir / "singbox.log"
         singbox_cfg = env.tmp_dir / "singbox-server.json"
         singbox_cfg.write_text(
@@ -1166,7 +1178,7 @@ def run_suite(args: argparse.Namespace) -> int:
             if singbox_log.exists() and "sing-box started" in singbox_log.read_text(encoding="utf-8", errors="replace"):
                 break
             time.sleep(0.1)
-        log("Started sing-box with 19 live proxy inbounds")
+        log("Started sing-box with 20 live proxy inbounds")
 
         # Start isolated subconverter (and optional baseline).
         stage_subconverter(env, "work-rs", repo_root, sub_bin, sub_port, mihomo_http, mihomo_socks, mihomo_api)
@@ -1204,7 +1216,7 @@ def run_suite(args: argparse.Namespace) -> int:
             ("vless_clash", f"target=clash&url={q(f'{fx}/sub/vless_clash.yaml')}&config={q(f'{fx}/cfg/e2e_vless_groups.ini')}", "yaml"),
             ("vless_b64", f"target=clash&url={q(f'{fx}/sub/vless_b64.txt')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_surge6", f"target=clash&url={q(f'{fx}/sub/vless_surge6.conf')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
-            ("vless_xray_json", f"target=clash&scv=true&url={q(f'{fx}/sub/vless_xray.json')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
+            ("vless_xray_json", f"target=clash&url={q(f'{fx}/sub/vless_xray.json')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("netch_snell", f"target=clash&url={q(f'{fx}/sub/netch_snell.txt')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_clashr", f"target=clashr&url={q(f'{fx}/sub/vless_clash.yaml')}&config={q(f'{fx}/cfg/e2e_minimal_clash.ini')}", "yaml"),
             ("vless_surge6_out", f"target=surge&ver=6&url={q(f'{fx}/sub/vless_clash.yaml')}&config={q(f'{fx}/cfg/e2e_surge_base.ini')}", "conf"),
@@ -1236,7 +1248,7 @@ def run_suite(args: argparse.Namespace) -> int:
             failures.append("core_filter_rename assertion failed")
 
         vless_clash_txt = outputs["vless_clash"].read_text(encoding="utf-8")
-        for token in ('short-id: "1234e5"', "reuse: true", "reuse: false", 'uri: "/ping?v=4"', "uri: /check"):
+        for token in ('short-id: "1234e5"', "reuse: true", "reuse: false", 'uri: "/ping?v=4"', "uri: /check", "v2ray-http-upgrade: true", "STATIC VLESS HTTPUpgradeNet"):
             if token not in vless_clash_txt:
                 failures.append(f"vless_clash missing expected token: {token}")
         vless_only_section = vless_clash_txt.split("name: VLESSOnly", 1)[-1].split("name: AllProxy", 1)[0]
@@ -1248,7 +1260,7 @@ def run_suite(args: argparse.Namespace) -> int:
             failures.append("netch_snell assertion failed")
 
         surge6_txt = outputs["vless_surge6_out"].read_text(encoding="utf-8")
-        for token in ("client-fingerprint=chromium-155", "version=4", "version=5"):
+        for token in ("client-fingerprint=chromium-155", "ws-http-upgrade=true", "version=4", "version=5"):
             if token not in surge6_txt:
                 failures.append(f"vless_surge6_out missing expected token: {token}")
         for line in surge6_txt.splitlines():
@@ -1281,6 +1293,8 @@ def run_suite(args: argparse.Namespace) -> int:
             decoded = base64.b64decode(outputs[bcase].read_text(encoding="utf-8").strip()).decode("utf-8", errors="replace")
             if bcase.startswith("vless_") and "vless://" not in decoded:
                 failures.append(f"{bcase} decoded output missing vless://")
+            if bcase == "vless_v2ray_out" and ("type=httpupgrade" not in decoded or "path=%2Fvlesshu" not in decoded or "host=e2e.local" not in decoded):
+                failures.append("vless_v2ray_out decoded output missing httpupgrade path/host params")
 
         # mihomo -t validation on all Clash/ClashR configs (except nodelist fragment).
         clash_check_cases = [name for name, _, ext in cases if ext == "yaml" and name != "core_nodelist"]
@@ -1405,20 +1419,21 @@ def run_suite(args: argparse.Namespace) -> int:
             failures.append(f"proxy-providers check failed: http={pp_code} sb_delta={pp_delta}")
         env.stop_proc("mihomo")
 
-        # Live 6 VLESS nodes
-        log("Phase 3d: Live VLESS 6 nodes...")
+        # Live 7 VLESS nodes
+        log("Phase 3d: Live VLESS 7 nodes...")
         start_mihomo(env, mihomo_bin, mihomo_home, outputs["vless_clash"], mihomo_api, "mihomo-vless")
         vless_nodes = [
             ("E2E VLESS TCP TLS", "in-vless-tcp-tls"),
             ("E2E VLESS Reality", "in-vless-reality"),
             ("E2E VLESS WS TLS", "in-vless-ws"),
+            ("E2E VLESS HTTPUpgrade", "in-vless-httpupgrade"),
             ("E2E VLESS gRPC TLS", "in-vless-grpc"),
             ("E2E VLESS HTTP", "in-vless-http"),
             ("E2E VLESS H2 TLS", "in-vless-h2"),
         ]
         for node_name, tag in vless_nodes:
             res = probe_node(mihomo_api, mihomo_http, mihomo_socks, singbox_log, "AllProxy", node_name, tag, "e2e-vless.test", echo_port, args.timeout)
-            log(f"  node {node_name:18s} ok={res['ok']} http={res['http_ok']} socks={res['socks_ok']} delay={res['delay_ms']} hits={res['sb_delta']}")
+            log(f"  node {node_name:21s} ok={res['ok']} http={res['http_ok']} socks={res['socks_ok']} delay={res['delay_ms']} hits={res['sb_delta']}")
             if not res["ok"]:
                 failures.append(f"VLESS node failed: {res}")
         env.stop_proc("mihomo")
@@ -1429,8 +1444,8 @@ def run_suite(args: argparse.Namespace) -> int:
             ("core_b64", "e2e-proxy.test", [("E2E AnyTLS", "in-anytls"), ("E2E Hysteria2 Obfs", "in-hy2"), ("E2E SOCKS5 Auth", "in-socks5")]),
             ("core_surge", "e2e-proxy.test", [("E2E SOCKS5 Auth", "in-socks5")]),
             ("core_quanx", "e2e-proxy.test", [("E2E AnyTLS", "in-anytls")]),
-            ("vless_b64", "e2e-vless.test", [("E2E VLESS Reality", "in-vless-reality"), ("E2E VLESS WS TLS", "in-vless-ws"), ("E2E VLESS gRPC TLS", "in-vless-grpc")]),
-            ("vless_surge6", "e2e-vless.test", [("E2E VLESS Reality", "in-vless-reality"), ("E2E VLESS WS TLS", "in-vless-ws"), ("E2E VLESS gRPC TLS", "in-vless-grpc")]),
+            ("vless_b64", "e2e-vless.test", [("E2E VLESS Reality", "in-vless-reality"), ("E2E VLESS WS TLS", "in-vless-ws"), ("E2E VLESS HTTPUpgrade", "in-vless-httpupgrade"), ("E2E VLESS gRPC TLS", "in-vless-grpc")]),
+            ("vless_surge6", "e2e-vless.test", [("E2E VLESS Reality", "in-vless-reality"), ("E2E VLESS WS TLS", "in-vless-ws"), ("E2E VLESS HTTPUpgrade", "in-vless-httpupgrade"), ("E2E VLESS gRPC TLS", "in-vless-grpc")]),
             (
                 "vless_xray_json",
                 "e2e-vless.test",
@@ -1438,6 +1453,7 @@ def run_suite(args: argparse.Namespace) -> int:
                     (f"127.0.0.1:{proxy_ports['vless_tcp_tls']}", "in-vless-tcp-tls"),
                     (f"127.0.0.1:{proxy_ports['vless_reality']}", "in-vless-reality"),
                     (f"127.0.0.1:{proxy_ports['vless_ws']}", "in-vless-ws"),
+                    (f"127.0.0.1:{proxy_ports['vless_httpupgrade']}", "in-vless-httpupgrade"),
                     (f"127.0.0.1:{proxy_ports['vless_grpc']}", "in-vless-grpc"),
                 ],
             ),
@@ -1446,7 +1462,7 @@ def run_suite(args: argparse.Namespace) -> int:
             start_mihomo(env, mihomo_bin, mihomo_home, outputs[case_name], mihomo_api, f"mihomo-{case_name}")
             for node_name, tag in targets:
                 res = probe_node(mihomo_api, mihomo_http, mihomo_socks, singbox_log, "Proxy", node_name, tag, host, echo_port, args.timeout)
-                log(f"  {case_name:16s} -> {node_name:20s} ok={res['ok']} hits={res['sb_delta']}")
+                log(f"  {case_name:16s} -> {node_name:21s} ok={res['ok']} hits={res['sb_delta']}")
                 if not res["ok"]:
                     failures.append(f"Round-trip failed ({case_name}): {res}")
             env.stop_proc("mihomo")
@@ -1480,7 +1496,7 @@ def run_suite(args: argparse.Namespace) -> int:
                 log(f"  - {err}")
             return 1
 
-        log("ALL E2E CHECKS PASSED (19/19 live nodes, 6 routing, rule/proxy providers, 6 multi-format round-trips)")
+        log("ALL E2E CHECKS PASSED (20/20 live nodes, 6 routing, rule/proxy providers, 6 multi-format round-trips)")
         return 0
     finally:
         cleanup = env.cleanup()
