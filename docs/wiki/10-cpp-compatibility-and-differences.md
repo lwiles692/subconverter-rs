@@ -17,7 +17,7 @@
 | **鉴权与防探测** | 字符串直接比较；`/getprofile` 曾先暴露文件是否存在 | 全站令牌比对使用常量时间比较；`/getprofile` 鉴权通过前一律返回 `403 Forbidden` |
 | **响应头注入防护** | `filename` 直接拼入 `Content-Disposition` | 自动剔除 CR/LF/NUL/引号/反斜杠等控制字符，消除 HTTP 响应拆分风险 |
 | **ReDoS 与性能** | 部分 YAML 解析和正则存在指数回溯风险 | 线性扫描提取 Clash `proxies:` 与规则 `payload:`；双层缓存正则引擎 + ReDoS 黑名单；O(1) 节点重名去重 |
-| **缓存并发模型** | 磁盘文件缓存 + 自旋锁 | 纯内存异步并发 `FetchCache`（按 `URL + 代理` 复合键缓存） |
+| **缓存并发模型** | 磁盘文件缓存 + 自旋锁 | 纯内存异步并发 `FetchCache`（按 `URL + 代理 + 实际 User-Agent` 复合键缓存，防止跨 UA 缓存污染） |
 | **优雅停机** | 信号处理器中存在异步信号不安全调用 | 基于 Tokio 异步捕获 `SIGINT`/`SIGTERM`，优雅排空在途请求 |
 
 ---

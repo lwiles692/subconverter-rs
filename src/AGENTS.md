@@ -14,7 +14,7 @@
 
 - `AppState`（`src/server/mod.rs`）由 `Arc<RwLock<AppState>>` 保护。
 - **严禁跨 `.await` 持有 `RwLock` 读锁或写锁**：先在短代码块内克隆 `Arc<Settings>` 与 `FetchCache` 并释放锁，再执行网络或文件 I/O。
-- `FetchCache` 保持纯内存实现（`Arc<RwLock<HashMap<String, CacheEntry>>>`），缓存键保持 `"{url}\0{resolved_proxy}"`。
+- `FetchCache` 保持纯内存实现（`Arc<RwLock<HashMap<String, CacheEntry>>>`），缓存键保持 `"{url}\0{resolved_proxy}\0{effective_ua}"`（按实际发送的 `User-Agent` 隔离，防止跨 UA 缓存污染）。
 - 区分启动期与热重载边界（`src/server/mod.rs`）：`listen_address`、`listen_port`、`aliases`、`serve_file_root` 与 `api_mode` 决定的 `/get`/`/getlocal` 路由注册在启动期 `build_router()` 固定；运行时 `/readconf` 与 `/updateconf` 仅原子替换 `state.settings` 而不重建 `Router`。
 
 ## 3. 性能不变量

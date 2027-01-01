@@ -8,6 +8,7 @@ mod rulesets;
 
 pub use rulesets::{refresh_ruleset_list, refresh_rulesets};
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -195,8 +196,9 @@ async fn lookup_cache(cache: Option<&FetchCache>, key: &str, stale: bool) -> Opt
 
 /// Fetches `path` and returns `(body, lowercased_response_headers)`.
 ///
-/// Uses TLS certificate verification via `rustls-tls`, keys the cache by both
-/// URL and resolved proxy, and enforces `opts.max_size` while streaming chunks.
+/// Uses TLS certificate verification via `rustls-tls`, keys the cache by URL,
+/// resolved proxy, and effective `User-Agent`, and enforces `opts.max_size`
+/// while streaming chunks.
 pub async fn fetch_with_headers(
     path: &str,
     opts: &FetchOptions<'_>,
@@ -215,7 +217,7 @@ pub async fn fetch_with_headers(
         return (file_get(path, opts.scope_limit), HashMap::new());
     }
     let resolved_proxy = parse_proxy(opts.proxy);
-    let cache_key = format!("{path}\0{resolved_proxy}");
+    let cache_key = build_cache_key(path, &resolved_proxy, opts.request_headers);
     if opts.cache_ttl > 0 {
         if let Some(hit) = lookup_cache(opts.cache, &cache_key, false).await {
             return hit;
@@ -240,6 +242,33 @@ pub async fn fetch_with_headers(
             (String::new(), HashMap::new())
         }
     }
+}
+
+fn default_user_agent() -> String {
+    format!("subconverter/{} reqwest/0.12", crate::VERSION)
+}
+
+fn effective_user_agent<'a>(
+    request_headers: Option<&'a BTreeMap<String, String>>,
+) -> Cow<'a, str> {
+    if let Some(hdrs) = request_headers {
+        if let Some((_, val)) = hdrs
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("user-agent"))
+        {
+            return Cow::Borrowed(val.as_str());
+        }
+    }
+    Cow::Owned(default_user_agent())
+}
+
+fn build_cache_key(
+    path: &str,
+    resolved_proxy: &str,
+    request_headers: Option<&BTreeMap<String, String>>,
+) -> String {
+    let ua = effective_user_agent(request_headers);
+    format!("{path}\0{resolved_proxy}\0{ua}")
 }
 
 fn is_blocked_req_header(name: &str) -> bool {
@@ -270,21 +299,15 @@ fn attach_headers(
     cors_mode: bool,
     request_headers: Option<&BTreeMap<String, String>>,
 ) -> reqwest::RequestBuilder {
-    let mut has_ua = false;
     if let Some(hdrs) = request_headers {
         for (k, v) in hdrs {
-            if is_blocked_req_header(k) {
+            if is_blocked_req_header(k) || k.eq_ignore_ascii_case("user-agent") {
                 continue;
-            }
-            if k.eq_ignore_ascii_case("user-agent") {
-                has_ua = true;
             }
             req = req.header(k.as_str(), v.as_str());
         }
     }
-    if !has_ua {
-        req = req.header("User-Agent", format!("subconverter/{} reqwest/0.12", crate::VERSION));
-    }
+    req = req.header("User-Agent", effective_user_agent(request_headers).as_ref());
     if cors_mode {
         req = req.header("X-Requested-With", format!("subconverter {}", crate::VERSION));
     }

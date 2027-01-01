@@ -81,6 +81,7 @@
 - **向上游拉取订阅时的请求头转发**：
   - 会透传客户端请求头（如 `User-Agent`），但自动过滤 `Host`、`Accept`、`Accept-Encoding`、`Content-Length`、`Connection`、`Transfer-Encoding` 及 `local_*`/`remote_*` 前缀头。
   - 若请求未带 `User-Agent`，默认发送 `subconverter/<VERSION> reqwest/0.12`；始终附加 `SubConverter-Request: 1` 与 `SubConverter-Version: <VERSION>`。
+  - 上游响应的内存缓存（`FetchCache`）按 `URL + 解析后代理 + 实际发送的 User-Agent` 隔离，不同客户端 UA 不会互相命中或污染缓存。
 - **`/sub` 特有响应头**：
   - `Subscription-UserInfo`：上游订阅响应头、SSD 载荷或节点名正则提取出的流量/到期信息（当 `append_info=true`）。
   - `profile-update-interval`：仅 `clash`/`clashr` 与 `/surge2clash` 返回，值为 `interval / 3600`（小时）。
