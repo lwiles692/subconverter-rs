@@ -279,6 +279,8 @@ pub(super) fn apply_snell(entry: &Yaml, node: &mut Proxy, udp: TriBool, tfo: Tri
     node.obfs_uri = yaml_str(yaml_get(obfs_opts, "uri"));
     node.snell_version = yaml_u16(yaml_get(entry, "version"));
     node.snell_reuse = super::yaml_tribool(yaml_get(entry, "reuse"));
+    node.snell_mode = yaml_str(yaml_get(entry, "mode")).trim().to_string();
+    node.snell_userkey = yaml_str(yaml_get(entry, "userkey"));
     node.udp = udp;
     node.tcp_fast_open = tfo;
     node.allow_insecure = scv;

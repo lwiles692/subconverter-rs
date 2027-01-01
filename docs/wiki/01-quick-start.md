@@ -112,9 +112,9 @@ http://127.0.0.1:25500/surge2clash?link=https://example.com/your-surge.conf
 | 客户端 | 推荐 `target` 与常用附加参数 | 说明 |
 | --- | --- | --- |
 | **Clash / Mihomo / Clash Verge** | `target=clash&new_name=true` | 推荐使用 `new_name=true` 输出标准 `proxies`/`proxy-groups`/`rules` 与 `ws-opts` |
-| **Surge 4 / 5** | `target=surge&ver=4`（或 `ver=5`） | 支持 SS、VMess、Trojan、Snell v1–v5、WireGuard、Hysteria2、AnyTLS |
+| **Surge 4 / 5** | `target=surge&ver=4`（或 `ver=5`） | 支持 SS、VMess、Trojan、Snell v1–v6、WireGuard、Hysteria2、AnyTLS |
 | **Surge 6+** | `target=surge&ver=6` | 额外支持 **VLESS**（含 Reality、Vision、WS、HTTPUpgrade、gRPC） |
-| **Sing-Box** | `target=singbox` | 输出完整 JSON；**注意**：VLESS 与 Snell 节点会被跳过 |
+| **Sing-Box** | `target=singbox` | 输出完整 JSON（支持 Snell v4/v5→4/v6）；**注意**：VLESS 与 Snell v1–v3 节点会被跳过 |
 | **Quantumult X** | `target=quanx`（节点列表加 `&list=true`） | 完整配置含 `[server_local]`/`[policy]`/`[filter_local]`；仅作节点源时加 `list=true` |
 | **Loon** | `target=loon`（节点列表加 `&list=true`） | 支持 SS/SSR/VMess/Trojan/WireGuard/Hysteria2/AnyTLS |
 | **Surfboard** | `target=surfboard` | 兼容 Surge 语法，支持 `#!MANAGED-CONFIG` 自动更新头 |

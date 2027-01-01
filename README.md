@@ -11,7 +11,7 @@
 ## 核心特性
 
 - **平滑兼容**：兼容经典 `subconverter` 的订阅链接、外部配置（内置 ACL4SSR 系列预设）、配置档案、模板语法与 `/sub` 接口参数。
-- **现代协议支持**：Shadowsocks、ShadowsocksR、VMess、**VLESS**（TCP/TLS、Reality + `xtls-rprx-vision`、WS、HTTPUpgrade、gRPC、HTTP、H2、KCP、QUIC）、Trojan、**Snell v1–v5**（支持 `reuse` 与 `obfs-opts.uri`）、HTTP/HTTPS、SOCKS5、WireGuard、Hysteria、Hysteria2 与 AnyTLS。
+- **现代协议支持**：Shadowsocks、ShadowsocksR、VMess、**VLESS**（TCP/TLS、Reality + `xtls-rprx-vision`、WS、HTTPUpgrade、gRPC、HTTP、H2、KCP、QUIC）、Trojan、**Snell v1–v6**（支持 `mode`、`userkey`、`reuse` 与 `obfs-opts.uri`）、HTTP/HTTPS、SOCKS5、WireGuard、Hysteria、Hysteria2 与 AnyTLS。
 - **开箱即用**：提供 Linux、macOS、Windows 全平台独立压缩包，内置规则集、模板与示例配置，解压即运行，无需额外环境依赖。
 - **默认更安全**：内置路径越界防护、恶意正则防护与 HTTPS 证书校验，降低公网部署风险。
 

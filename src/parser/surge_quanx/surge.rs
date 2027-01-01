@@ -9,7 +9,9 @@ use crate::utils::ini_reader::IniReader;
 use crate::utils::string::{to_u16, trim_of};
 use crate::utils::TriBool;
 
-use super::{finish_vmess, format_simple_obfs, parse_kv_items, parse_peers, set_common};
+use super::{
+    finish_vmess, format_simple_obfs, parse_kv_items, parse_peers, set_common, unquote_surge_value,
+};
 
 pub(super) fn parse_custom(remark: &str, configs: &[&str], node: &mut Proxy) -> bool {
     if configs.len() < 5 {
@@ -223,11 +225,14 @@ pub(super) fn parse_snell(remark: &str, configs: &[&str], node: &mut Proxy) -> b
     }
     for (k, v) in parse_kv_items(&configs[3..]) {
         match k {
-            "psk" => node.password = v.to_string(),
+            "psk" => node.password = unquote_surge_value(v),
             "obfs" => node.obfs = v.to_string(),
             "obfs-host" => node.host = v.to_string(),
             "obfs-uri" => node.obfs_uri = v.to_string(),
             "reuse" => node.snell_reuse = TriBool::parse(v),
+            "mode" => node.snell_mode = v.trim().to_string(),
+            "userkey" => node.snell_userkey = unquote_surge_value(v),
+            "underlying-proxy" => node.underlying_proxy = unquote_surge_value(v),
             "udp-relay" => node.udp = TriBool::parse(v),
             "tfo" => node.tcp_fast_open = TriBool::parse(v),
             "skip-cert-verify" => node.allow_insecure = TriBool::parse(v),

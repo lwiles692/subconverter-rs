@@ -28,9 +28,9 @@ use subconverter_rs::utils::urlencode::{
 use subconverter_rs::utils::TriBool;
 
 const URI_PREFIXES: &[&str] = &[
-    "ss://", "ssr://", "vmess://", "vmess1://", "vless://", "trojan://", "socks://", "http://",
-    "https://", "hysteria2://", "hy2://", "anytls://", "Netch://", "ssd://", "tg://socks?",
-    "proxies:\n", "Proxy:\n",
+    "ss://", "ssr://", "vmess://", "vmess1://", "vless://", "trojan://", "snell://", "socks://",
+    "http://", "https://", "hysteria2://", "hy2://", "anytls://", "Netch://", "ssd://",
+    "tg://socks?", "proxies:\n", "Proxy:\n",
 ];
 const ALL_PROXY_TYPES: &[ProxyType] = &[
     ProxyType::Unknown, ProxyType::Shadowsocks, ProxyType::ShadowsocksR, ProxyType::VMess,

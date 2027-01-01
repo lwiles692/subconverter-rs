@@ -68,7 +68,10 @@ fn parse_proxy_line(ini: &IniReader, raw_line: &str) -> Option<Proxy> {
 
     let (raw_left, raw_right) = line.split_once('=')?;
     let left = raw_left.trim();
-    let configs: Vec<&str> = raw_right.split(',').map(str::trim).collect();
+    let configs: Vec<&str> = split_respecting_quotes(raw_right, ',')
+        .into_iter()
+        .map(str::trim)
+        .collect();
     if configs.len() < 2 {
         return None;
     }
@@ -150,10 +153,17 @@ pub(super) fn parse_peers(node: &mut Proxy, data: &str) {
 fn split_respecting_quotes(input: &str, delim: char) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut in_quotes = false;
+    let mut escaped = false;
     let mut start = 0usize;
 
     for (idx, ch) in input.char_indices() {
-        if ch == '"' {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if in_quotes && ch == '\\' {
+            escaped = true;
+        } else if ch == '"' {
             in_quotes = !in_quotes;
         } else if ch == delim && !in_quotes {
             parts.push(&input[start..idx]);
@@ -164,6 +174,33 @@ fn split_respecting_quotes(input: &str, delim: char) -> Vec<&str> {
         parts.push(&input[start..]);
     }
     parts
+}
+
+/// Strips surrounding double quotes and decodes `\"` and `\\` escapes.
+pub(super) fn unquote_surge_value(raw: &str) -> String {
+    if raw.len() >= 2 && raw.starts_with('"') && raw.ends_with('"') {
+        let inner = &raw[1..raw.len() - 1];
+        let mut out = String::with_capacity(inner.len());
+        let mut chars = inner.chars();
+        while let Some(ch) = chars.next() {
+            if ch == '\\' {
+                match chars.next() {
+                    Some('"') => out.push('"'),
+                    Some('\\') => out.push('\\'),
+                    Some(other) => {
+                        out.push('\\');
+                        out.push(other);
+                    }
+                    None => out.push('\\'),
+                }
+            } else {
+                out.push(ch);
+            }
+        }
+        out
+    } else {
+        raw.to_string()
+    }
 }
 
 pub(super) fn format_simple_obfs(mode: &str, host: &str) -> String {

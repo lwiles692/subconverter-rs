@@ -1,7 +1,7 @@
 //! Subscription and single-link proxy parsers mirroring `src/parser/`.
 //!
 //! Dispatches URI schemes (`ss://`, `ssr://`, `vmess://`, `vmess1://`,
-//! `trojan://`, `socks://`, `tg://`, `Netch://`, `hysteria2://`, `hy2://`,
+//! `trojan://`, `snell://`, `socks://`, `tg://`, `Netch://`, `hysteria2://`, `hy2://`,
 //! `anytls://`, `http://`, `https://`, `data:`), structured JSON configs
 //! (SIP008, SSR Windows/libev, V2RayN, SS-Android, SSTap, Netch), SSD links,
 //! Clash YAML (via linear block scanning to eliminate C++ ReDoS), Surge/Loon/
@@ -67,6 +67,8 @@ pub fn explode(link: &str, node: &mut Proxy) -> bool {
         trojan_misc::explode_netch(link, node);
     } else if link.starts_with("trojan://") {
         trojan_misc::explode_trojan(link, node);
+    } else if link.starts_with("snell://") {
+        trojan_misc::explode_snell(link, node);
     } else if link.starts_with("hysteria2://") || link.starts_with("hy2://") {
         trojan_misc::explode_hysteria2(link, node);
     } else if link.starts_with("anytls://") {

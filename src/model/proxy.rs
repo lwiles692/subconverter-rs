@@ -137,6 +137,8 @@ pub struct Proxy {
 
     pub snell_version: u16,
     pub snell_reuse: TriBool,
+    pub snell_mode: String,
+    pub snell_userkey: String,
     pub obfs_uri: String,
     pub server_name: String,
 
@@ -209,6 +211,8 @@ impl Default for Proxy {
             underlying_proxy: String::new(),
             snell_version: 0,
             snell_reuse: TriBool::Undef,
+            snell_mode: String::new(),
+            snell_userkey: String::new(),
             obfs_uri: String::new(),
             server_name: String::new(),
             self_ip: String::new(),
@@ -271,4 +275,58 @@ pub const SS_CIPHERS: &[&str] = &[
 /// Returns `true` if `cipher` is a standard Shadowsocks cipher.
 pub fn is_ss_cipher(cipher: &str) -> bool {
     SS_CIPHERS.contains(&cipher)
+}
+
+/// Supported Snell v6 transport shaping modes.
+pub const SNELL_V6_MODES: &[&str] = &["default", "unshaped", "unsafe-raw"];
+
+/// Normalizes a Snell v6 `mode` value case-insensitively.
+///
+/// Returns `Ok(None)` when `raw` is blank, `Ok(Some(canonical))` for one of
+/// [`SNELL_V6_MODES`], and `Err(())` for unrecognized explicit values.
+///
+/// # Example
+///
+/// ```
+/// use subconverter_rs::model::proxy::normalize_snell_v6_mode;
+///
+/// assert_eq!(normalize_snell_v6_mode(""), Ok(None));
+/// assert_eq!(normalize_snell_v6_mode(" UNSHAPED "), Ok(Some("unshaped")));
+/// assert!(normalize_snell_v6_mode("fast").is_err());
+/// ```
+pub fn normalize_snell_v6_mode(raw: &str) -> Result<Option<&'static str>, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(None);
+    }
+    if trimmed.eq_ignore_ascii_case("default") {
+        Ok(Some("default"))
+    } else if trimmed.eq_ignore_ascii_case("unshaped") {
+        Ok(Some("unshaped"))
+    } else if trimmed.eq_ignore_ascii_case("unsafe-raw") {
+        Ok(Some("unsafe-raw"))
+    } else {
+        Err("unsupported Snell v6 mode")
+    }
+}
+
+/// Returns `true` if `psk` meets Snell v6 requirements (12–255 UTF-8 bytes, single-line).
+pub fn is_valid_snell_v6_psk(psk: &str) -> bool {
+    (12..=255).contains(&psk.len()) && !psk.contains(['\r', '\n'])
+}
+
+/// Returns `true` if `userkey` fits in Snell's 1-byte ClientID length (<= 255 UTF-8 bytes, single-line).
+pub fn is_valid_snell_userkey(userkey: &str) -> bool {
+    userkey.len() <= 255 && !userkey.contains(['\r', '\n'])
+}
+
+/// Returns `true` if `node` configures legacy Snell obfuscation fields.
+///
+/// Explicit disabled sentinels (`none` / `off`) on `obfs` return `false`.
+pub fn has_snell_obfs(node: &Proxy) -> bool {
+    let obfs = node.obfs.trim();
+    if obfs.eq_ignore_ascii_case("none") || obfs.eq_ignore_ascii_case("off") {
+        return false;
+    }
+    !obfs.is_empty() || !node.host.trim().is_empty() || !node.obfs_uri.trim().is_empty()
 }

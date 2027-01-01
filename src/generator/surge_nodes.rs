@@ -111,7 +111,7 @@ pub(crate) fn format_surge_node(
         ProxyType::HTTPS if surge_ver == -3 => extra::format_surfboard_https(node, flags),
         ProxyType::HTTP | ProxyType::HTTPS => extra::format_http(node, flags),
         ProxyType::Trojan => extra::format_trojan(node, surge_ver, flags)?,
-        ProxyType::Snell => extra::format_snell(node),
+        ProxyType::Snell => extra::format_snell(node, surge_ver)?,
         ProxyType::WireGuard => extra::format_wireguard(node, surge_ver, ext, ini)?,
         ProxyType::Hysteria2 => extra::format_hysteria2(node, surge_ver, flags)?,
         ProxyType::AnyTLS => extra::format_anytls(node, surge_ver)?,

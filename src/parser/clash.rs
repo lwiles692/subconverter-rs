@@ -84,7 +84,8 @@ fn parse_proxy_entry(entry: &Yaml) -> Option<Proxy> {
     };
 
     let udp = yaml_tribool(yaml_get(entry, "udp"));
-    let tfo = yaml_tribool(yaml_get(entry, "fast-open"));
+    let mut tfo = yaml_tribool(yaml_get(entry, "fast-open"));
+    tfo.define(yaml_tribool(yaml_get(entry, "tfo")));
     let scv = yaml_tribool(yaml_get(entry, "skip-cert-verify"));
 
     match yaml_str(yaml_get(entry, "type")).as_str() {

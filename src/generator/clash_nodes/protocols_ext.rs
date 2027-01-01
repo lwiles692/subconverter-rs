@@ -1,12 +1,42 @@
-//! Extended Clash protocol serializers: Snell (v1-v5), VLESS, WireGuard, Hysteria, Hysteria2, and AnyTLS.
+//! Extended Clash protocol serializers: Snell (v1-v6), VLESS, WireGuard, Hysteria, Hysteria2, and AnyTLS.
 
 use super::yaml_val::YamlVal;
 use super::{push_secret, push_str, push_str_seq};
+use crate::model::proxy::{
+    has_snell_obfs, is_valid_snell_userkey, is_valid_snell_v6_psk, normalize_snell_v6_mode,
+};
 use crate::model::Proxy;
 use crate::utils::base64::base64_encode;
 
-/// Serializes Snell (including v4/v5 `reuse` and `obfs-opts.uri`, quoting all-digit `psk`).
+/// Serializes Snell (v1–v6), quoting all-digit `psk`/`userkey` and enforcing v6 rules.
 pub(super) fn fill_snell(m: &mut Vec<(String, YamlVal)>, x: &Proxy) -> bool {
+    if x.snell_version > 6 {
+        return false;
+    }
+    if x.snell_version == 6 {
+        if !is_valid_snell_v6_psk(&x.password)
+            || has_snell_obfs(x)
+            || !is_valid_snell_userkey(&x.snell_userkey)
+        {
+            return false;
+        }
+        let Ok(v6_mode) = normalize_snell_v6_mode(&x.snell_mode) else {
+            return false;
+        };
+        push_str(m, "type", "snell");
+        push_secret(m, "psk", &x.password);
+        if !x.snell_userkey.is_empty() {
+            push_secret(m, "userkey", &x.snell_userkey);
+        }
+        m.push(("version".to_string(), YamlVal::Uint(6)));
+        if let Some(reuse) = x.snell_reuse.as_option() {
+            m.push(("reuse".to_string(), YamlVal::Bool(reuse)));
+        }
+        if let Some(mode) = v6_mode {
+            push_str(m, "mode", mode);
+        }
+        return true;
+    }
     push_str(m, "type", "snell");
     push_secret(m, "psk", &x.password);
     if x.snell_version != 0 {
@@ -15,9 +45,13 @@ pub(super) fn fill_snell(m: &mut Vec<(String, YamlVal)>, x: &Proxy) -> bool {
     if let Some(reuse) = x.snell_reuse.as_option() {
         m.push(("reuse".to_string(), YamlVal::Bool(reuse)));
     }
-    if !x.obfs.is_empty() {
+    let obfs = x.obfs.trim();
+    if !obfs.is_empty()
+        && !obfs.eq_ignore_ascii_case("none")
+        && !obfs.eq_ignore_ascii_case("off")
+    {
         let mut o = Vec::new();
-        push_str(&mut o, "mode", &x.obfs);
+        push_str(&mut o, "mode", obfs);
         if !x.host.is_empty() {
             push_str(&mut o, "host", &x.host);
         }

@@ -45,7 +45,7 @@
 | **VMess** (`VMESS`) | ✓ | × | ✓<sup>6</sup> | ✓<sup>6</sup> | ✓<sup>6</sup> | ✓ | ✓ | ✓ | ✓<sup>6</sup> | ✓ | `v2ray`, `mixed` |
 | **VLESS** (`VLESS`) | ✓<sup>7</sup> | × | × | **✓**<sup>8</sup> | × | **×** | × | × | × | × | `v2ray`, `mixed` |
 | **Trojan** (`TROJAN`) | ✓ | × | ✓ | ✓ | ✓ | ✓ | ✓ | × | ✓ | × | `trojan`, `mixed` |
-| **Snell v1–v5** (`SNELL`) | ✓<sup>9</sup> | ✓<sup>9</sup> | ✓<sup>9</sup> | ✓<sup>9</sup> | ✓<sup>9</sup> | **×** | × | × | × | × | × |
+| **Snell v1–v6** (`SNELL`) | ✓<sup>9</sup> | ✓<sup>9</sup> | ✓<sup>9</sup> | ✓<sup>9</sup> | ✓<sup>9</sup> | **✓**<sup>9</sup> | × | × | × | × | × |
 | **HTTP** (`HTTP`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | × |
 | **HTTPS** (`HTTPS`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | × | × |
 | **SOCKS5** (`SOCKS5`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | × |
@@ -63,7 +63,7 @@
 6. Surge / Surfboard / Loon 的 VMess 仅支持 `tcp` 与 `ws` 传输层；其他传输层（如 `grpc`/`h2`/`kcp`）会被跳过。
 7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`。
 8. Surge 6+ VLESS 详细约束见下方 [第 4 节](#4-vless-on-surge-6-专项规范)。
-9. Snell 支持 v1–v5（含 `version`、`reuse` 及 `obfs`/`obfs-host`/`obfs-uri`）；Clash 中自动对纯数字 `psk` 加引号且不输出 `udp`。
+9. Snell 支持 v1–v6（详情见下方 [Snell v6 专项规范](#41-snell-v6-专项规范)）；Clash 中纯数字 `psk`/`userkey` 自动加引号，v3–v6 允许输出 `udp: true`；Sing-Box 支持 `v4`（`v5` 映射为 `4`）与 `v6`，跳过 v1–v3 与 v4 `tls` 混淆。
 
 ---
 
@@ -73,7 +73,7 @@
 
 | 输入格式 | 支持的协议与说明 |
 | --- | --- |
-| **URI 分享链接** | `ss://`、`ssr://`、`vmess://`、`vmess1://`、`vless://`、`trojan://`、`socks://`、`hysteria2://`、`hy2://`、`anytls://`、`Netch://`、`http://`、`https://` |
+| **URI 分享链接** | `ss://`、`ssr://`、`vmess://`、`vmess1://`、`vless://`、`trojan://`、`snell://`、`socks://`、`hysteria2://`、`hy2://`、`anytls://`、`Netch://`、`http://`、`https://` |
 | **Telegram 代理链接** | `tg://socks?...`、`https://t.me/socks?...`、`tg://http?...`、`https://t.me/http?...`（支持附加 `&remarks=` 与 `&group=`，需 URLEncode） |
 | **Base64 订阅** | 标准 Base64 或 URL-safe Base64 编码的多行 URI / Surge / QuanX 文本 |
 | **Clash / Mihomo YAML** | 支持 `proxies:` 及旧版 `Proxy:`；可解析全部 12 种节点类型（`ss`, `ssr`, `vmess`, `vless`, `trojan`, `snell`, `http`[含 `tls`], `socks5`, `wireguard`, `hysteria`, `hysteria2`, `anytls`） |
@@ -93,6 +93,15 @@ vless://<uuid>@<host>:<port>?type=<net>&security=<none|tls|reality>&flow=<flow>&
 
 - 支持 IPv6 地址（`[::1]:443`）、`allowInsecure` 或 `insecure` 别名。
 - 支持传输协议 `type=`：`tcp`（默认）、`ws`、`httpupgrade`、`http`、`h2`、`grpc`、`kcp`、`quic`。
+
+### Snell URI (`snell://`) 支持的查询参数（仅输入解析）
+
+```text
+snell://<percent-encoded-psk>@<host>:<port>?version=<1-6>&mode=<default|unshaped|unsafe-raw>&reuse=<true|false>&userkey=<id>&obfs=<http|tls>&obfs-host=<host>&obfs-uri=<uri>&udp=<0|1>&tfo=<0|1>&allowInsecure=<0|1>&group=<group>#<remark>
+```
+
+- 支持 IPv6 地址（`[::1]:6160`）、`obfs_host`/`obfs_uri`、`udp-relay`、`insecure` 别名。
+- `snell://` 仅作为输入格式解析，不在 `mixed` / 单链接目标中导出。
 
 ---
 
@@ -120,12 +129,23 @@ vless://<uuid>@<host>:<port>?type=<net>&security=<none|tls|reality>&flow=<flow>&
 
 6. **证书校验**：Reality 模式下不输出 `skip-cert-verify`；仅普通 TLS 模式才按三态标志输出。
 
+### 4.1 Snell v6 专项规范
+
+1. **PSK 要求**：`version=6` 要求 `psk` 长度在 **12–255 UTF-8 字节**之间，且为单行（禁止 `\r`/`\n`）；Surge/Surfboard 输出时若包含逗号、引号或首尾空白会自动双引号转义。
+2. **传输模式（`mode`）**：仅 `version=6` 允许，合法值为 `default`、`unshaped`、`unsafe-raw`（输入不区分大小写，输出统一小写）；显式非法值会跳过节点，低版本（`1–5`）不会输出 `mode`。
+3. **禁用旧版混淆**：`version=6` 不支持 `obfs`/`obfs-host`/`obfs-uri`/`obfs-opts`（显式 `obfs=none` 或 `off` 视为关闭混淆并忽略）；携带有效混淆参数的 v6 节点会被跳过。
+4. **连接复用（`reuse`）与 `userkey`**：
+   - `reuse`：Surge、Clash/Mihomo/Stash 与 Sing-Box 均输出；Surfboard 按官方规范省略。
+   - `userkey`（上限 255 UTF-8 字节，单行）：Clash/Mihomo/Stash 仅在 `v6` 输出（纯数字自动加引号）；Sing-Box 在 `v4`/`v6` 均可输出；Surge/Surfboard 省略。
+5. **UDP 支持**：Clash/Mihomo/Stash 在 `v3–v6` 允许输出 `udp: true`，在 `v1–v2` 省略。
+
 ---
 
 ## 5. Sing-Box 输出专项说明
 
-- **协议支持**：导出 `shadowsocks`、`shadowsocksr`、`vmess`、`trojan`、`wireguard`、`hysteria`、`hysteria2`、`http`、`socks`（v5）、`anytls`。
-- **明确跳过**：`VLESS` 与 `Snell` 节点当前不导出至 Sing-Box（请改用 Clash / Surge 6 / V2Ray）。
+- **协议支持**：导出 `shadowsocks`、`shadowsocksr`、`vmess`、`trojan`、`snell`（`v4`/`v5`→`4` 与 `v6`）、`wireguard`、`hysteria`、`hysteria2`、`http`、`socks`（v5）、`anytls`。
+- **明确跳过**：`VLESS` 以及 Snell `v1–v3`、Snell v4 `obfs=tls` 与不合法的 Snell v6 节点会被跳过。
+- **Snell 映射规则**：`v5` 映射为 `version: 4`（支持 `obfs_mode: "http"` 与 `obfs_host`）；`v6` 输出 `version: 6`、`psk`、可选 `userkey`/`reuse`/`mode`（不输出旧版混淆字段）；显式禁用 UDP 时输出 `"network": "tcp"`。
 - **内置出站与 Clash 模式**：非 `list=true` 模式下，自动注入 `DIRECT`、`REJECT`、`dns-out`；当 `singbox_add_clash_modes = true`（默认）时，还会自动追加 `GLOBAL` 选择组以及 `clash_mode: Global/Direct` 路由规则。
 - **AnyTLS 修正**：正确输出 Sing-Box 出站所需的 `password` 字段（修复了原版 C++ 错误输出入站 `users` 的问题）。
 - **速率与端口跳跃**：保留 Hysteria/Hysteria2 的 `up_mbps`/`down_mbps`、`server_ports`（单端口自动格式化为 `p:p`）及 `hop_interval`（秒数自动转为 `1h2m3s` 短格式）。

@@ -42,9 +42,9 @@
   - `match_range()` 中排除项（`!N`、`!A-B`）无论书写顺序始终优先于包含项；纯排除表达式匹配所有未排除整数；支持负数排除（`!-1`）。
   - `!!INSERT=` 仅匹配插入节点（`group_id < 0`）；`!!TYPE=` 覆盖全部 `ProxyType`（含 `ANYTLS`）。
 - **各导出器格式不变量（`src/generator/`）**：
-  - **Clash**：纯数字密码/PSK 必须经 `push_secret` 加双引号；Snell 密钥键为 `psk`；Hysteria2 即使 `up`/`down` 字符串为空也保留 `up_speed`/`down_speed`。
-  - **Surge 6 VLESS（`src/generator/surge_nodes/extra.rs`）**：要求 `surge_ver >= 6`，禁止 `ws`/`httpupgrade` 叠加 Reality，禁止无 TLS/Reality 的明文 `grpc`，仅在 raw/tcp + TLS/Reality 下允许 `xtls-rprx-vision` / `xtls-rprx-vision-udp443`，并将 uTLS 指纹严格映射为 `auto`、`apple-26`、`chromium-155` 或 `none`。
-  - **Sing-Box（`src/generator/singbox_nodes.rs`）**：显式跳过 `VLESS` 与 `Snell`；AnyTLS 导出出站 `password`；无内联 `[]FINAL`/`[]MATCH` 时保留原 `route.final`；保留正则/进程/包名/用户/入站字段大小写。
+  - **Clash**：纯数字密码/PSK/`userkey` 必须经 `push_secret` 加双引号；Snell 密钥键为 `psk`，v3–v6 允许输出 `udp: true`，v6 校验 12–255 字节 PSK、`userkey <= 255` 字节、`mode` 且拒绝旧版混淆；Hysteria2 即使 `up`/`down` 字符串为空也保留 `up_speed`/`down_speed`。
+  - **Surge 6 VLESS 与 Snell v6（`src/generator/surge_nodes/extra.rs`）**：VLESS 要求 `surge_ver >= 6`，禁止 `ws`/`httpupgrade` 叠加 Reality，禁止无 TLS/Reality 的明文 `grpc`，仅在 raw/tcp + TLS/Reality 下允许 `xtls-rprx-vision` / `xtls-rprx-vision-udp443`，并将 uTLS 指纹严格映射为 `auto`、`apple-26`、`chromium-155` 或 `none`。Snell v6 校验 12–255 字节 PSK、合法 `mode` 并拒绝混淆，省略 `userkey`，Surfboard（`surge_ver = -3`）省略 `reuse`。
+  - **Sing-Box（`src/generator/singbox_nodes.rs`）**：显式跳过 `VLESS` 以及 Snell v1–v3/无效 v6/v4 `tls` 混淆；导出 Snell `v4`（`v5` 映射为 `4`）与 `v6`（含 `psk`/`userkey`/`reuse`/`mode` 或 `obfs_mode`/`obfs_host`）；AnyTLS 导出出站 `password`；无内联 `[]FINAL`/`[]MATCH` 时保留原 `route.final`；保留正则/进程/包名/用户/入站字段大小写。
   - **规则转换（`src/generator/ruleconvert*.rs`）**：按首逗号前的精确令牌匹配规则类型（禁止宽泛 `starts_with` 误匹配），并在 `max_allowed_rules > 0` 时严格截断。
   - **离线生成 `-g` `direct=true`（`src/server/generator_cli.rs`）**：仅在拉取内容非空时写入 UTF-8 BOM。
 - **有意不实现的 C++ 遗留特性**：除非明确需求并以 Safe Rust 重新设计，否则不实现 QuickJS 脚本（`filter_script`、`sort_script`、`!!script:`、`script:`、`[tasks]`）或 GitHub Gist 上传（`upload`、`gistconf.ini`）；保持旧配置键可被解析并安全忽略。

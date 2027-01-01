@@ -306,21 +306,32 @@ pub(crate) fn init_trojan(
     node.tls_secure = tls_secure;
 }
 
-/// Populates a [`ProxyType::Snell`] node including v4/v5 `reuse` and `obfs_uri`.
-pub(crate) fn init_snell(
-    node: &mut Proxy,
-    endpoint: (&str, &str, &str, u16),
-    password: &str,
-    obfs: (&str, &str, &str),
-    version: u16,
-    reuse: TriBool,
-    flags: NodeFlags,
-) {
-    init_common(node, ProxyType::Snell, endpoint.0, endpoint.1, endpoint.2, endpoint.3, flags);
-    node.password = password.to_string();
-    node.obfs = obfs.0.to_string();
-    node.host = obfs.1.to_string();
-    node.obfs_uri = obfs.2.to_string();
-    node.snell_version = version;
-    node.snell_reuse = reuse;
+/// Snell-specific fields passed to [`init_snell`].
+pub(crate) struct SnellSpec<'a> {
+    pub group: &'a str,
+    pub remark: &'a str,
+    pub add: &'a str,
+    pub port: u16,
+    pub psk: &'a str,
+    pub obfs: &'a str,
+    pub obfs_host: &'a str,
+    pub obfs_uri: &'a str,
+    pub version: u16,
+    pub reuse: TriBool,
+    pub mode: &'a str,
+    pub userkey: &'a str,
+    pub flags: NodeFlags,
+}
+
+/// Populates a [`ProxyType::Snell`] node including v4–v6 `reuse`, `obfs_uri`, `mode`, and `userkey`.
+pub(crate) fn init_snell(node: &mut Proxy, spec: SnellSpec<'_>) {
+    init_common(node, ProxyType::Snell, spec.group, spec.remark, spec.add, spec.port, spec.flags);
+    node.password = spec.psk.to_string();
+    node.obfs = spec.obfs.to_string();
+    node.host = spec.obfs_host.to_string();
+    node.obfs_uri = spec.obfs_uri.to_string();
+    node.snell_version = spec.version;
+    node.snell_reuse = spec.reuse;
+    node.snell_mode = spec.mode.to_string();
+    node.snell_userkey = spec.userkey.to_string();
 }

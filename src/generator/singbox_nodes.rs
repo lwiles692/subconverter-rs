@@ -1,7 +1,7 @@
 //! Per-protocol Sing-Box JSON outbound serializer helpers.
 //!
-//! Covers `shadowsocks`, `shadowsocksr`, `vmess`, `trojan`, `wireguard`,
-//! `hysteria`, `hysteria2`, `http`, `socks`, and `anytls`. Fixes the legacy
+//! Covers `shadowsocks`, `shadowsocksr`, `vmess`, `trojan`, `snell` (v4/v5→4 and v6),
+//! `wireguard`, `hysteria`, `hysteria2`, `http`, `socks`, and `anytls`. Fixes the legacy
 //! C++ AnyTLS bug where inbound `users` was emitted instead of outbound
 //! `password`, avoids mutating `Proxy.plugin` in place, and preserves
 //! `up_speed`/`down_speed` even when `up`/`down` strings are empty.
@@ -9,6 +9,9 @@
 use serde_json::{Map, Value};
 
 use crate::generator::ExtraSettings;
+use crate::model::proxy::{
+    has_snell_obfs, is_valid_snell_userkey, is_valid_snell_v6_psk, normalize_snell_v6_mode,
+};
 use crate::model::{Proxy, ProxyType};
 use crate::utils::base64::base64_encode;
 use crate::utils::network::strip_ipv6_brackets;
@@ -21,13 +24,14 @@ pub(crate) fn build_singbox_node(node: &Proxy, ext: &ExtraSettings) -> Option<Va
         ProxyType::ShadowsocksR => fill_ssr(&mut map, node),
         ProxyType::VMess => fill_vmess(&mut map, node),
         ProxyType::Trojan => fill_trojan(&mut map, node),
+        ProxyType::Snell => fill_snell(&mut map, node),
         ProxyType::WireGuard => fill_wireguard(&mut map, node),
         ProxyType::Hysteria => fill_hysteria(&mut map, node),
         ProxyType::Hysteria2 => fill_hysteria2(&mut map, node),
         ProxyType::HTTP | ProxyType::HTTPS => fill_http(&mut map, node),
         ProxyType::SOCKS5 => fill_socks(&mut map, node),
         ProxyType::AnyTLS => fill_anytls(&mut map, node),
-        ProxyType::VLESS | ProxyType::Snell | ProxyType::Unknown => false,
+        ProxyType::VLESS | ProxyType::Unknown => false,
     };
     if !ok {
         return None;
@@ -125,6 +129,57 @@ fn fill_trojan(map: &mut Map<String, Value>, x: &Proxy) -> bool {
     insert_str(map, "password", &x.password);
     if let Some(transport) = build_transport(x) {
         map.insert("transport".to_string(), transport);
+    }
+    true
+}
+
+fn fill_snell(map: &mut Map<String, Value>, x: &Proxy) -> bool {
+    let out_ver = match x.snell_version {
+        4 | 5 => 4,
+        6 => 6,
+        _ => return false,
+    };
+    if x.password.is_empty() || !is_valid_snell_userkey(&x.snell_userkey) {
+        return false;
+    }
+    let (v6_mode, use_http_obfs) = if out_ver == 6 {
+        if !is_valid_snell_v6_psk(&x.password) || has_snell_obfs(x) {
+            return false;
+        }
+        let Ok(mode) = normalize_snell_v6_mode(&x.snell_mode) else {
+            return false;
+        };
+        (mode, false)
+    } else {
+        let obfs = x.obfs.trim();
+        let http = if obfs.is_empty()
+            || obfs.eq_ignore_ascii_case("none")
+            || obfs.eq_ignore_ascii_case("off")
+        {
+            false
+        } else if obfs.eq_ignore_ascii_case("http") {
+            true
+        } else {
+            return false;
+        };
+        (None, http)
+    };
+    add_common(map, "snell", x);
+    map.insert("version".to_string(), Value::from(out_ver));
+    insert_str(map, "psk", &x.password);
+    if !x.snell_userkey.is_empty() {
+        insert_str(map, "userkey", &x.snell_userkey);
+    }
+    if let Some(reuse) = x.snell_reuse.as_option() {
+        map.insert("reuse".to_string(), Value::Bool(reuse));
+    }
+    if let Some(mode) = v6_mode {
+        insert_str(map, "mode", mode);
+    } else if use_http_obfs {
+        insert_str(map, "obfs_mode", "http");
+        if !x.host.is_empty() {
+            insert_str(map, "obfs_host", &x.host);
+        }
     }
     true
 }

@@ -82,7 +82,7 @@ pub(crate) fn build_clash_node(
         return None;
     }
 
-    if udp.get(false) && node.proxy_type != ProxyType::Snell {
+    if udp.get(false) && (node.proxy_type != ProxyType::Snell || node.snell_version >= 3) {
         m.push(("udp".to_string(), YamlVal::Bool(true)));
     }
     if let Some(val) = tfo.as_option() {
