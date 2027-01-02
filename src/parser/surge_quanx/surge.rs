@@ -1,8 +1,8 @@
 //! Surge, Surfboard, and Loon `[Proxy]` line builders.
 
 use crate::model::proxy::{
-    ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP,
-    SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, WG_DEFAULT_GROUP,
+    parse_snell_version, ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP,
+    SOCKS_DEFAULT_GROUP, SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, WG_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::utils::ini_reader::IniReader;
@@ -228,10 +228,15 @@ pub(super) fn parse_snell(remark: &str, configs: &[&str], node: &mut Proxy) -> b
             "obfs-host" => node.host = v.to_string(),
             "obfs-uri" => node.obfs_uri = v.to_string(),
             "reuse" => node.snell_reuse = TriBool::parse(v),
+            "mode" => node.snell_mode = v.trim().to_string(),
+            "userkey" => node.snell_userkey = v.to_string(),
             "udp-relay" => node.udp = TriBool::parse(v),
             "tfo" => node.tcp_fast_open = TriBool::parse(v),
             "skip-cert-verify" => node.allow_insecure = TriBool::parse(v),
-            "version" => node.snell_version = to_u16(v, 0),
+            "version" => match parse_snell_version(v, 0) {
+                Some(ver) => node.snell_version = ver,
+                None => return false,
+            },
             _ => {}
         }
     }

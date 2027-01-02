@@ -13,7 +13,7 @@
 | 章节 | 文档 | 核心覆盖范围 | 检索关键词 |
 | --- | --- | --- | --- |
 | 01 | [快速上手](./01-quick-start.md) | 核心流程、URL 编码、单/多订阅合并、单节点链接、`/surge2clash`、客户端导入、Docker 体验 | `sub`, `URLEncode`, `\|`, `surge2clash`, `Docker`, `Shadowrocket` |
-| 02 | [协议与目标客户端矩阵](./02-protocols-and-targets.md) | 13 种协议 × 16 种输出目标全景矩阵、VLESS/Reality/Surge 6 规范、Snell v1–v5、Sing-Box 限制、全部输入源格式、`auto` UA 匹配表 | `VLESS`, `Reality`, `Snell`, `Surge 6`, `Sing-Box`, `Hysteria2`, `AnyTLS`, `auto`, `User-Agent` |
+| 02 | [协议与目标客户端矩阵](./02-protocols-and-targets.md) | 13 种协议 × 16 种输出目标全景矩阵、VLESS/Reality/Surge 6 规范、Snell v1–v6、Sing-Box 限制、全部输入源格式、`auto` UA 匹配表 | `VLESS`, `Reality`, `Snell`, `Surge 6`, `Sing-Box`, `Hysteria2`, `AnyTLS`, `auto`, `User-Agent` |
 | 03 | [HTTP API 完整参考](./03-http-api-reference.md) | `/sub`（`GET`/`HEAD`）全部 30+ 参数、`/getprofile`、`/getruleset`、`/surge2clash`、`/sub2clashr`、`/render`、管理与辅助接口、请求/响应头 | `/sub`, `target`, `url`, `config`, `expand`, `list`, `classic`, `script`, `/getruleset`, `/getprofile`, `/render` |
 | 04 | [主配置文件参考](./04-configuration-reference.md) | `pref.toml` / `pref.yml` / `pref.ini` 加载优先级、三格式语法差异、全 12 个配置节逐项字典、`TriBool`、`!!import:` | `pref.toml`, `pref.yml`, `pref.ini`, `[common]`, `[node_pref]`, `[userinfo]`, `[managed_config]`, `[advanced]`, `!!import:` |
 | 05 | [外部配置与配置档案](./05-external-config-and-profiles.md) | `&config=` 外部配置（TOML/YAML/INI）、优先级链、`base_path` 沙箱、内置 ACL4SSR 预设、`profiles/*.ini`、`profile_token`、短链别名 | `config`, `ACL4SSR`, `base_path`, `profiles`, `profile_token`, `aliases`, `短链` |
@@ -30,7 +30,7 @@
 | 我想做什么 | 跳转位置 |
 | --- | --- |
 | 将一条或多条机场订阅合并转为 Clash / Surge / Sing-Box 配置 | [01 快速上手 · 处理多份订阅](./01-quick-start.md#2-合并多份订阅与节点链接) |
-| 确认 VLESS Reality、Snell v5、Hysteria2、AnyTLS 在哪些客户端可用 | [02 协议与目标客户端矩阵 · 协议 × 输出目标矩阵](./02-protocols-and-targets.md#2-协议--输出目标兼容矩阵) |
+| 确认 VLESS Reality、Snell v6、Hysteria2、AnyTLS 在哪些客户端可用 | [02 协议与目标客户端矩阵 · 协议 × 输出目标矩阵](./02-protocols-and-targets.md#2-协议--输出目标兼容矩阵) |
 | 导出 Surge 6 的 VLESS / Reality 节点或排查指纹映射 | [02 协议与目标客户端矩阵 · VLESS on Surge 6 专项规范](./02-protocols-and-targets.md#4-vless-on-surge-6-专项规范) |
 | 使用同一个订阅链接按不同客户端 `User-Agent` 自动输出格式 | [02 协议与目标客户端矩阵 · target=auto 识别表](./02-protocols-and-targets.md#6-targetauto-完整-user-agent-匹配表) |
 | 查找 `/sub` 某个查询参数（如 `tfo`、`udp`、`scv`、`fdn`、`list`、`expand`、`classic`、`new_name`）的精确语义 | [03 HTTP API 完整参考 · /sub 全部查询参数](./03-http-api-reference.md#12-全部查询参数速查表) |

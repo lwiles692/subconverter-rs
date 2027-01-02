@@ -11,7 +11,7 @@ A fast, memory-safe, zero-dependency proxy subscription converter that transform
 ## Highlights
 
 - **Drop-In Compatible**: Works with existing `subconverter` links, external configs (including ACL4SSR presets), profiles, templates, and `/sub` API parameters.
-- **Modern Protocol Support**: Shadowsocks, ShadowsocksR, VMess, **VLESS** (TCP/TLS, Reality + `xtls-rprx-vision`, WS, HTTPUpgrade, gRPC, HTTP, H2, KCP, QUIC), Trojan, **Snell v1–v5** (`reuse` & `obfs-opts.uri`), HTTP/HTTPS, SOCKS5, WireGuard, Hysteria, Hysteria2, and AnyTLS.
+- **Modern Protocol Support**: Shadowsocks, ShadowsocksR, VMess, **VLESS** (TCP/TLS, Reality + `xtls-rprx-vision`, WS, HTTPUpgrade, gRPC, HTTP, H2, KCP, QUIC), Trojan, **Snell v1–v6** (`mode`, `userkey`, `reuse`, & `obfs-opts.uri`), HTTP/HTTPS, SOCKS5, WireGuard, Hysteria, Hysteria2, and AnyTLS.
 - **Ready to Run Anywhere**: Ships as self-contained packages for Linux, macOS, and Windows with bundled rulesets, presets, and templates — unpack and run with no runtime dependencies.
 - **Safer by Default**: Built-in protection against path traversal, malformed regular expressions, and invalid TLS certificates when fetching remote subscriptions and rules.
 

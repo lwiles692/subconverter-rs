@@ -1,21 +1,22 @@
-//! Trojan, SOCKS5, HTTP, Netch, Hysteria2, and AnyTLS URI parsers.
+//! Trojan, Snell, SOCKS5, HTTP, Netch, Hysteria2, and AnyTLS URI parsers.
 //!
 //! Fixes legacy C++ bugs: `strFind` scheme matching, dropped `alpn`, and leaked
 //! `port -> ports` in Hysteria2, plus `npos + 3` wraparound on `data:` URIs
 //! without `"://"` in [`explode_http_sub`].
 
 use crate::model::proxy::{
-    ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, HYSTERIA2_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP,
-    TROJAN_DEFAULT_GROUP,
+    parse_snell_version, ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, HYSTERIA2_DEFAULT_GROUP,
+    SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::parser::uri_common::{
-    init_common, init_http, init_socks, init_trojan, non_empty_or, parse_host_port,
-    parse_leading_u32, split_fragment_query, NodeFlags,
+    init_common, init_http, init_snell, init_socks, init_trojan, non_empty_or, parse_host_port,
+    parse_leading_u32, split_fragment_query, NodeFlags, SnellSpec,
 };
 use crate::utils::base64::url_safe_base64_decode;
+use crate::utils::network::strip_ipv6_brackets;
 use crate::utils::string::to_u16;
-use crate::utils::urlencode::{get_url_arg, url_decode};
+use crate::utils::urlencode::{get_url_arg, percent_decode, url_decode};
 use crate::utils::TriBool;
 
 pub use crate::parser::uri_netch::{explode_netch, explode_netch_conf};
@@ -225,4 +226,74 @@ pub fn explode_anytls(link: &str, node: &mut Proxy) {
     node.tls_secure = true;
     node.password = password.to_string();
     node.sni = get_url_arg(addition, "sni");
+}
+
+/// Parses a `snell://psk@host:port?version=6&mode=...&reuse=...&userkey=...#remark` URI.
+///
+/// Defaults `version` to `4` when omitted (matching Potatso's `snell://` convention)
+/// and rejects explicitly malformed version values.
+pub fn explode_snell(link: &str, node: &mut Proxy) {
+    let Some(raw) = link.strip_prefix("snell://") else {
+        return;
+    };
+    let (base, query, raw_remark) = split_fragment_query(raw, false);
+    let Some((raw_psk, addr_port)) = base.trim_end_matches('/').rsplit_once('@') else {
+        return;
+    };
+    let psk = percent_decode(raw_psk);
+    if psk.is_empty() {
+        return;
+    }
+    let Some((raw_host, port)) = parse_host_port(addr_port) else {
+        return;
+    };
+    let host = strip_ipv6_brackets(&raw_host);
+    let Some(version) = parse_snell_version(&get_url_arg(query, "version"), 4) else {
+        return;
+    };
+    let mode = url_decode(&get_url_arg(query, "mode"));
+    let reuse = TriBool::parse_icase(&get_url_arg(query, "reuse"));
+    // Credentials and URI paths use RFC 3986 decoding so a literal `+` is kept
+    // (form-style `url_decode` would corrupt e.g. base64 user keys into spaces).
+    let userkey = percent_decode(&get_url_arg(query, "userkey"));
+    let obfs = url_decode(&get_url_arg(query, "obfs"));
+    let obfs_host = non_empty_or(
+        percent_decode(&get_url_arg(query, "obfs-host")),
+        &percent_decode(&get_url_arg(query, "obfs_host")),
+    );
+    let obfs_uri = non_empty_or(
+        percent_decode(&get_url_arg(query, "obfs-uri")),
+        &percent_decode(&get_url_arg(query, "obfs_uri")),
+    );
+    let flags = NodeFlags {
+        udp: TriBool::parse_icase(&non_empty_or(
+            get_url_arg(query, "udp"),
+            &get_url_arg(query, "udp-relay"),
+        )),
+        tfo: TriBool::parse_icase(&get_url_arg(query, "tfo")),
+        scv: TriBool::parse_icase(&non_empty_or(
+            get_url_arg(query, "allowInsecure"),
+            &get_url_arg(query, "insecure"),
+        )),
+    };
+    let group = non_empty_or(url_decode(&get_url_arg(query, "group")), SNELL_DEFAULT_GROUP);
+    let remark = non_empty_or(percent_decode(raw_remark), &format!("{host}:{port}"));
+    init_snell(
+        node,
+        SnellSpec {
+            group: &group,
+            remark: &remark,
+            add: host,
+            port,
+            psk: &psk,
+            obfs: &obfs,
+            obfs_host: &obfs_host,
+            obfs_uri: &obfs_uri,
+            version,
+            reuse,
+            mode: mode.trim(),
+            userkey: &userkey,
+            flags,
+        },
+    );
 }

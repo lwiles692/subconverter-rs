@@ -845,3 +845,120 @@ fn clash_and_single_vless_httpupgrade_export() {
     assert!(uri.contains("path=%2Fup"), "got:\n{uri}");
     assert!(uri.contains("host=cdn.hu.example.com"), "got:\n{uri}");
 }
+
+#[test]
+fn snell_v6_exporters_spec_conformance() {
+    use subconverter_rs::parser::clash::explode_clash;
+    use subconverter_rs::parser::explode_sub;
+
+    let ext = ExtraSettings {
+        clash_new_field_name: true,
+        nodelist: true,
+        ..ExtraSettings::default()
+    };
+    let make_snell = |remark: &str, version: u16, psk: &str| Proxy {
+        proxy_type: ProxyType::Snell,
+        remark: remark.into(),
+        hostname: "sn.example.com".into(),
+        port: 6160,
+        password: psk.into(),
+        snell_version: version,
+        ..Proxy::default()
+    };
+
+    // Valid Snell v6 nodes (all 3 modes including uppercase normalization, omitted mode, quoted PSK/underlying-proxy, UTF-8 byte bounds, obfs=none).
+    let max_utf8_psk = "密".repeat(85); // 255 bytes
+    let valid_v6 = vec![
+        Proxy { snell_mode: "default".into(), snell_reuse: TriBool::True, snell_userkey: "123456".into(), udp: TriBool::True, tcp_fast_open: TriBool::True, ..make_snell("V6-Def", 6, "123456789012") },
+        Proxy { snell_mode: " UNSHAPED ".into(), snell_reuse: TriBool::False, udp: TriBool::False, underlying_proxy: "Hong Kong".into(), ..make_snell("V6-Unsh", 6, "测试密码") },
+        Proxy { snell_mode: "unsafe-raw".into(), obfs: "none".into(), host: "ignored.test".into(), ..make_snell("V6-Raw", 6, &max_utf8_psk) },
+        Proxy { underlying_proxy: "Entry, Group".into(), ..make_snell("V6-Omit", 6, "test\"key,part\\") },
+        make_snell("V6-Space", 6, "my pass #1;ok"),
+    ];
+
+    // Surge (ver=4 and ver=6): emits mode, reuse; omits userkey & obfs; quotes PSK & underlying-proxy and round-trips.
+    for ver in [4, 6] {
+        let out = proxy_to_surge(&mut valid_v6.clone(), "", &[], &[], ver, &ext);
+        assert!(out.contains("V6-Def = snell, sn.example.com, 6160, psk=123456789012, version=6, mode=default, reuse=true, tfo=true, udp-relay=true"));
+        assert!(!out.contains("userkey="));
+        assert!(out.contains("mode=unshaped, reuse=false, udp-relay=false, underlying-proxy=Hong Kong"));
+        assert!(out.contains("mode=unsafe-raw") && !out.contains("obfs="));
+        assert!(out.contains("underlying-proxy=\"Entry, Group\""));
+        assert!(out.contains("psk=\"my pass #1;ok\""));
+        let mut rt = Vec::new();
+        explode_sub(&out, &mut rt);
+        assert_eq!(rt.len(), 5);
+        assert_eq!((rt[1].underlying_proxy.as_str(), rt[3].password.as_str(), rt[3].underlying_proxy.as_str()), ("Hong Kong", "test\"key,part\\", "Entry, Group"));
+        assert_eq!(rt[4].password, "my pass #1;ok");
+    }
+
+    // Surfboard (ver=-3): omits reuse, userkey, and v4/v5 obfs-uri; emits mode.
+    let mut sb_surge = valid_v6.clone();
+    sb_surge.push(Proxy { obfs: "http".into(), host: "bing.com".into(), obfs_uri: "/custom".into(), snell_reuse: TriBool::True, ..make_snell("V5-SB", 5, "v5psk") });
+    let sb_s = proxy_to_surge(&mut sb_surge, "", &[], &[], -3, &ext);
+    assert!(sb_s.contains("mode=default") && sb_s.contains("mode=unshaped") && !sb_s.contains("reuse=") && !sb_s.contains("userkey=") && !sb_s.contains("obfs-uri="));
+
+    // Clash/Mihomo: quotes all-digit psk/userkey, normalizes mode, emits udp: true on v3-v6 and omits on v1/v2.
+    let mut clash_nodes = valid_v6.clone();
+    clash_nodes.push(Proxy { snell_mode: "unshaped".into(), snell_userkey: "uk5".into(), udp: TriBool::True, ..make_snell("V5-Stray", 5, "v5psk") });
+    clash_nodes.push(Proxy { udp: TriBool::True, ..make_snell("V3-UDP", 3, "v3psk") });
+    clash_nodes.push(Proxy { udp: TriBool::True, ..make_snell("V2-NoUDP", 2, "v2psk") });
+    clash_nodes.push(Proxy { udp: TriBool::True, ..make_snell("V1-NoUDP", 1, "v1psk") });
+    let clash_out = proxy_to_clash(&mut clash_nodes, "", &[], &[], false, &ext);
+    assert!(clash_out.contains("psk: \"123456789012\"") && clash_out.contains("userkey: \"123456\""));
+    assert!(clash_out.contains("mode: unshaped") && clash_out.contains("mode: unsafe-raw"));
+    let v5_line = clash_out.lines().find(|l| l.contains("V5-Stray")).unwrap();
+    assert!(!v5_line.contains("mode:") && !v5_line.contains("userkey:") && v5_line.contains("udp: true"));
+    assert!(clash_out.lines().find(|l| l.contains("V3-UDP")).unwrap().contains("udp: true"));
+    assert!(!clash_out.lines().find(|l| l.contains("V2-NoUDP")).unwrap().contains("udp:"));
+    assert!(!clash_out.lines().find(|l| l.contains("V1-NoUDP")).unwrap().contains("udp:"));
+    let mut c_rt = Vec::new();
+    explode_clash(&clash_out, &mut c_rt);
+    assert_eq!(c_rt[0].snell_userkey, "123456");
+    assert_eq!(c_rt[1].snell_mode, "unshaped");
+    assert_eq!(c_rt[3].password, "test\"key,part\\");
+    assert_eq!(c_rt[4].password, "my pass #1;ok");
+
+    // Surge v5 with stray mode omits mode=.
+    let mut v5_stray = vec![Proxy { snell_mode: "unshaped".into(), ..make_snell("V5-Stray", 5, "v5psk") }];
+    assert!(!proxy_to_surge(&mut v5_stray, "", &[], &[], 6, &ext).contains("mode="));
+
+    // Sing-Box 1.14+: v6 full outbound, v5 mapped to v4 with http obfs, v4 tls & v1-v3 skipped.
+    let mut sb_nodes = valid_v6.clone();
+    sb_nodes.push(Proxy { obfs: "http".into(), host: "bing.com".into(), snell_userkey: "uk5".into(), ..make_snell("V5-HTTP", 5, "v5psk") });
+    sb_nodes.push(Proxy { obfs: "tls".into(), ..make_snell("V4-TLS", 4, "v4psk") });
+    sb_nodes.push(make_snell("V3-Skip", 3, "v3psk"));
+    sb_nodes.push(make_snell("V2-Skip", 2, "v2psk"));
+    sb_nodes.push(make_snell("V1-Skip", 1, "v1psk"));
+    let sb_json: Value = serde_json::from_str(&proxy_to_singbox(&mut sb_nodes, "{}", &[], &[], &ext)).unwrap();
+    let obs = sb_json["outbounds"].as_array().unwrap();
+    assert_eq!(obs.len(), 6);
+    assert_eq!((obs[0]["type"].as_str(), obs[0]["version"].as_u64(), obs[0]["psk"].as_str(), obs[0]["userkey"].as_str(), obs[0]["mode"].as_str(), obs[0]["reuse"].as_bool(), obs[0]["tcp_fast_open"].as_bool()), (Some("snell"), Some(6), Some("123456789012"), Some("123456"), Some("default"), Some(true), Some(true)));
+    assert!(obs[0].get("network").is_none());
+    assert_eq!(obs[1]["network"].as_str(), Some("tcp"));
+    assert_eq!((obs[5]["tag"].as_str(), obs[5]["version"].as_u64(), obs[5]["obfs_mode"].as_str(), obs[5]["obfs_host"].as_str(), obs[5]["userkey"].as_str()), (Some("V5-HTTP"), Some(4), Some("http"), Some("bing.com"), Some("uk5")));
+
+    // Invalid v6 & malformed-version nodes rejected across all exporters (userkey >255 rejected in Clash & Sing-Box).
+    let long_psk = "a".repeat(256);
+    let long_uk = "u".repeat(256);
+    let mut bad_all = vec![
+        make_snell("Short", 6, "12345678901"),
+        make_snell("Long", 6, &long_psk),
+        make_snell("ShortUTF8", 6, "测试密"),
+        make_snell("Newline", 6, "123456\n789012"),
+        Proxy { obfs: "http".into(), ..make_snell("ObfsHTTP", 6, "123456789012") },
+        Proxy { obfs: "tls".into(), ..make_snell("ObfsTLS", 6, "123456789012") },
+        Proxy { obfs: "shadow-tls".into(), host: "www.apple.com".into(), ..make_snell("ObfsShadowTLS", 6, "123456789012") },
+        Proxy { host: "stray.test".into(), ..make_snell("StrayHost", 6, "123456789012") },
+        Proxy { obfs_uri: "/stray".into(), ..make_snell("StrayUri", 6, "123456789012") },
+        Proxy { snell_mode: "fast".into(), ..make_snell("BadMode", 6, "123456789012") },
+        make_snell("Ver7", 7, "123456789012"),
+        make_snell("VerMax", u16::MAX, "123456789012"),
+    ];
+    assert!(proxy_to_surge(&mut bad_all.clone(), "", &[], &[], 6, &ext).trim().is_empty());
+    assert!(proxy_to_surge(&mut bad_all.clone(), "", &[], &[], -3, &ext).trim().is_empty());
+    bad_all.push(Proxy { snell_userkey: long_uk, ..make_snell("LongUK", 6, "123456789012") });
+    assert_eq!(proxy_to_clash(&mut bad_all.clone(), "", &[], &[], false, &ext).trim(), "proxies: []");
+    let bad_sb: Value = serde_json::from_str(&proxy_to_singbox(&mut bad_all, "{}", &[], &[], &ext)).unwrap();
+    assert!(bad_sb["outbounds"].as_array().unwrap().is_empty());
+}

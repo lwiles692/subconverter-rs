@@ -1,11 +1,15 @@
 //! Extended protocol formatters for Surge and Surfboard (SOCKS5, HTTP/HTTPS,
 //! Trojan, Snell, WireGuard, Hysteria2, and AnyTLS).
 
-use crate::generator::surge_nodes::{generate_peer, tribool_str, NodeFlags};
+use crate::generator::surge_nodes::{format_surge_value, generate_peer, tribool_str, NodeFlags};
 use crate::generator::ExtraSettings;
+use crate::model::proxy::{
+    has_snell_obfs, is_valid_snell_v6_psk, normalize_snell_v6_mode,
+};
 use crate::model::Proxy;
 use crate::utils::ini_reader::IniReader;
 use crate::utils::md5::md5_hex;
+use crate::utils::network::strip_ipv6_brackets;
 use crate::utils::string::join;
 
 /// Computes the 5-character lowercase MD5 section suffix used for `[WireGuard <hash>]`.
@@ -207,29 +211,62 @@ pub(super) fn format_vless(node: &Proxy, surge_ver: i32, flags: NodeFlags) -> Op
     Some(out)
 }
 
-pub(super) fn format_snell(node: &Proxy) -> String {
-    let mut out = format!("snell, {}, {}, psk={}", node.hostname, node.port, node.password);
-    if !node.obfs.is_empty() {
+pub(super) fn format_snell(node: &Proxy, surge_ver: i32) -> Option<String> {
+    if node.snell_version > 6 {
+        return None;
+    }
+    if node.snell_version == 6 {
+        if !is_valid_snell_v6_psk(&node.password) || has_snell_obfs(node) {
+            return None;
+        }
+        let v6_mode = normalize_snell_v6_mode(&node.snell_mode).ok()?;
+        let mut out = format!(
+            "snell, {}, {}, psk={}, version=6",
+            strip_ipv6_brackets(&node.hostname),
+            node.port,
+            format_surge_value(&node.password, true)
+        );
+        if let Some(mode) = v6_mode {
+            out.push_str(", mode=");
+            out.push_str(mode);
+        }
+        if surge_ver != -3 && !node.snell_reuse.is_undef() {
+            out.push_str(", reuse=");
+            out.push_str(tribool_str(node.snell_reuse));
+        }
+        return Some(out);
+    }
+    let mut out = format!(
+        "snell, {}, {}, psk={}",
+        strip_ipv6_brackets(&node.hostname),
+        node.port,
+        format_surge_value(&node.password, true)
+    );
+    let obfs = node.obfs.trim();
+    if !obfs.is_empty()
+        && !obfs.eq_ignore_ascii_case("none")
+        && !obfs.eq_ignore_ascii_case("off")
+    {
         out.push_str(", obfs=");
-        out.push_str(&node.obfs);
+        out.push_str(obfs);
         if !node.host.is_empty() {
             out.push_str(", obfs-host=");
-            out.push_str(&node.host);
+            out.push_str(&format_surge_value(&node.host, false));
         }
-        if !node.obfs_uri.is_empty() {
+        if surge_ver != -3 && !node.obfs_uri.is_empty() {
             out.push_str(", obfs-uri=");
-            out.push_str(&node.obfs_uri);
+            out.push_str(&format_surge_value(&node.obfs_uri, false));
         }
     }
     if node.snell_version != 0 {
         out.push_str(", version=");
         out.push_str(&node.snell_version.to_string());
     }
-    if !node.snell_reuse.is_undef() {
+    if surge_ver != -3 && !node.snell_reuse.is_undef() {
         out.push_str(", reuse=");
         out.push_str(tribool_str(node.snell_reuse));
     }
-    out
+    Some(out)
 }
 
 pub(super) fn format_wireguard(

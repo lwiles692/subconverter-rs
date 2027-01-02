@@ -6,14 +6,19 @@
 //! `anytls` construction and `break;`, and `rfind(':') + 1` wraparound.
 
 mod quanx;
+mod quoting;
 mod surge;
 mod vless;
+
+use std::borrow::Cow;
 
 use crate::model::proxy::V2RAY_DEFAULT_GROUP;
 use crate::model::{Proxy, ProxyType};
 use crate::utils::ini_reader::IniReader;
 use crate::utils::network::{is_ipv4, is_ipv6, split_host_port};
 use crate::utils::string::trim_of;
+
+use quoting::{normalize_token, split_respecting_quotes};
 
 /// Parses Surge/Surfboard/Loon INI or Quantumult X proxy list text and appends
 /// recognized nodes to `nodes`.
@@ -68,13 +73,22 @@ fn parse_proxy_line(ini: &IniReader, raw_line: &str) -> Option<Proxy> {
 
     let (raw_left, raw_right) = line.split_once('=')?;
     let left = raw_left.trim();
-    let configs: Vec<&str> = raw_right.split(',').map(str::trim).collect();
+    let tokens: Vec<Cow<'_, str>> = split_respecting_quotes(raw_right, ',')
+        .into_iter()
+        .map(normalize_token)
+        .collect();
+    let configs: Vec<&str> = tokens.iter().map(AsRef::as_ref).collect();
     if configs.len() < 2 {
         return None;
     }
 
     let mut node = Proxy::default();
     if let Some(ok) = dispatch_surge(ini, left, &configs, &mut node) {
+        if ok && node.underlying_proxy.is_empty() {
+            if let Some((_, v)) = parse_kv_items(&configs[1..]).find(|(k, _)| *k == "underlying-proxy") {
+                node.underlying_proxy = v.to_string();
+            }
+        }
         return ok.then_some(node);
     }
     if dispatch_quanx(left, &configs, &mut node) {
@@ -147,25 +161,6 @@ pub(super) fn parse_peers(node: &mut Proxy, data: &str) {
     }
 }
 
-fn split_respecting_quotes(input: &str, delim: char) -> Vec<&str> {
-    let mut parts = Vec::new();
-    let mut in_quotes = false;
-    let mut start = 0usize;
-
-    for (idx, ch) in input.char_indices() {
-        if ch == '"' {
-            in_quotes = !in_quotes;
-        } else if ch == delim && !in_quotes {
-            parts.push(&input[start..idx]);
-            start = idx + ch.len_utf8();
-        }
-    }
-    if start <= input.len() {
-        parts.push(&input[start..]);
-    }
-    parts
-}
-
 pub(super) fn format_simple_obfs(mode: &str, host: &str) -> String {
     let mut out = format!("obfs={mode}");
     if !host.is_empty() {
@@ -175,11 +170,10 @@ pub(super) fn format_simple_obfs(mode: &str, host: &str) -> String {
     out
 }
 
+/// Yields `(key, value)` pairs from tokens already canonicalized by
+/// [`quoting::normalize_token`] (no further trimming, so quoted whitespace survives).
 pub(super) fn parse_kv_items<'a>(items: &'a [&'a str]) -> impl Iterator<Item = (&'a str, &'a str)> {
-    items.iter().filter_map(|item| {
-        let (k, v) = item.split_once('=')?;
-        Some((k.trim(), v.trim()))
-    })
+    items.iter().filter_map(|item| item.split_once('='))
 }
 
 pub(super) fn set_common(

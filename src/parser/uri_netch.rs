@@ -3,14 +3,14 @@
 use serde_json::Value;
 
 use crate::model::proxy::{
-    HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, SSR_DEFAULT_GROUP,
-    SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, V2RAY_DEFAULT_GROUP,
+    parse_snell_version, HTTP_DEFAULT_GROUP, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP,
+    SSR_DEFAULT_GROUP, SS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP, V2RAY_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::parser::ss_ssr::is_plain_ss;
 use crate::parser::uri_common::{
     init_http, init_snell, init_socks, init_ss, init_ssr, init_trojan, init_vmess, json_str,
-    non_empty_or, NodeFlags, VmessSpec,
+    non_empty_or, NodeFlags, SnellSpec, VmessSpec,
 };
 use crate::utils::base64::{base64_encode, url_safe_base64_decode};
 use crate::utils::string::to_u16;
@@ -99,6 +99,9 @@ pub fn explode_netch(link: &str, node: &mut Proxy) {
             init_trojan(node, (&g, &remark, &address, port), &password, (&net, &host, &path), json_str(&val, "TLSSecure") == "true", flags);
         }
         "Snell" => {
+            let Some(version) = parse_snell_version(&json_str(&val, "SnellVersion"), 0) else {
+                return;
+            };
             let g = non_empty_or(group, SNELL_DEFAULT_GROUP);
             let (obfs, host, obfs_uri) = (
                 json_str(&val, "OBFS"),
@@ -106,14 +109,25 @@ pub fn explode_netch(link: &str, node: &mut Proxy) {
                 json_str(&val, "OBFSUri"),
             );
             let reuse = TriBool::parse(&json_str(&val, "SnellReuse"));
+            let mode = json_str(&val, "SnellMode");
+            let userkey = json_str(&val, "SnellUserKey");
             init_snell(
                 node,
-                (&g, &remark, &address, port),
-                &password,
-                (&obfs, &host, &obfs_uri),
-                to_u16(&json_str(&val, "SnellVersion"), 0),
-                reuse,
-                flags,
+                SnellSpec {
+                    group: &g,
+                    remark: &remark,
+                    add: &address,
+                    port,
+                    psk: &password,
+                    obfs: &obfs,
+                    obfs_host: &host,
+                    obfs_uri: &obfs_uri,
+                    version,
+                    reuse,
+                    mode: mode.trim(),
+                    userkey: &userkey,
+                    flags,
+                },
             );
         }
         _ => {}
