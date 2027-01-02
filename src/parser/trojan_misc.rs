@@ -254,15 +254,17 @@ pub fn explode_snell(link: &str, node: &mut Proxy) {
     }
     let mode = url_decode(&get_url_arg(query, "mode"));
     let reuse = TriBool::parse_icase(&get_url_arg(query, "reuse"));
-    let userkey = url_decode(&get_url_arg(query, "userkey"));
+    // Credentials and URI paths use RFC 3986 decoding so a literal `+` is kept
+    // (form-style `url_decode` would corrupt e.g. base64 user keys into spaces).
+    let userkey = percent_decode(&get_url_arg(query, "userkey"));
     let obfs = url_decode(&get_url_arg(query, "obfs"));
     let obfs_host = non_empty_or(
-        url_decode(&get_url_arg(query, "obfs-host")),
-        &url_decode(&get_url_arg(query, "obfs_host")),
+        percent_decode(&get_url_arg(query, "obfs-host")),
+        &percent_decode(&get_url_arg(query, "obfs_host")),
     );
     let obfs_uri = non_empty_or(
-        url_decode(&get_url_arg(query, "obfs-uri")),
-        &url_decode(&get_url_arg(query, "obfs_uri")),
+        percent_decode(&get_url_arg(query, "obfs-uri")),
+        &percent_decode(&get_url_arg(query, "obfs_uri")),
     );
     let flags = NodeFlags {
         udp: TriBool::parse_icase(&non_empty_or(

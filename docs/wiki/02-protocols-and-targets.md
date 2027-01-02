@@ -100,9 +100,15 @@ vless://<uuid>@<host>:<port>?type=<net>&security=<none|tls|reality>&flow=<flow>&
 snell://<percent-encoded-psk>@<host>:<port>?version=<1-6>&mode=<default|unshaped|unsafe-raw>&reuse=<true|false>&userkey=<id>&obfs=<http|tls>&obfs-host=<host>&obfs-uri=<uri>&udp=<0|1>&tfo=<0|1>&allowInsecure=<0|1>&group=<group>#<remark>
 ```
 
-- 省略 `version` 时按 Potatso 规范默认为 `4`；显式非数字或 `0` 的 `version` 会被拒绝；`psk` 按 RFC 3986 百分号解码（保留未转义 `+`）。
+- 省略 `version` 时按 Potatso 规范默认为 `4`；显式非数字或 `0` 的 `version` 会被拒绝；`psk`、`userkey`、`obfs-host`、`obfs-uri` 按 RFC 3986 百分号解码（保留未转义 `+`，不当作空格）。
 - 支持 IPv6 地址（`[::1]:6160`）、`obfs_host`/`obfs_uri`、`udp-relay`、`insecure` 别名。
 - `snell://` 仅作为输入格式解析，不在 `mixed` / 单链接目标中导出。
+
+### Surge/Surfboard `[Proxy]` 行的引号解析（全部协议）
+
+- 以 `key="value"` 或整项 `"value"` 形式双引号包裹的值可包含逗号、`=` 与首尾空白，支持 `\"` / `\\` 转义；解析后自动去除引号。
+- 仅当整个值是一对完整引号时才去引号（如 `"ab"cd"` 原样保留）；未闭合的引号不会吞并后续字段，而是回退为按逗号切分。
+- `underlying-proxy` 对所有协议均会解析（与导出器对所有协议输出并按需加引号保持对称）。
 
 ---
 

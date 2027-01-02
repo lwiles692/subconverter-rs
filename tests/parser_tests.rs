@@ -546,3 +546,35 @@ proxies:
     assert_eq!(node.snell_version, INVALID_SNELL_VERSION);
 }
 
+#[test]
+fn snell_uri_userkey_and_surge_quoting_regressions() {
+    // snell:// `userkey` and `obfs-uri` keep a literal `+` (RFC 3986, not form decoding).
+    let mut node = Proxy::default();
+    assert!(explode("snell://snell-v6-psk-01@uk.test:6160?version=6&userkey=a%2Bb+c#UK", &mut node));
+    assert_eq!(node.snell_userkey, "a+b+c");
+    assert!(explode("snell://v4secret@sn4.test:443?obfs=http&obfs-uri=/p+q#U4", &mut node));
+    assert_eq!(node.obfs_uri, "/p+q");
+
+    // Surge quoting applies to every protocol, not only Snell.
+    let surge_txt = concat!(
+        "[Proxy]\n",
+        "SSQ = ss, ssq.test, 8388, encrypt-method=aes-128-gcm, password=\"p,q\"\n",
+        // Unterminated quote must not swallow the following `sni=` field.
+        "TRU = trojan, tru.test, 443, password=\"abc, sni=x.com\n",
+        // Significant whitespace inside quotes survives; `key = value` spacing is canonicalized.
+        "S6W = snell, s6w.test, 6160, psk=\" spaced psk 1 \", version = 6\n",
+        // Not one complete quoted string: kept verbatim.
+        "SSP = ss, ssp.test, 8388, encrypt-method=aes-128-gcm, password=\"ab\"cd\"\n",
+        // `underlying-proxy` is parsed for every protocol (the exporter emits it for all).
+        "TRP = trojan, trp.test, 443, password=pw, underlying-proxy=\"Entry, Group\"\n",
+    );
+    let mut nodes = Vec::new();
+    explode_surge(surge_txt, &mut nodes);
+    assert_eq!(nodes.len(), 5);
+    assert_eq!(nodes[0].password, "p,q");
+    assert_eq!((nodes[1].password.as_str(), nodes[1].host.as_str()), ("\"abc", "x.com"));
+    assert_eq!((nodes[2].password.as_str(), nodes[2].snell_version), (" spaced psk 1 ", 6));
+    assert_eq!(nodes[3].password, "\"ab\"cd\"");
+    assert_eq!((nodes[4].password.as_str(), nodes[4].underlying_proxy.as_str()), ("pw", "Entry, Group"));
+}
+
