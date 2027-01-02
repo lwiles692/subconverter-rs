@@ -213,7 +213,7 @@ sudo systemctl status subconverter --no-pager
 
 ### 剧本 B：Docker 与 Docker Compose
 
-> 说明：`.github/workflows/docker.yml` 已启用多架构（`linux/amd64`、`linux/arm64`）自动构建，会在推送 `main` 分支、Git Tag 或手动触发 `workflow_dispatch` 时，使用内置 `GITHUB_TOKEN`（`packages: write`，无需额外配置密钥）推送镜像至 `ghcr.io/lwiles692/subconverter-rs`。镜像基于仓库根目录多阶段 `Dockerfile`（构建镜像 `rust:1-slim-bookworm`；运行镜像 `debian:bookworm-slim` + `ca-certificates` + `tzdata`，`WORKDIR /base`，`ENTRYPOINT ["subconverter"]`，`EXPOSE 25500/tcp`）。
+> 说明：`.github/workflows/docker.yml` 已启用多架构（`linux/amd64`、`linux/arm64`）自动构建，仅在推送 Git Tag（或在 Git Tag 上手动触发 `workflow_dispatch`）时自动构建并推送多架构镜像至 `ghcr.io/lwiles692/subconverter-rs:<tag>` 与 `ghcr.io/lwiles692/subconverter-rs:latest`（普通分支推送如 `main` 不会触发构建），使用内置 `GITHUB_TOKEN`（`packages: write`，无需额外配置密钥）。镜像基于仓库根目录多阶段 `Dockerfile`（构建镜像 `rust:1-slim-bookworm`；运行镜像 `debian:bookworm-slim` + `ca-certificates` + `tzdata`，`WORKDIR /base`，`ENTRYPOINT ["subconverter"]`，`EXPOSE 25500/tcp`）。
 >
 > **首次推送提醒**：个人账号下首次推送至 GHCR 的镜像默认可见性为 **Private**；如需免登录 `docker pull`，请前往 GitHub 仓库右侧 **Packages → `subconverter-rs` → Package settings → Change visibility** 改为 **Public**。
 
