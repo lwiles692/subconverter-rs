@@ -48,4 +48,4 @@ description: >-
    - 核对 `Cargo.toml` 的 `version` 与待推送 SemVer Tag（`vX.Y.Z`）一致。
    - 确认 `Cargo.lock` 已同步提交。
    - 推送 Git Tag 后 `.github/workflows/build.yml` 会自动构建全部 8 平台压缩包 + `SHA256SUMS.txt` 并发布 GitHub Release。
-   - 注意：`.github/workflows/docker.yml` 当前处于注释禁用状态，直至配置镜像仓库密钥后再启用。
+   - 推送 `main` 分支或 Git Tag 会同时触发 `.github/workflows/docker.yml`，使用内置 `GITHUB_TOKEN`（`packages: write`）构建并推送 `linux/amd64` + `linux/arm64` 多架构镜像至 `ghcr.io/lwiles692/subconverter-rs`；首次推送后请确认 GHCR Package 可见性已按需设置为 Public。

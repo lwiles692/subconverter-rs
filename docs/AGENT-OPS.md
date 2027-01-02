@@ -213,12 +213,31 @@ sudo systemctl status subconverter --no-pager
 
 ### 剧本 B：Docker 与 Docker Compose
 
-> 说明：`.github/workflows/docker.yml` 当前处于注释禁用状态，请使用仓库根目录多阶段 `Dockerfile` 本地构建（构建镜像 `rust:1-slim-bookworm`；运行镜像 `debian:bookworm-slim` + `ca-certificates` + `tzdata`，`WORKDIR /base`，`ENTRYPOINT ["subconverter"]`，`EXPOSE 25500/tcp`）。
+> 说明：`.github/workflows/docker.yml` 已启用多架构（`linux/amd64`、`linux/arm64`）自动构建，会在推送 `main` 分支、Git Tag 或手动触发 `workflow_dispatch` 时，使用内置 `GITHUB_TOKEN`（`packages: write`，无需额外配置密钥）推送镜像至 `ghcr.io/lwiles692/subconverter-rs`。镜像基于仓库根目录多阶段 `Dockerfile`（构建镜像 `rust:1-slim-bookworm`；运行镜像 `debian:bookworm-slim` + `ca-certificates` + `tzdata`，`WORKDIR /base`，`ENTRYPOINT ["subconverter"]`，`EXPOSE 25500/tcp`）。
+>
+> **首次推送提醒**：个人账号下首次推送至 GHCR 的镜像默认可见性为 **Private**；如需免登录 `docker pull`，请前往 GitHub 仓库右侧 **Packages → `subconverter-rs` → Package settings → Change visibility** 改为 **Public**。
+
+#### 拉取 GHCR 镜像并启动（推荐）
+
+```bash
+docker pull ghcr.io/lwiles692/subconverter-rs:latest
+
+# 带加固参数启动容器
+docker run -d \
+  --name subconverter \
+  --restart unless-stopped \
+  -p 127.0.0.1:25500:25500 \
+  -e API_MODE=true \
+  -e API_TOKEN="replace-with-strong-secret" \
+  -e MANAGED_PREFIX="https://sub.example.com" \
+  -e RUST_LOG="info" \
+  ghcr.io/lwiles692/subconverter-rs:latest
+```
 
 #### 本地构建与启动
 
 ```bash
-# 构建镜像（可选通过 build-arg 注入版本标识）
+# 构建镜像（可选通过 build-arg 注入版本标识，也可标记为 ghcr.io/lwiles692/subconverter-rs:latest）
 docker build \
   --build-arg SUBCONVERTER_VERSION="v0.1.0-$(git rev-parse --short HEAD)" \
   -t subconverter:latest .
@@ -240,10 +259,11 @@ docker run -d \
 ```yaml
 services:
   subconverter:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: subconverter:latest
+    # 默认直接拉取 GHCR 镜像；如需本地构建可取消下面 build 段注释
+    image: ghcr.io/lwiles692/subconverter-rs:latest
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
     container_name: subconverter
     restart: unless-stopped
     ports:
@@ -270,7 +290,7 @@ services:
 #### 二次定制覆盖镜像（固化自定义配置/规则）
 
 ```dockerfile
-FROM subconverter:latest
+FROM ghcr.io/lwiles692/subconverter-rs:latest
 COPY custom-base/ /base/
 EXPOSE 25500
 ```
