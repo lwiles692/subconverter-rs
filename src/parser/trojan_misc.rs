@@ -6,7 +6,7 @@
 
 use crate::model::proxy::{
     parse_snell_version, ANYTLS_DEFAULT_GROUP, HTTP_DEFAULT_GROUP, HYSTERIA2_DEFAULT_GROUP,
-    INVALID_SNELL_VERSION, SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP,
+    SNELL_DEFAULT_GROUP, SOCKS_DEFAULT_GROUP, TROJAN_DEFAULT_GROUP,
 };
 use crate::model::{Proxy, ProxyType};
 use crate::parser::uri_common::{
@@ -248,10 +248,9 @@ pub fn explode_snell(link: &str, node: &mut Proxy) {
         return;
     };
     let host = strip_ipv6_brackets(&raw_host);
-    let version = parse_snell_version(&get_url_arg(query, "version"), 4);
-    if version == INVALID_SNELL_VERSION {
+    let Some(version) = parse_snell_version(&get_url_arg(query, "version"), 4) else {
         return;
-    }
+    };
     let mode = url_decode(&get_url_arg(query, "mode"));
     let reuse = TriBool::parse_icase(&get_url_arg(query, "reuse"));
     // Credentials and URI paths use RFC 3986 decoding so a literal `+` is kept

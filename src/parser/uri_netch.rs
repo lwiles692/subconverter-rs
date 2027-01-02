@@ -99,6 +99,9 @@ pub fn explode_netch(link: &str, node: &mut Proxy) {
             init_trojan(node, (&g, &remark, &address, port), &password, (&net, &host, &path), json_str(&val, "TLSSecure") == "true", flags);
         }
         "Snell" => {
+            let Some(version) = parse_snell_version(&json_str(&val, "SnellVersion"), 0) else {
+                return;
+            };
             let g = non_empty_or(group, SNELL_DEFAULT_GROUP);
             let (obfs, host, obfs_uri) = (
                 json_str(&val, "OBFS"),
@@ -119,7 +122,7 @@ pub fn explode_netch(link: &str, node: &mut Proxy) {
                     obfs: &obfs,
                     obfs_host: &host,
                     obfs_uri: &obfs_uri,
-                    version: parse_snell_version(&json_str(&val, "SnellVersion"), 0),
+                    version,
                     reuse,
                     mode: mode.trim(),
                     userkey: &userkey,

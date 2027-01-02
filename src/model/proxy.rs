@@ -277,32 +277,28 @@ pub fn is_ss_cipher(cipher: &str) -> bool {
     SS_CIPHERS.contains(&cipher)
 }
 
-/// Sentinel version marking an explicitly malformed Snell `version` field so
-/// exporters reject the node instead of falling back to version 1.
-pub const INVALID_SNELL_VERSION: u16 = u16::MAX;
-
-/// Parses a Snell `version` string, returning `default_if_empty` when blank
-/// and [`INVALID_SNELL_VERSION`] for explicit zero, non-numeric, or overflowing values.
+/// Parses a Snell `version` string.
+///
+/// Returns `Some(default_if_empty)` when blank, `Some(v)` for a positive integer,
+/// and `None` for explicit zero, non-numeric, or overflowing values so parsers
+/// can drop the node instead of silently falling back to version 1.
 ///
 /// # Example
 ///
 /// ```
-/// use subconverter_rs::model::proxy::{parse_snell_version, INVALID_SNELL_VERSION};
+/// use subconverter_rs::model::proxy::parse_snell_version;
 ///
-/// assert_eq!(parse_snell_version("", 4), 4);
-/// assert_eq!(parse_snell_version("6", 0), 6);
-/// assert_eq!(parse_snell_version("abc", 0), INVALID_SNELL_VERSION);
-/// assert_eq!(parse_snell_version("0", 0), INVALID_SNELL_VERSION);
+/// assert_eq!(parse_snell_version("", 4), Some(4));
+/// assert_eq!(parse_snell_version(" 6 ", 0), Some(6));
+/// assert_eq!(parse_snell_version("abc", 0), None);
+/// assert_eq!(parse_snell_version("0", 0), None);
 /// ```
-pub fn parse_snell_version(raw: &str, default_if_empty: u16) -> u16 {
+pub fn parse_snell_version(raw: &str, default_if_empty: u16) -> Option<u16> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return default_if_empty;
+        return Some(default_if_empty);
     }
-    match trimmed.parse::<u16>() {
-        Ok(v) if v > 0 => v,
-        _ => INVALID_SNELL_VERSION,
-    }
+    trimmed.parse::<u16>().ok().filter(|&v| v > 0)
 }
 
 /// Supported Snell v6 transport shaping modes.
@@ -351,6 +347,9 @@ pub fn is_valid_snell_userkey(userkey: &str) -> bool {
 /// Returns `true` if `node` configures legacy Snell obfuscation fields.
 ///
 /// Explicit disabled sentinels (`none` / `off`) on `obfs` return `false`.
+/// Any other `obfs` value — including mihomo's v6-only `shadow-tls` / `restls` /
+/// `jls` — counts as obfs, so v6 exporters skip the node: the model cannot carry
+/// those plugins' password / version / ALPN fields, and Surge / sing-box reject v6 obfs.
 pub fn has_snell_obfs(node: &Proxy) -> bool {
     let obfs = node.obfs.trim();
     if obfs.eq_ignore_ascii_case("none") || obfs.eq_ignore_ascii_case("off") {

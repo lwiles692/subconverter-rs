@@ -848,7 +848,6 @@ fn clash_and_single_vless_httpupgrade_export() {
 
 #[test]
 fn snell_v6_exporters_spec_conformance() {
-    use subconverter_rs::model::proxy::INVALID_SNELL_VERSION;
     use subconverter_rs::parser::clash::explode_clash;
     use subconverter_rs::parser::explode_sub;
 
@@ -949,11 +948,12 @@ fn snell_v6_exporters_spec_conformance() {
         make_snell("Newline", 6, "123456\n789012"),
         Proxy { obfs: "http".into(), ..make_snell("ObfsHTTP", 6, "123456789012") },
         Proxy { obfs: "tls".into(), ..make_snell("ObfsTLS", 6, "123456789012") },
+        Proxy { obfs: "shadow-tls".into(), host: "www.apple.com".into(), ..make_snell("ObfsShadowTLS", 6, "123456789012") },
         Proxy { host: "stray.test".into(), ..make_snell("StrayHost", 6, "123456789012") },
         Proxy { obfs_uri: "/stray".into(), ..make_snell("StrayUri", 6, "123456789012") },
         Proxy { snell_mode: "fast".into(), ..make_snell("BadMode", 6, "123456789012") },
         make_snell("Ver7", 7, "123456789012"),
-        make_snell("VerInvalid", INVALID_SNELL_VERSION, "123456789012"),
+        make_snell("VerMax", u16::MAX, "123456789012"),
     ];
     assert!(proxy_to_surge(&mut bad_all.clone(), "", &[], &[], 6, &ext).trim().is_empty());
     assert!(proxy_to_surge(&mut bad_all.clone(), "", &[], &[], -3, &ext).trim().is_empty());

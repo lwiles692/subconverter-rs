@@ -233,7 +233,10 @@ pub(super) fn parse_snell(remark: &str, configs: &[&str], node: &mut Proxy) -> b
             "udp-relay" => node.udp = TriBool::parse(v),
             "tfo" => node.tcp_fast_open = TriBool::parse(v),
             "skip-cert-verify" => node.allow_insecure = TriBool::parse(v),
-            "version" => node.snell_version = parse_snell_version(v, 0),
+            "version" => match parse_snell_version(v, 0) {
+                Some(ver) => node.snell_version = ver,
+                None => return false,
+            },
             _ => {}
         }
     }

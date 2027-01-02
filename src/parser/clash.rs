@@ -94,7 +94,11 @@ fn parse_proxy_entry(entry: &Yaml) -> Option<Proxy> {
         "vmess" => protocols::apply_vmess(entry, &mut node, udp, tfo, scv),
         "vless" => modern::apply_vless(entry, &mut node, udp, tfo, scv),
         "trojan" => protocols::apply_trojan(entry, &mut node, udp, tfo, scv),
-        "snell" => protocols::apply_snell(entry, &mut node, udp, tfo, scv),
+        "snell" => {
+            if !protocols::apply_snell(entry, &mut node, udp, tfo, scv) {
+                return None;
+            }
+        }
         "http" => protocols::apply_http(entry, &mut node, tfo, scv),
         "socks5" => protocols::apply_socks5(entry, &mut node, udp, tfo, scv),
         "wireguard" => modern::apply_wireguard(entry, &mut node, udp),

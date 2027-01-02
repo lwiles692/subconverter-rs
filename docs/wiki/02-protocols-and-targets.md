@@ -63,7 +63,7 @@
 6. Surge / Surfboard / Loon 的 VMess 仅支持 `tcp` 与 `ws` 传输层；其他传输层（如 `grpc`/`h2`/`kcp`）会被跳过。
 7. Clash / Mihomo 的 VLESS 支持 `tcp`、`ws`、`httpupgrade`（通过 `network: ws` + `ws-opts.v2ray-http-upgrade: true` 表示，解析同时兼容 `network: httpupgrade`）、`grpc`、`http`、`h2` 传输层，以及 `reality-opts`（`public-key`/`short-id`）、`flow`、`servername`、`client-fingerprint`（导出时自动将 Surge 6 指纹名转换为 uTLS 名称：`chromium-155` → `chrome`、`apple-26` → `safari`、`auto` → `chrome`、`none` → TLS 省略 / Reality 回退 `chrome`）。
 8. Surge 6+ VLESS 详细约束见下方 [第 4 节](#4-vless-on-surge-6-专项规范)。
-9. Snell 支持 v1–v6（详情见下方 [Snell v6 专项规范](#41-snell-v6-专项规范)）；Surge 导出器不对 Snell v6 做 `ver` 下限拦截（实际客户端需 Surge iOS 5.20.0+ / Mac 6.7.0+）；Clash 中纯数字 `psk`/`userkey` 自动加引号，v3–v6 允许输出 `udp: true`；Sing-Box 支持 `v4`（`v5` 映射为 `4`）与 `v6`，跳过 v1–v3 与 v4 `tls` 混淆。
+9. Snell 支持 v1–v6（详情见下方 [Snell v6 专项规范](#41-snell-v6-专项规范)）；Surge 导出器不对 Snell v6 做 `ver` 下限拦截（实际客户端需 Surge iOS 5.20.0+ / Mac 6.7.0+）；Surfboard 官方支持 v1–v6；Clash 中纯数字 `psk`/`userkey` 自动加引号，v3–v6 允许输出 `udp: true`；Sing-Box 支持 `v4`（`v5` 映射为 `4`）与 `v6`，跳过 v1–v3 与 v4 `tls` 混淆。
 
 ---
 
@@ -76,7 +76,7 @@
 | **URI 分享链接** | `ss://`、`ssr://`、`vmess://`、`vmess1://`、`vless://`、`trojan://`、`snell://`、`socks://`、`hysteria2://`、`hy2://`、`anytls://`、`Netch://`、`http://`、`https://` |
 | **Telegram 代理链接** | `tg://socks?...`、`https://t.me/socks?...`、`tg://http?...`、`https://t.me/http?...`（支持附加 `&remarks=` 与 `&group=`，需 URLEncode） |
 | **Base64 订阅** | 标准 Base64 或 URL-safe Base64 编码的多行 URI / Surge / QuanX 文本 |
-| **Clash / Mihomo YAML** | 支持 `proxies:` 及旧版 `Proxy:`；可解析全部 12 种节点类型（`ss`, `ssr`, `vmess`, `vless`, `trojan`, `snell`, `http`[含 `tls`], `socks5`, `wireguard`, `hysteria`, `hysteria2`, `anytls`） |
+| **Clash / Mihomo YAML** | 支持 `proxies:` 及旧版 `Proxy:`；可解析全部 12 种节点类型（`ss`, `ssr`, `vmess`, `vless`, `trojan`, `snell`, `http`[含 `tls`], `socks5`, `wireguard`, `hysteria`, `hysteria2`, `anytls`）；所有协议均以 `fast-open` 为准，缺省时回退读取 `tfo` 别名 |
 | **Surge / Surfboard / Loon INI** | `[Proxy]`（及配套 `[WireGuard <name>]` 节），支持 `ss`、`custom`、`socks5`、`vmess`、`vless`、`http`、`trojan`、`snell`、`wireguard`、`anytls` |
 | **Quantumult X** | 支持 `shadowsocks`（SS/SSR）、`vmess`、`trojan`、`http`、`anytls` 行 |
 | **结构化 JSON** | SIP008 / SS-libev（含 `"version"`）、SSR 配置（含 `"serverSubscribes"` 或 `"local_address"`+`"local_port"`）、V2RayN / Xray 多 `outbounds` JSON（含 `"uiItem"` 或 `"vnext"`，同时解析 VMess 与 VLESS；VLESS 支持 `httpupgrade`（`httpupgradeSettings`）及 `tlsSettings`/`xtlsSettings` 的 `allowInsecure`）、SS-Android（`"proxy_apps"`）、SSTap（`"idInUse"`）、Netch（`"ModeFileNameType"`） |
@@ -140,11 +140,13 @@ snell://<percent-encoded-psk>@<host>:<port>?version=<1-6>&mode=<default|unshaped
 
 1. **PSK 要求**：`version=6` 要求 `psk` 长度在 **12–255 UTF-8 字节**之间，且为单行（禁止 `\r`/`\n`）；Surge/Surfboard 输出时若包含逗号、引号、空白或注释符会自动双引号转义（`underlying-proxy` 含逗号/引号时同样自动加引号）。
 2. **传输模式（`mode`）**：仅 `version=6` 允许，合法值为 `default`、`unshaped`、`unsafe-raw`（输入不区分大小写，输出统一小写）；显式非法值会跳过节点，低版本（`1–5`）不会输出 `mode`。
-3. **禁用旧版混淆**：`version=6` 不支持 `obfs`/`obfs-host`/`obfs-uri`/`obfs-opts`（显式 `obfs=none` 或 `off` 视为关闭混淆并忽略）；携带有效混淆参数的 v6 节点会被跳过。
+3. **禁用旧版混淆**：`version=6` 不支持 `obfs`/`obfs-host`/`obfs-uri`/`obfs-opts`（显式 `obfs=none` 或 `off` 视为关闭混淆并忽略）；携带有效混淆参数的 v6 节点会被跳过。Mihomo 允许 v6 搭配 `shadow-tls`/`restls`/`jls` 混淆插件，但本项目节点模型无法承载这些插件的密码、版本、ALPN 等参数，且 Surge / Sing-Box 均不支持 v6 混淆，因此这类 v6 节点同样会被跳过。
 4. **连接复用（`reuse`）与 `userkey`**：
    - `reuse`：Surge、Clash/Mihomo/Stash 与 Sing-Box 均输出；Surfboard 按官方规范省略 `reuse`（及 v1–v5 的 `obfs-uri`）。
    - `userkey`（上限 255 UTF-8 字节，单行）：Clash/Mihomo/Stash 仅在 `v6` 输出（纯数字自动加引号）；Sing-Box 在 `v4`/`v6` 均可输出；Surge/Surfboard 省略。
 5. **UDP 支持**：Clash/Mihomo/Stash 在 `v3–v6` 允许输出 `udp: true`，在 `v1–v2` 省略。
+6. **Surfboard**：按 [Surfboard 官方文档](https://getsurfboard.com/docs/profile-format/proxy/external-proxy/snell/)，Surfboard 支持 Snell v1–v6（需移动端 2.38.0+ / TV 1.3.0+）及 v6 `mode`，因此 `target=surfboard` 正常导出 v6 节点（输出 `version=6` 与 `mode`，省略 `reuse`、`userkey` 与自定义 `obfs-uri`）。
+7. **版本号解析**：所有输入格式（URI、Surge/Surfboard、Clash/Mihomo、Netch）中显式给出但不合法的 `version`（`0`、负数、小数、非数字或超出范围）会在解析阶段直接丢弃该节点；省略 `version` 时 `snell://` 默认为 `4`，其他格式交由客户端默认值处理（导出时不输出 `version`）。
 
 ---
 
